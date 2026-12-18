@@ -1,0 +1,212 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.65in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\title{\large\textbf{Stage-2 Episodic TTA Loss Formulations \& 5-Seed LOO / One-Loss-Only Ablations at Step 15}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+% ============================================================
+\section{Stage-2 Episodic TTA Objective and Loss Formulations}
+
+At test time, all backbone, regression, projection, and Stage-1 \texttt{CleanMetaNet} parameters are kept strictly frozen, and only the 32 learnable visual query tokens $\mathbf{Q} \in \mathbb{R}^{32 \times 768}$ of the BLIP-2 Q-Former are adapted for $T = 15$ gradient steps ($\text{AdamW}$, $\text{lr} = 10^{-3}$) on each prompt-coherent batch of size $B$, followed by an exact episodic reset $\mathbf{Q} \leftarrow \mathbf{Q}_0$.
+
+\paragraph{Stage-1 \texttt{CleanMetaNet} Pseudo-Label Prior and Step-15 Readout.}
+Prior to adaptation, the frozen Stage-1 \texttt{CleanMetaNet} produces sample-specific 4-aspect gate weights $\mathbf{w}_i = (w_{i,1}, w_{i,2}, w_{i,3}, w_{i,4}) \in \Delta^3$ ($\sum_{k=1}^{4} w_{i,k} = 1$) and a calibrated 128D cosine score $\hat{y}_i^{\cos}$, forming the fixed test-time prior:
+\begin{equation}
+y_{\text{prior}, i} = 0.50\, S_{1,i} + 0.50\Bigg(0.92 \sum_{k=1}^{4} w_{i,k}\, y_{i,k}^{\text{ret}} + 0.08\, \hat{y}_i^{\cos}\Bigg),
+\end{equation}
+where $S_{1,i}$ is the unimodal holistic VLM description score and $y_{i,k}^{\text{ret}}$ is the softmax-weighted AE-50 gallery retrieval score for aspect $k \in \{\text{Technical Quality}, \text{Aesthetics}, \text{Naturalness}, \text{Generated Defects}\}$. After $T = 15$ adaptation steps, the final prediction blends the adapted multimodal Q-Former score $\hat{y}_{\text{MM}, i}^{(15)}$ with $y_{\text{prior}, i}$ using universal $\beta = 0.25$:
+\begin{equation}
+\hat{y}_{\text{TTA}, i}^{(15)} = (1 - \beta)\,\hat{y}_{\text{MM}, i}^{(15)} + \beta\, y_{\text{prior}, i}, \qquad \beta = 0.25.
+\end{equation}
+
+\paragraph{Total 4-Loss Stage-2 Objective.}
+During each adaptation step, $\mathbf{Q}$ minimizes the weighted combination of four complementary losses:
+\begin{equation}
+\mathcal{L}_{\text{TTA}}(\mathbf{Q}) = w_{\text{d10}}\,\mathcal{L}_{\text{Desc}}^{(10)}(\mathbf{Q}) + w_{\text{itc}}\,\mathcal{L}_{\text{ITC}}(\mathbf{Q}) + w_{\text{pri}}\,\mathcal{L}_{\text{PriorMSE}}(\mathbf{Q}) + w_{\text{cos}}\,\mathcal{L}_{\text{cos128}}(\mathbf{Q}),
+\end{equation}
+with default weights $(w_{\text{d10}}, w_{\text{itc}}, w_{\text{pri}}, w_{\text{cos}}) = (1.00, 0.20, 0.40, 0.15)$ in \texttt{00\_Full\_4Loss}:
+
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item \textbf{MetaNet-Weighted Layer-10 Multi-Aspect Description Cosine Loss ($\mathcal{L}_{\text{Desc}}^{(10)}$, $w_{\text{d10}} = 1.00$):}
+    Aligns Layer-10 predicted 50D aspect vectors $\hat{\mathbf{e}}_{i,k}(\mathbf{Q})$ to target Supervised AE-50 VLM description embeddings $\mathbf{e}_{i,k}$ weighted by frozen \texttt{CleanMetaNet} gates $w_{i,k}$:
+    \begin{equation}
+    \mathcal{L}_{\text{Desc}}^{(10)}(\mathbf{Q}) = \frac{1}{B} \sum_{i=1}^{B} \sum_{k=1}^{4} w_{i,k} \left(1 - \frac{\hat{\mathbf{e}}_{i,k}(\mathbf{Q})^\top \mathbf{e}_{i,k}}{\|\hat{\mathbf{e}}_{i,k}(\mathbf{Q})\|_2 \, \|\mathbf{e}_{i,k}\|_2}\right).
+    \end{equation}
+
+    \item \textbf{BLIP-2 Image-Text Contrastive Manifold-Recovery Loss ($\mathcal{L}_{\text{ITC}}$, $w_{\text{itc}} = 0.20$):}
+    Aligns 256D projected multimodal query features $\mathbf{p}_{\text{MM}, i}(\mathbf{Q}) = \operatorname{norm}(W_{\text{vis}}\bar{\mathbf{h}}_{\text{MM}, i}(\mathbf{Q}))$ with frozen holistic description \texttt{[CLS]} features $\mathbf{p}_{\text{text}, i}$:
+    \begin{equation}
+    \mathcal{L}_{\text{ITC}}(\mathbf{Q}) = \frac{1}{B} \sum_{i=1}^{B} \left(1 - \mathbf{p}_{\text{MM}, i}(\mathbf{Q})^\top \mathbf{p}_{\text{text}, i}\right).
+    \end{equation}
+
+    \item \textbf{Direct Pseudo-Label Prior MSE Loss ($\mathcal{L}_{\text{PriorMSE}}$, $w_{\text{pri}} = 0.40$):}
+    Calibrates the live Q-Former multimodal regression head $\hat{y}_{\text{MM}, i}(\mathbf{Q})$ directly toward detached $y_{\text{prior}, i}$:
+    \begin{equation}
+    \mathcal{L}_{\text{PriorMSE}}(\mathbf{Q}) = \frac{1}{B} \sum_{i=1}^{B} \Big(\hat{y}_{\text{MM}, i}(\mathbf{Q}) - \operatorname{sg}(y_{\text{prior}, i})\Big)^2.
+    \end{equation}
+
+    \item \textbf{Live 128D Hadamard Cosine-Readout Alignment Loss ($\mathcal{L}_{\text{cos128}}$, $w_{\text{cos}} = 0.15$):}
+    Aligns the live affine-calibrated 128D prompt--visual cosine readout $\hat{y}_{\text{live}, i}^{\cos}(\mathbf{Q}) = \gamma \big(\hat{\mathbf{h}}_{p,i}^\top \hat{\mathbf{h}}_{v,i}(\mathbf{Q})\big) + b$ inside frozen \texttt{CleanMetaNet} toward detached $y_{\text{prior}, i}$:
+    \begin{equation}
+    \mathcal{L}_{\text{cos128}}(\mathbf{Q}) = \frac{1}{B} \sum_{i=1}^{B} \Big(\hat{y}_{\text{live}, i}^{\cos}(\mathbf{Q}) - \operatorname{sg}(y_{\text{prior}, i})\Big)^2.
+    \end{equation}
+\end{enumerate}
+
+% ============================================================
+\section{Per-Dataset Breakdown at Step 15 (5-Seed Mean ${\pm}$ Std)}
+
+All tables report $\text{Mean}{\pm}\text{Std}$ ($\text{ddof}=0$) across 5 seeds ($\{42, 43, 44, 45, 46\}$) evaluated uniformly at Step~15 ($\beta = 0.25$).
+
+% -------------------- 2.1 AGHI-QA --------------------
+\subsection{AGHI-QA (800)}
+\vspace{-0.4em}
+\noindent{\small \textbf{Zero-Shot (SRCC / PLCC):} $0.5245{\pm}0.0016$ / $0.5345{\pm}0.0019$ \quad$\mid$\quad \textbf{Step 0 ($\beta=0.25$):} $0.5536{\pm}0.0020$ / $0.5695{\pm}0.0020$}
+\vspace{-0.4em}
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Variant} & \textbf{Step 15 Final (SRCC / PLCC)} & \textbf{Gain vs.\ Zero-Shot (@15)} & \textbf{$\Delta$ vs.\ \texttt{00\_Full\_4Loss} (@15)} \\
+\midrule
+\textbf{\texttt{00\_Full\_4Loss}} & $\mathbf{0.5705{\pm}0.0031}$ / $\mathbf{0.5856{\pm}0.0029}$ & $+0.0461{\pm}0.0016$ / $+0.0511{\pm}0.0013$ & $+0.0000{\pm}0.0000$ / $+0.0000{\pm}0.0000$ \\
+\midrule
+\texttt{01\_LOO\_NoDesc10}  & $0.5715{\pm}0.0036$ / $0.5822{\pm}0.0035$ & $+0.0470{\pm}0.0022$ / $+0.0477{\pm}0.0021$ & $+0.0009{\pm}0.0017$ / $-0.0034{\pm}0.0013$ \\
+\texttt{02\_LOO\_NoITC}     & $0.5724{\pm}0.0025$ / $0.5883{\pm}0.0028$ & $+0.0480{\pm}0.0014$ / $+0.0538{\pm}0.0016$ & $+0.0019{\pm}0.0014$ / $+0.0027{\pm}0.0008$ \\
+\texttt{03\_LOO\_NoPriorMSE}& $0.5679{\pm}0.0030$ / $0.5828{\pm}0.0030$ & $+0.0435{\pm}0.0015$ / $+0.0483{\pm}0.0013$ & $-0.0026{\pm}0.0005$ / $-0.0028{\pm}0.0003$ \\
+\texttt{04\_LOO\_NoCos128}  & $0.5634{\pm}0.0017$ / $0.5784{\pm}0.0018$ & $+0.0390{\pm}0.0007$ / $+0.0439{\pm}0.0007$ & $-0.0071{\pm}0.0018$ / $-0.0072{\pm}0.0016$ \\
+\midrule
+\texttt{05\_Only\_Desc10}   & $0.5623{\pm}0.0021$ / $0.5795{\pm}0.0019$ & $+0.0378{\pm}0.0010$ / $+0.0449{\pm}0.0007$ & $-0.0082{\pm}0.0015$ / $-0.0062{\pm}0.0014$ \\
+\texttt{06\_Only\_ITC}      & $0.5635{\pm}0.0018$ / $0.5723{\pm}0.0019$ & $+0.0391{\pm}0.0007$ / $+0.0378{\pm}0.0008$ & $-0.0070{\pm}0.0018$ / $-0.0133{\pm}0.0019$ \\
+\texttt{07\_Only\_PriorMSE} & $0.5811{\pm}0.0039$ / $0.5989{\pm}0.0040$ & $+0.0567{\pm}0.0030$ / $+0.0644{\pm}0.0032$ & $+0.0106{\pm}0.0020$ / $+0.0133{\pm}0.0022$ \\
+\texttt{08\_Only\_Cos128}   & $0.5737{\pm}0.0040$ / $0.5834{\pm}0.0046$ & $+0.0492{\pm}0.0026$ / $+0.0488{\pm}0.0032$ & $+0.0032{\pm}0.0017$ / $-0.0023{\pm}0.0021$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% -------------------- 2.2 AGIQA-20K --------------------
+\subsection{AGIQA-20K (1320)}
+\vspace{-0.4em}
+\noindent{\small \textbf{Zero-Shot (SRCC / PLCC):} $0.7595{\pm}0.0014$ / $0.7722{\pm}0.0019$ \quad$\mid$\quad \textbf{Step 0 ($\beta=0.25$):} $0.7674{\pm}0.0012$ / $0.7852{\pm}0.0016$}
+\vspace{-0.4em}
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Variant} & \textbf{Step 15 Final (SRCC / PLCC)} & \textbf{Gain vs.\ Zero-Shot (@15)} & \textbf{$\Delta$ vs.\ \texttt{00\_Full\_4Loss} (@15)} \\
+\midrule
+\textbf{\texttt{00\_Full\_4Loss}} & $\mathbf{0.7724{\pm}0.0021}$ / $\mathbf{0.7911{\pm}0.0021}$ & $+0.0129{\pm}0.0009$ / $+0.0190{\pm}0.0013$ & $+0.0000{\pm}0.0000$ / $+0.0000{\pm}0.0000$ \\
+\midrule
+\texttt{01\_LOO\_NoDesc10}  & $0.7679{\pm}0.0020$ / $0.7895{\pm}0.0018$ & $+0.0084{\pm}0.0009$ / $+0.0173{\pm}0.0004$ & $-0.0045{\pm}0.0014$ / $-0.0017{\pm}0.0009$ \\
+\texttt{02\_LOO\_NoITC}     & $0.7708{\pm}0.0020$ / $0.7903{\pm}0.0019$ & $+0.0113{\pm}0.0019$ / $+0.0181{\pm}0.0004$ & $-0.0016{\pm}0.0027$ / $-0.0009{\pm}0.0016$ \\
+\texttt{03\_LOO\_NoPriorMSE}& $0.7723{\pm}0.0024$ / $0.7907{\pm}0.0022$ & $+0.0128{\pm}0.0013$ / $+0.0185{\pm}0.0014$ & $-0.0001{\pm}0.0004$ / $-0.0005{\pm}0.0002$ \\
+\texttt{04\_LOO\_NoCos128}  & $0.7720{\pm}0.0025$ / $0.7887{\pm}0.0020$ & $+0.0125{\pm}0.0016$ / $+0.0166{\pm}0.0012$ & $-0.0005{\pm}0.0008$ / $-0.0024{\pm}0.0003$ \\
+\midrule
+\texttt{05\_Only\_Desc10}   & $0.7702{\pm}0.0014$ / $0.7868{\pm}0.0017$ & $+0.0107{\pm}0.0004$ / $+0.0146{\pm}0.0003$ & $-0.0022{\pm}0.0008$ / $-0.0044{\pm}0.0010$ \\
+\texttt{06\_Only\_ITC}      & $0.7694{\pm}0.0046$ / $0.7847{\pm}0.0027$ & $+0.0099{\pm}0.0038$ / $+0.0125{\pm}0.0024$ & $-0.0030{\pm}0.0029$ / $-0.0064{\pm}0.0012$ \\
+\texttt{07\_Only\_PriorMSE} & $0.7609{\pm}0.0101$ / $0.7847{\pm}0.0073$ & $+0.0014{\pm}0.0107$ / $+0.0126{\pm}0.0070$ $(\downarrow\text{S0})$ & $-0.0116{\pm}0.0116$ / $-0.0064{\pm}0.0083$ \\
+\texttt{08\_Only\_Cos128}   & $0.7575{\pm}0.0164$ / $0.7901{\pm}0.0106$ & $-0.0020{\pm}0.0169$ / $+0.0179{\pm}0.0103$ & $-0.0150{\pm}0.0178$ / $-0.0011{\pm}0.0115$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% -------------------- 2.3 AGIQA-3K --------------------
+\subsection{AGIQA-3K (800)}
+\vspace{-0.4em}
+\noindent{\small \textbf{Zero-Shot (SRCC / PLCC):} $0.8291{\pm}0.0006$ / $0.8398{\pm}0.0011$ \quad$\mid$\quad \textbf{Step 0 ($\beta=0.25$):} $0.8412{\pm}0.0005$ / $0.8558{\pm}0.0010$}
+\vspace{-0.4em}
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Variant} & \textbf{Step 15 Final (SRCC / PLCC)} & \textbf{Gain vs.\ Zero-Shot (@15)} & \textbf{$\Delta$ vs.\ \texttt{00\_Full\_4Loss} (@15)} \\
+\midrule
+\textbf{\texttt{00\_Full\_4Loss}} & $\mathbf{0.8419{\pm}0.0006}$ / $\mathbf{0.8618{\pm}0.0009}$ & $+0.0129{\pm}0.0004$ / $+0.0220{\pm}0.0006$ & $+0.0000{\pm}0.0000$ / $+0.0000{\pm}0.0000$ \\
+\midrule
+\texttt{01\_LOO\_NoDesc10}  & $0.8425{\pm}0.0007$ / $0.8654{\pm}0.0007$ & $+0.0134{\pm}0.0007$ / $+0.0257{\pm}0.0009$ & $+0.0005{\pm}0.0004$ / $+0.0037{\pm}0.0005$ \\
+\texttt{02\_LOO\_NoITC}     & $0.8406{\pm}0.0008$ / $0.8612{\pm}0.0009$ & $+0.0116{\pm}0.0004$ / $+0.0214{\pm}0.0007$ & $-0.0013{\pm}0.0003$ / $-0.0006{\pm}0.0003$ \\
+\texttt{03\_LOO\_NoPriorMSE}& $0.8422{\pm}0.0006$ / $0.8607{\pm}0.0009$ & $+0.0131{\pm}0.0003$ / $+0.0209{\pm}0.0007$ & $+0.0003{\pm}0.0001$ / $-0.0011{\pm}0.0002$ \\
+\texttt{04\_LOO\_NoCos128}  & $0.8425{\pm}0.0007$ / $0.8590{\pm}0.0008$ & $+0.0134{\pm}0.0004$ / $+0.0192{\pm}0.0004$ & $+0.0006{\pm}0.0002$ / $-0.0028{\pm}0.0003$ \\
+\midrule
+\texttt{05\_Only\_Desc10}   & $0.8419{\pm}0.0005$ / $0.8554{\pm}0.0009$ & $+0.0129{\pm}0.0003$ / $+0.0157{\pm}0.0005$ & $+0.0000{\pm}0.0003$ / $-0.0063{\pm}0.0008$ \\
+\texttt{06\_Only\_ITC}      & $0.8439{\pm}0.0006$ / $0.8572{\pm}0.0014$ & $+0.0148{\pm}0.0006$ / $+0.0174{\pm}0.0006$ & $+0.0019{\pm}0.0003$ / $-0.0046{\pm}0.0008$ \\
+\texttt{07\_Only\_PriorMSE} & $0.8403{\pm}0.0006$ / $0.8615{\pm}0.0006$ & $+0.0112{\pm}0.0007$ / $+0.0217{\pm}0.0015$ $(\downarrow\text{S0})$ & $-0.0016{\pm}0.0006$ / $-0.0003{\pm}0.0014$ \\
+\texttt{08\_Only\_Cos128}   & $0.8376{\pm}0.0016$ / $0.8661{\pm}0.0008$ & $+0.0085{\pm}0.0017$ / $+0.0263{\pm}0.0011$ $(\downarrow\text{S0})$ & $-0.0043{\pm}0.0014$ / $+0.0043{\pm}0.0009$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% -------------------- 2.4 Q-Eval-Sub --------------------
+\subsection{Q-Eval-Sub (500)}
+\vspace{-0.4em}
+\noindent{\small \textbf{Zero-Shot (SRCC / PLCC):} $0.3942{\pm}0.0027$ / $0.4022{\pm}0.0024$ \quad$\mid$\quad \textbf{Step 0 ($\beta=0.25$):} $0.4083{\pm}0.0023$ / $0.4134{\pm}0.0021$}
+\vspace{-0.4em}
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Variant} & \textbf{Step 15 Final (SRCC / PLCC)} & \textbf{Gain vs.\ Zero-Shot (@15)} & \textbf{$\Delta$ vs.\ \texttt{00\_Full\_4Loss} (@15)} \\
+\midrule
+\textbf{\texttt{00\_Full\_4Loss}} & $\mathbf{0.4225{\pm}0.0029}$ / $\mathbf{0.4295{\pm}0.0022}$ & $+0.0283{\pm}0.0032$ / $+0.0273{\pm}0.0028$ & $+0.0000{\pm}0.0000$ / $+0.0000{\pm}0.0000$ \\
+\midrule
+\texttt{01\_LOO\_NoDesc10}  & $0.4188{\pm}0.0018$ / $0.4267{\pm}0.0014$ & $+0.0246{\pm}0.0026$ / $+0.0245{\pm}0.0025$ & $-0.0037{\pm}0.0013$ / $-0.0029{\pm}0.0010$ \\
+\texttt{02\_LOO\_NoITC}     & $0.4263{\pm}0.0019$ / $0.4349{\pm}0.0017$ & $+0.0321{\pm}0.0021$ / $+0.0327{\pm}0.0024$ & $+0.0038{\pm}0.0014$ / $+0.0054{\pm}0.0005$ \\
+\texttt{03\_LOO\_NoPriorMSE}& $0.4203{\pm}0.0024$ / $0.4266{\pm}0.0017$ & $+0.0260{\pm}0.0030$ / $+0.0244{\pm}0.0027$ & $-0.0022{\pm}0.0006$ / $-0.0029{\pm}0.0007$ \\
+\texttt{04\_LOO\_NoCos128}  & $0.4129{\pm}0.0032$ / $0.4127{\pm}0.0033$ & $+0.0186{\pm}0.0020$ / $+0.0105{\pm}0.0025$ & $-0.0097{\pm}0.0022$ / $-0.0168{\pm}0.0020$ \\
+\midrule
+\texttt{05\_Only\_Desc10}   & $0.4161{\pm}0.0029$ / $0.4185{\pm}0.0022$ & $+0.0219{\pm}0.0021$ / $+0.0163{\pm}0.0014$ & $-0.0064{\pm}0.0024$ / $-0.0110{\pm}0.0018$ \\
+\texttt{06\_Only\_ITC}      & $0.4000{\pm}0.0031$ / $0.4009{\pm}0.0028$ & $+0.0058{\pm}0.0008$ / $-0.0013{\pm}0.0012$ $(\downarrow\text{S0})$ & $-0.0225{\pm}0.0029$ / $-0.0286{\pm}0.0022$ \\
+\texttt{07\_Only\_PriorMSE} & $0.4349{\pm}0.0029$ / $0.4386{\pm}0.0025$ & $+0.0407{\pm}0.0040$ / $+0.0364{\pm}0.0035$ & $+0.0124{\pm}0.0024$ / $+0.0091{\pm}0.0021$ \\
+\texttt{08\_Only\_Cos128}   & $0.4353{\pm}0.0011$ / $0.4461{\pm}0.0014$ & $+0.0411{\pm}0.0030$ / $+0.0439{\pm}0.0024$ & $+0.0128{\pm}0.0025$ / $+0.0166{\pm}0.0020$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% -------------------- 2.5 HPDv2 --------------------
+\subsection{HPDv2 (800) [Prompt-Coherent] (1,691 pairs)}
+\vspace{-0.4em}
+\noindent{\small \textbf{Zero-Shot (PairAcc):} $79.22{\pm}0.16\%$ \quad$\mid$\quad \textbf{Step 0 ($\beta=0.25$):} $79.16{\pm}0.14\%$}
+\vspace{-0.4em}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Variant} & \textbf{Step 15 Final (PairAcc \%)} & \textbf{Gain vs.\ Zero-Shot (@15)} & \textbf{$\Delta$ vs.\ \texttt{00\_Full\_4Loss} (@15)} \\
+\midrule
+\textbf{\texttt{00\_Full\_4Loss}} & $\mathbf{79.61{\pm}0.18\%}$ & $+0.39{\pm}0.22\%$ & $+0.00{\pm}0.00\%$ \\
+\midrule
+\texttt{01\_LOO\_NoDesc10}  & $79.41{\pm}0.19\%$ & $+0.19{\pm}0.14\%$ & $-0.20{\pm}0.17\%$ \\
+\texttt{02\_LOO\_NoITC}     & $79.62{\pm}0.20\%$ & $+0.40{\pm}0.26\%$ & $+0.01{\pm}0.19\%$ \\
+\texttt{03\_LOO\_NoPriorMSE}& $79.61{\pm}0.16\%$ & $+0.39{\pm}0.31\%$ & $-0.00{\pm}0.20\%$ \\
+\texttt{04\_LOO\_NoCos128}  & $79.56{\pm}0.19\%$ & $+0.34{\pm}0.29\%$ & $-0.05{\pm}0.10\%$ \\
+\midrule
+\texttt{05\_Only\_Desc10}   & $79.38{\pm}0.23\%$ & $+0.17{\pm}0.34\%$ & $-0.22{\pm}0.22\%$ \\
+\texttt{06\_Only\_ITC}      & $79.05{\pm}0.24\%$ & $-0.17{\pm}0.29\%$ & $-0.56{\pm}0.14\%$ \\
+\texttt{07\_Only\_PriorMSE} & $79.09{\pm}0.21\%$ & $-0.13{\pm}0.27\%$ & $-0.52{\pm}0.25\%$ \\
+\texttt{08\_Only\_Cos128}   & $80.25{\pm}0.14\%$ & $+1.03{\pm}0.15\%$ & $+0.64{\pm}0.24\%$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\end{document}

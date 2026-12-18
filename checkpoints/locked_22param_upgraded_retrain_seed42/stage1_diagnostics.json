@@ -1,0 +1,26 @@
+{
+  "EvalMI-Train (800, LOO)": {
+    "zs_srcc": 0.9959,
+    "zs_plcc": 0.9949,
+    "s_holistic_srcc": 0.9829,
+    "cos128_srcc": 0.9878,
+    "diag_corr": 0.1222,
+    "gate_entropy": 1.3857,
+    "mg4_srcc": 0.9628,
+    "mg4_plcc": 0.9339,
+    "prior_srcc": 0.987,
+    "prior_plcc": 0.9806
+  },
+  "EvalMI-Val (400)": {
+    "zs_srcc": 0.8742,
+    "zs_plcc": 0.9166,
+    "s_holistic_srcc": 0.6745,
+    "cos128_srcc": 0.8709,
+    "diag_corr": 0.0949,
+    "gate_entropy": 1.3857,
+    "mg4_srcc": 0.847,
+    "mg4_plcc": 0.8572,
+    "prior_srcc": 0.7412,
+    "prior_plcc": 0.8231
+  }
+}

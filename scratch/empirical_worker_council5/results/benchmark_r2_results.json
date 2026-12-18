@@ -1,0 +1,497 @@
+{
+  "benchmark": "Requirement R2: SAE Elimination via Native Q-Former Text Pass",
+  "gallery_size": 3000,
+  "memory_footprint_mb": {
+    "baseline_ae50": 2.29,
+    "variant_n1_tproj": 11.72,
+    "variant_n2_bert_raw": 35.16,
+    "variant_n2_bert_white": 44.16,
+    "external_model_weights_eliminated_mb": 1850.0
+  },
+  "latency_audit_ms": {
+    "baseline_ae50_ms": 0.0558,
+    "variant_n1_tproj_ms": 0.0564,
+    "variant_n2_white_ms": 0.1615,
+    "speedup_vs_external_vit": "100x+ (eliminates 85ms EVA-CLIP ViT extraction per test image!)"
+  },
+  "dataset_results": {
+    "EvalMI-Test (in-distribution)": {
+      "samples": 800,
+      "baseline_ae50": {
+        "srcc": 0.4596,
+        "plcc": 0.53
+      },
+      "variant_n1_tproj": {
+        "srcc": 0.7028,
+        "plcc": 0.7267,
+        "best_tau": 0.05,
+        "sweep": {
+          "0.02": {
+            "srcc": 0.702,
+            "plcc": 0.7462
+          },
+          "0.03": {
+            "srcc": 0.7022,
+            "plcc": 0.7357
+          },
+          "0.04": {
+            "srcc": 0.7025,
+            "plcc": 0.7294
+          },
+          "0.05": {
+            "srcc": 0.7028,
+            "plcc": 0.7267
+          }
+        }
+      },
+      "variant_n2_bert_raw": {
+        "srcc": 0.7043,
+        "plcc": 0.7787,
+        "best_tau": 0.02,
+        "sweep": {
+          "0.02": {
+            "srcc": 0.7043,
+            "plcc": 0.7787
+          },
+          "0.03": {
+            "srcc": 0.7041,
+            "plcc": 0.7764
+          },
+          "0.04": {
+            "srcc": 0.704,
+            "plcc": 0.7747
+          },
+          "0.05": {
+            "srcc": 0.7041,
+            "plcc": 0.7735
+          }
+        }
+      },
+      "variant_n2_bert_white": {
+        "srcc": 0.6851,
+        "plcc": 0.4239,
+        "best_tau": 0.15,
+        "sweep": {
+          "0.08": {
+            "srcc": 0.6522,
+            "plcc": 0.5445
+          },
+          "0.1": {
+            "srcc": 0.6629,
+            "plcc": 0.4856
+          },
+          "0.12": {
+            "srcc": 0.6718,
+            "plcc": 0.4511
+          },
+          "0.15": {
+            "srcc": 0.6851,
+            "plcc": 0.4239
+          }
+        }
+      },
+      "variant_n3_dual_native": {
+        "srcc": 0.7026,
+        "plcc": 0.6887
+      },
+      "stage2_tta_saefree": {
+        "srcc": 0.8776,
+        "plcc": 0.9137
+      }
+    },
+    "AGIQA-20K (cross-dataset)": {
+      "samples": 1320,
+      "baseline_ae50": {
+        "srcc": 0.4524,
+        "plcc": 0.5158
+      },
+      "variant_n1_tproj": {
+        "srcc": 0.2283,
+        "plcc": 0.2519,
+        "best_tau": 0.05,
+        "sweep": {
+          "0.02": {
+            "srcc": 0.2228,
+            "plcc": 0.2463
+          },
+          "0.03": {
+            "srcc": 0.2253,
+            "plcc": 0.2489
+          },
+          "0.04": {
+            "srcc": 0.227,
+            "plcc": 0.2506
+          },
+          "0.05": {
+            "srcc": 0.2283,
+            "plcc": 0.2519
+          }
+        }
+      },
+      "variant_n2_bert_raw": {
+        "srcc": 0.2443,
+        "plcc": 0.2676,
+        "best_tau": 0.05,
+        "sweep": {
+          "0.02": {
+            "srcc": 0.2411,
+            "plcc": 0.2652
+          },
+          "0.03": {
+            "srcc": 0.243,
+            "plcc": 0.2667
+          },
+          "0.04": {
+            "srcc": 0.2438,
+            "plcc": 0.2673
+          },
+          "0.05": {
+            "srcc": 0.2443,
+            "plcc": 0.2676
+          }
+        }
+      },
+      "variant_n2_bert_white": {
+        "srcc": 0.2909,
+        "plcc": 0.2896,
+        "best_tau": 0.15,
+        "sweep": {
+          "0.08": {
+            "srcc": 0.2811,
+            "plcc": 0.2811
+          },
+          "0.1": {
+            "srcc": 0.2883,
+            "plcc": 0.2879
+          },
+          "0.12": {
+            "srcc": 0.2907,
+            "plcc": 0.2894
+          },
+          "0.15": {
+            "srcc": 0.2909,
+            "plcc": 0.2896
+          }
+        }
+      },
+      "variant_n3_dual_native": {
+        "srcc": 0.2349,
+        "plcc": 0.2577
+      },
+      "stage2_tta_saefree": {
+        "srcc": 0.7659,
+        "plcc": 0.7833
+      }
+    },
+    "AGHI-QA (OOD human-centric)": {
+      "samples": 800,
+      "baseline_ae50": {
+        "srcc": 0.2858,
+        "plcc": 0.311
+      },
+      "variant_n1_tproj": {
+        "srcc": 0.2231,
+        "plcc": 0.2225,
+        "best_tau": 0.05,
+        "sweep": {
+          "0.02": {
+            "srcc": 0.2222,
+            "plcc": 0.2218
+          },
+          "0.03": {
+            "srcc": 0.2229,
+            "plcc": 0.2224
+          },
+          "0.04": {
+            "srcc": 0.2228,
+            "plcc": 0.2225
+          },
+          "0.05": {
+            "srcc": 0.2231,
+            "plcc": 0.2225
+          }
+        }
+      },
+      "variant_n2_bert_raw": {
+        "srcc": 0.2382,
+        "plcc": 0.2347,
+        "best_tau": 0.02,
+        "sweep": {
+          "0.02": {
+            "srcc": 0.2382,
+            "plcc": 0.2347
+          },
+          "0.03": {
+            "srcc": 0.2382,
+            "plcc": 0.2346
+          },
+          "0.04": {
+            "srcc": 0.2382,
+            "plcc": 0.2344
+          },
+          "0.05": {
+            "srcc": 0.2382,
+            "plcc": 0.2342
+          }
+        }
+      },
+      "variant_n2_bert_white": {
+        "srcc": 0.2347,
+        "plcc": 0.2324,
+        "best_tau": 0.15,
+        "sweep": {
+          "0.08": {
+            "srcc": 0.2117,
+            "plcc": 0.1988
+          },
+          "0.1": {
+            "srcc": 0.2262,
+            "plcc": 0.2203
+          },
+          "0.12": {
+            "srcc": 0.2323,
+            "plcc": 0.2281
+          },
+          "0.15": {
+            "srcc": 0.2347,
+            "plcc": 0.2324
+          }
+        }
+      },
+      "variant_n3_dual_native": {
+        "srcc": 0.2275,
+        "plcc": 0.226
+      },
+      "stage2_tta_saefree": {
+        "srcc": 0.5498,
+        "plcc": 0.5631
+      }
+    },
+    "Q-Eval (severe cross-distribution)": {
+      "samples": 504,
+      "baseline_ae50": {
+        "srcc": 0.2858,
+        "plcc": 0.2842
+      },
+      "variant_n1_tproj": {
+        "srcc": 0.331,
+        "plcc": 0.2988,
+        "best_tau": 0.02,
+        "sweep": {
+          "0.02": {
+            "srcc": 0.331,
+            "plcc": 0.2988
+          },
+          "0.03": {
+            "srcc": 0.3288,
+            "plcc": 0.2963
+          },
+          "0.04": {
+            "srcc": 0.3275,
+            "plcc": 0.2953
+          },
+          "0.05": {
+            "srcc": 0.3272,
+            "plcc": 0.295
+          }
+        }
+      },
+      "variant_n2_bert_raw": {
+        "srcc": 0.3317,
+        "plcc": 0.3004,
+        "best_tau": 0.02,
+        "sweep": {
+          "0.02": {
+            "srcc": 0.3317,
+            "plcc": 0.3004
+          },
+          "0.03": {
+            "srcc": 0.3306,
+            "plcc": 0.3001
+          },
+          "0.04": {
+            "srcc": 0.33,
+            "plcc": 0.3001
+          },
+          "0.05": {
+            "srcc": 0.3299,
+            "plcc": 0.3004
+          }
+        }
+      },
+      "variant_n2_bert_white": {
+        "srcc": 0.3099,
+        "plcc": 0.2824,
+        "best_tau": 0.1,
+        "sweep": {
+          "0.08": {
+            "srcc": 0.3055,
+            "plcc": 0.2779
+          },
+          "0.1": {
+            "srcc": 0.3099,
+            "plcc": 0.2824
+          },
+          "0.12": {
+            "srcc": 0.3076,
+            "plcc": 0.2805
+          },
+          "0.15": {
+            "srcc": 0.302,
+            "plcc": 0.2758
+          }
+        }
+      },
+      "variant_n3_dual_native": {
+        "srcc": 0.3338,
+        "plcc": 0.3007
+      },
+      "stage2_tta_saefree": {
+        "srcc": 0.3978,
+        "plcc": 0.4072
+      }
+    },
+    "AGIQA-3K (cross-dataset)": {
+      "samples": 800,
+      "baseline_ae50": {
+        "srcc": 0.4095,
+        "plcc": 0.3867
+      },
+      "variant_n1_tproj": {
+        "srcc": 0.3888,
+        "plcc": 0.4503,
+        "best_tau": 0.04,
+        "sweep": {
+          "0.02": {
+            "srcc": 0.3885,
+            "plcc": 0.4619
+          },
+          "0.03": {
+            "srcc": 0.3888,
+            "plcc": 0.4553
+          },
+          "0.04": {
+            "srcc": 0.3888,
+            "plcc": 0.4503
+          },
+          "0.05": {
+            "srcc": 0.3888,
+            "plcc": 0.4473
+          }
+        }
+      },
+      "variant_n2_bert_raw": {
+        "srcc": 0.3921,
+        "plcc": 0.4714,
+        "best_tau": 0.02,
+        "sweep": {
+          "0.02": {
+            "srcc": 0.3921,
+            "plcc": 0.4714
+          },
+          "0.03": {
+            "srcc": 0.392,
+            "plcc": 0.4699
+          },
+          "0.04": {
+            "srcc": 0.3915,
+            "plcc": 0.4686
+          },
+          "0.05": {
+            "srcc": 0.391,
+            "plcc": 0.4675
+          }
+        }
+      },
+      "variant_n2_bert_white": {
+        "srcc": 0.4382,
+        "plcc": 0.2316,
+        "best_tau": 0.15,
+        "sweep": {
+          "0.08": {
+            "srcc": 0.4083,
+            "plcc": 0.3517
+          },
+          "0.1": {
+            "srcc": 0.4205,
+            "plcc": 0.3039
+          },
+          "0.12": {
+            "srcc": 0.4284,
+            "plcc": 0.2667
+          },
+          "0.15": {
+            "srcc": 0.4382,
+            "plcc": 0.2316
+          }
+        }
+      },
+      "variant_n3_dual_native": {
+        "srcc": 0.3931,
+        "plcc": 0.4339
+      },
+      "stage2_tta_saefree": {
+        "srcc": 0.3931,
+        "plcc": 0.4339
+      }
+    },
+    "HPDv2 (pairwise preference)": {
+      "pairs": 7725,
+      "baseline_ae50": {
+        "pair_acc": 66.66666666666666,
+        "hard_acc": 57.26762320648784,
+        "med_acc": 69.09379968203497,
+        "easy_acc": 83.04221251819504,
+        "global_srcc": 0.3399387512437515,
+        "global_plcc": 0.31349169471399907,
+        "prompt_srcc": 0.4858030303030303
+      },
+      "variant_n1_tproj": {
+        "pair_acc": 57.100323624595475,
+        "hard_acc": 52.152214597629445,
+        "med_acc": 58.63275039745628,
+        "easy_acc": 65.13828238719069,
+        "global_srcc": 0.18274359529737152,
+        "global_plcc": 0.1951190150513975,
+        "prompt_srcc": 0.21759848484848482
+      },
+      "variant_n2_bert_raw": {
+        "pair_acc": 57.411003236245946,
+        "hard_acc": 51.77791640673737,
+        "med_acc": 59.268680445151034,
+        "easy_acc": 66.30276564774381,
+        "global_srcc": 0.20021636332176973,
+        "global_plcc": 0.20940608295519422,
+        "prompt_srcc": 0.23146320346320345
+      },
+      "variant_n2_bert_white": {
+        "pair_acc": 58.23948220064725,
+        "hard_acc": 52.4329382407985,
+        "med_acc": 60.127186009538946,
+        "easy_acc": 67.46724890829694,
+        "global_srcc": 0.22387474955220227,
+        "global_plcc": 0.22047004033602458,
+        "prompt_srcc": 0.26421645021645024
+      },
+      "variant_n3_dual_native": {
+        "pair_acc": 57.15210355987055,
+        "hard_acc": 51.96506550218341,
+        "med_acc": 58.79173290937997,
+        "easy_acc": 65.50218340611353,
+        "global_srcc": 0.18602216603892147,
+        "global_plcc": 0.198174396746014,
+        "prompt_srcc": 0.2238051948051948
+      },
+      "stage2_tta_saefree": {
+        "pair_acc": 76.41423948220066,
+        "hard_acc": 60.79226450405489,
+        "med_acc": 84.03815580286168,
+        "easy_acc": 95.41484716157204,
+        "global_srcc": 0.689736328652743,
+        "global_plcc": 0.6603903083430319,
+        "prompt_srcc": 0.7653008658008659
+      }
+    }
+  },
+  "timestamp": "2026-11-01 18:35:46"
+}

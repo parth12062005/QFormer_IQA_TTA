@@ -1,0 +1,130 @@
+{
+  "qwen": {
+    "label": "Single VLM 1: Qwen3-VL-8B",
+    "per_aspect_50_srcc": {
+      "technical": 0.3511,
+      "aesthetics": 0.4098,
+      "naturalness": 0.3458,
+      "defects": 0.3099
+    },
+    "one_step_4096_to_50_linear": 0.4717,
+    "hier_200_to_50_linear_srcc": 0.5182,
+    "hier_200_to_50_linear_plcc": 0.5595,
+    "hier_200_to_50_linear_reccos": 0.9249,
+    "hier_200_to_50_mlp_srcc": 0.4729,
+    "hier_200_to_50_mlp_plcc": 0.5247,
+    "hier_200_to_50_mlp_reccos": 0.9182
+  },
+  "llama": {
+    "label": "Single VLM 2: LLaMA-3.2-11B",
+    "per_aspect_50_srcc": {
+      "technical": 0.3657,
+      "aesthetics": 0.3438,
+      "naturalness": 0.3152,
+      "defects": 0.2636
+    },
+    "one_step_4096_to_50_linear": 0.4057,
+    "hier_200_to_50_linear_srcc": 0.4369,
+    "hier_200_to_50_linear_plcc": 0.5163,
+    "hier_200_to_50_linear_reccos": 0.9365,
+    "hier_200_to_50_mlp_srcc": 0.421,
+    "hier_200_to_50_mlp_plcc": 0.484,
+    "hier_200_to_50_mlp_reccos": 0.9307
+  },
+  "pt1": {
+    "label": "Single VLM 3: PT1 VLM",
+    "per_aspect_50_srcc": {
+      "technical": 0.526,
+      "aesthetics": 0.5542,
+      "naturalness": 0.531,
+      "defects": 0.5363
+    },
+    "one_step_4096_to_50_linear": 0.5419,
+    "hier_200_to_50_linear_srcc": 0.569,
+    "hier_200_to_50_linear_plcc": 0.5923,
+    "hier_200_to_50_linear_reccos": 0.9736,
+    "hier_200_to_50_mlp_srcc": 0.5907,
+    "hier_200_to_50_mlp_plcc": 0.6168,
+    "hier_200_to_50_mlp_reccos": 0.9725
+  },
+  "vote_asym": {
+    "label": "Council 5 Voted V1: Asymmetric >=2/3 Text Quorum",
+    "per_aspect_50_srcc": {
+      "technical": 0.4242,
+      "aesthetics": 0.4777,
+      "naturalness": 0.4103,
+      "defects": 0.3401
+    },
+    "one_step_4096_to_50_linear": 0.5211,
+    "hier_200_to_50_linear_srcc": 0.5445,
+    "hier_200_to_50_linear_plcc": 0.5931,
+    "hier_200_to_50_linear_reccos": 0.9301,
+    "hier_200_to_50_mlp_srcc": 0.5213,
+    "hier_200_to_50_mlp_plcc": 0.5699,
+    "hier_200_to_50_mlp_reccos": 0.9247
+  },
+  "vote_clause": {
+    "label": "Council 5 Voted V2: ClauseVote >=2/3 Text Quorum",
+    "per_aspect_50_srcc": {
+      "technical": 0.4796,
+      "aesthetics": 0.5437,
+      "naturalness": 0.4789,
+      "defects": 0.4202
+    },
+    "one_step_4096_to_50_linear": 0.5578,
+    "hier_200_to_50_linear_srcc": 0.5906,
+    "hier_200_to_50_linear_plcc": 0.6316,
+    "hier_200_to_50_linear_reccos": 0.9345,
+    "hier_200_to_50_mlp_srcc": 0.556,
+    "hier_200_to_50_mlp_plcc": 0.6083,
+    "hier_200_to_50_mlp_reccos": 0.929
+  },
+  "vote_llm": {
+    "label": "Council 5 Voted V3: Qwen2.5-1.5B Neural Text Quorum",
+    "per_aspect_50_srcc": {
+      "technical": 0.3868,
+      "aesthetics": 0.4048,
+      "naturalness": 0.2906,
+      "defects": 0.3671
+    },
+    "one_step_4096_to_50_linear": 0.4609,
+    "hier_200_to_50_linear_srcc": 0.5125,
+    "hier_200_to_50_linear_plcc": 0.5372,
+    "hier_200_to_50_linear_reccos": 0.9275,
+    "hier_200_to_50_mlp_srcc": 0.4439,
+    "hier_200_to_50_mlp_plcc": 0.4954,
+    "hier_200_to_50_mlp_reccos": 0.9217
+  },
+  "vote_geom": {
+    "label": "Council 5 Voted V5: Agreement-Weighted Geometric 3-VLM Quorum",
+    "per_aspect_50_srcc": {
+      "technical": 0.5233,
+      "aesthetics": 0.5696,
+      "naturalness": 0.5262,
+      "defects": 0.5082
+    },
+    "one_step_4096_to_50_linear": 0.5785,
+    "hier_200_to_50_linear_srcc": 0.6161,
+    "hier_200_to_50_linear_plcc": 0.6598,
+    "hier_200_to_50_linear_reccos": 0.9515,
+    "hier_200_to_50_mlp_srcc": 0.5941,
+    "hier_200_to_50_mlp_plcc": 0.6423,
+    "hier_200_to_50_mlp_reccos": 0.9483
+  },
+  "vote_fullquorum": {
+    "label": "Council 5 Voted V6: Dual Text-ClauseVote + Geometric Quorum",
+    "per_aspect_50_srcc": {
+      "technical": 0.5265,
+      "aesthetics": 0.5834,
+      "naturalness": 0.5278,
+      "defects": 0.484
+    },
+    "one_step_4096_to_50_linear": 0.5912,
+    "hier_200_to_50_linear_srcc": 0.619,
+    "hier_200_to_50_linear_plcc": 0.6604,
+    "hier_200_to_50_linear_reccos": 0.9489,
+    "hier_200_to_50_mlp_srcc": 0.5874,
+    "hier_200_to_50_mlp_plcc": 0.6272,
+    "hier_200_to_50_mlp_reccos": 0.9449
+  }
+}

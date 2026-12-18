@@ -1,0 +1,29 @@
+dataset,slice_or_aspect,zs_srcc,pure_desc50_srcc,srcc_gain,mae_change,samples_improved_pct
+EvalMI-Val (400),Tertile1_Low_Discrepancy (Aligned),0.8254,0.8228,-0.0026,0.00075,44.8
+EvalMI-Val (400),Tertile2_Mid_Discrepancy,0.8594,0.8544,-0.005,0.00077,48.9
+EvalMI-Val (400),Tertile3_High_Discrepancy (Blindspot),0.909,0.9067,-0.0022,0.00032,44.4
+EvalMI-Val (400),SingleAspect_Tech_Only,0.8745,0.872,-0.0025,,
+EvalMI-Val (400),SingleAspect_Aes_Only,0.8745,0.873,-0.0015,,
+EvalMI-Val (400),SingleAspect_Nat_Only,0.8745,0.8725,-0.002,,
+EvalMI-Val (400),SingleAspect_Def_Only,0.8745,0.8733,-0.0012,,
+AGHI-QA (800),Tertile1_Low_Discrepancy (Aligned),0.4742,0.4859,0.0117,-0.00388,63.7
+AGHI-QA (800),Tertile2_Mid_Discrepancy,0.4888,0.5055,0.0167,-0.00498,66.2
+AGHI-QA (800),Tertile3_High_Discrepancy (Blindspot),0.5631,0.5843,0.0212,-0.00619,73.4
+AGHI-QA (800),SingleAspect_Tech_Only,0.5253,0.5342,0.0089,,
+AGHI-QA (800),SingleAspect_Aes_Only,0.5253,0.5431,0.0178,,
+AGHI-QA (800),SingleAspect_Nat_Only,0.5253,0.5424,0.0171,,
+AGHI-QA (800),SingleAspect_Def_Only,0.5253,0.5331,0.0078,,
+AGIQA-20K (1320),Tertile1_Low_Discrepancy (Aligned),0.6422,0.6447,0.0025,0.00561,23.9
+AGIQA-20K (1320),Tertile2_Mid_Discrepancy,0.7199,0.7269,0.007,0.00767,20.5
+AGIQA-20K (1320),Tertile3_High_Discrepancy (Blindspot),0.7622,0.7701,0.0079,0.00834,20.2
+AGIQA-20K (1320),SingleAspect_Tech_Only,0.7609,0.7631,0.0022,,
+AGIQA-20K (1320),SingleAspect_Aes_Only,0.7609,0.7581,-0.0028,,
+AGIQA-20K (1320),SingleAspect_Nat_Only,0.7609,0.7652,0.0043,,
+AGIQA-20K (1320),SingleAspect_Def_Only,0.7609,0.767,0.0061,,
+Q-Eval (1000),Tertile1_Low_Discrepancy (Aligned),0.3496,0.3396,-0.01,0.00142,43.4
+Q-Eval (1000),Tertile2_Mid_Discrepancy,0.2827,0.2993,0.0166,-0.00087,52.6
+Q-Eval (1000),Tertile3_High_Discrepancy (Blindspot),0.3209,0.3278,0.0069,0.00062,48.6
+Q-Eval (1000),SingleAspect_Tech_Only,0.3385,0.3354,-0.0031,,
+Q-Eval (1000),SingleAspect_Aes_Only,0.3385,0.3362,-0.0023,,
+Q-Eval (1000),SingleAspect_Nat_Only,0.3385,0.3428,0.0043,,
+Q-Eval (1000),SingleAspect_Def_Only,0.3385,0.3409,0.0024,,

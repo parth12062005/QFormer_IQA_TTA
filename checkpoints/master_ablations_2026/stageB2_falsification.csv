@@ -1,0 +1,49 @@
+dataset,condition,pure_metric,plcc,gain_vs_zs,blend_metric
+EvalMI-Val (400) [In-Domain],B0_ZeroShot_Visual_QFormer,0.8745,0.9156,0.0,0.8745
+EvalMI-Val (400) [In-Domain],B1_Unimodal_VLM_Text (S1_txt),0.68,0.7751,-0.1945,0.68
+EvalMI-Val (400) [In-Domain],B2_Pure_SAE50_Gallery_Retrieval,0.4324,0.446,-0.4421,0.4324
+EvalMI-Val (400) [In-Domain],B3_Stage1_Routed_y_MG4 (M2_Clean_MSERank),0.8656,0.8925,-0.009,0.8656
+EvalMI-Val (400) [In-Domain],B4_Combined_Stage1_Teacher (y_prior),0.7907,0.8629,-0.0838,0.7907
+EvalMI-Val (400) [In-Domain],B5_Cheating_GTOracle_Static_Blend_Ceiling,0.8752,0.9181,0.0007,0.8752
+EvalMI-Val (400) [In-Domain],F1_Falsification_Shuffled_4Desc_BrokenPairing,0.853,0.8868,-0.0216,0.853
+EvalMI-Val (400) [In-Domain],G1_Genuine_Paired_TTA_Finalized,0.8552,0.9054,-0.0193,0.8493
+AGIQA-3K (800),B0_ZeroShot_Visual_QFormer,0.8293,0.8382,0.0,0.8293
+AGIQA-3K (800),B1_Unimodal_VLM_Text (S1_txt),0.7312,0.7773,-0.0981,0.7312
+AGIQA-3K (800),B2_Pure_SAE50_Gallery_Retrieval,0.4095,0.3867,-0.4199,0.4095
+AGIQA-3K (800),B3_Stage1_Routed_y_MG4 (M2_Clean_MSERank),0.7703,0.7162,-0.059,0.7703
+AGIQA-3K (800),B4_Combined_Stage1_Teacher (y_prior),0.8136,0.8312,-0.0158,0.8136
+AGIQA-3K (800),B5_Cheating_GTOracle_Static_Blend_Ceiling,0.8474,0.8615,0.0181,0.8474
+AGIQA-3K (800),F1_Falsification_Shuffled_4Desc_BrokenPairing,0.819,0.8359,-0.0104,0.819
+AGIQA-3K (800),G1_Genuine_Paired_TTA_Finalized,0.8363,0.8543,0.007,0.8441
+HPDv2 (800) [Prompt-Coherent],B0_ZeroShot_Visual_QFormer,79.18,,0.0,79.18
+HPDv2 (800) [Prompt-Coherent],B1_Unimodal_VLM_Text (S1_txt),67.36,,-11.83,67.36
+HPDv2 (800) [Prompt-Coherent],B2_Pure_SAE50_Gallery_Retrieval,70.14,,-9.05,70.14
+HPDv2 (800) [Prompt-Coherent],B3_Stage1_Routed_y_MG4 (M2_Clean_MSERank),73.86,,-5.32,73.86
+HPDv2 (800) [Prompt-Coherent],B4_Combined_Stage1_Teacher (y_prior),71.61,,-7.57,71.61
+HPDv2 (800) [Prompt-Coherent],B5_Cheating_GTOracle_Static_Blend_Ceiling,79.42,,0.24,79.42
+HPDv2 (800) [Prompt-Coherent],F1_Falsification_Shuffled_4Desc_BrokenPairing,79.83,,0.65,79.83
+HPDv2 (800) [Prompt-Coherent],G1_Genuine_Paired_TTA_Finalized,78.71,,-0.47,79.24
+AGHI-QA (800),B0_ZeroShot_Visual_QFormer,0.5253,0.5355,0.0,0.5253
+AGHI-QA (800),B1_Unimodal_VLM_Text (S1_txt),0.4672,0.4791,-0.0581,0.4672
+AGHI-QA (800),B2_Pure_SAE50_Gallery_Retrieval,0.2671,0.2968,-0.2582,0.2671
+AGHI-QA (800),B3_Stage1_Routed_y_MG4 (M2_Clean_MSERank),0.4914,0.5056,-0.0339,0.4914
+AGHI-QA (800),B4_Combined_Stage1_Teacher (y_prior),0.559,0.5867,0.0337,0.559
+AGHI-QA (800),B5_Cheating_GTOracle_Static_Blend_Ceiling,0.5817,0.6037,0.0564,0.5817
+AGHI-QA (800),F1_Falsification_Shuffled_4Desc_BrokenPairing,0.4799,0.493,-0.0454,0.4799
+AGHI-QA (800),G1_Genuine_Paired_TTA_Finalized,0.5624,0.5761,0.0371,0.5789
+Q-Eval-Sub (500),B0_ZeroShot_Visual_QFormer,0.3972,0.4041,0.0,0.3972
+Q-Eval-Sub (500),B1_Unimodal_VLM_Text (S1_txt),0.2371,0.2337,-0.1601,0.2371
+Q-Eval-Sub (500),B2_Pure_SAE50_Gallery_Retrieval,0.2966,0.2477,-0.1006,0.2966
+Q-Eval-Sub (500),B3_Stage1_Routed_y_MG4 (M2_Clean_MSERank),0.3839,0.3582,-0.0133,0.3839
+Q-Eval-Sub (500),B4_Combined_Stage1_Teacher (y_prior),0.3595,0.359,-0.0377,0.3595
+Q-Eval-Sub (500),B5_Cheating_GTOracle_Static_Blend_Ceiling,0.4146,0.4146,0.0173,0.4146
+Q-Eval-Sub (500),F1_Falsification_Shuffled_4Desc_BrokenPairing,0.39,0.4008,-0.0072,0.39
+Q-Eval-Sub (500),G1_Genuine_Paired_TTA_Finalized,0.4304,0.4341,0.0332,0.4299
+AGIQA-20K (1320),B0_ZeroShot_Visual_QFormer,0.7609,0.7719,0.0,0.7609
+AGIQA-20K (1320),B1_Unimodal_VLM_Text (S1_txt),0.559,0.602,-0.2019,0.559
+AGIQA-20K (1320),B2_Pure_SAE50_Gallery_Retrieval,0.4572,0.5455,-0.3036,0.4572
+AGIQA-20K (1320),B3_Stage1_Routed_y_MG4 (M2_Clean_MSERank),0.7241,0.7408,-0.0368,0.7241
+AGIQA-20K (1320),B4_Combined_Stage1_Teacher (y_prior),0.7199,0.7462,-0.0409,0.7199
+AGIQA-20K (1320),B5_Cheating_GTOracle_Static_Blend_Ceiling,0.7695,0.788,0.0086,0.7695
+AGIQA-20K (1320),F1_Falsification_Shuffled_4Desc_BrokenPairing,0.7922,0.7972,0.0313,0.7922
+AGIQA-20K (1320),G1_Genuine_Paired_TTA_Finalized,0.7777,0.7862,0.0169,0.7779

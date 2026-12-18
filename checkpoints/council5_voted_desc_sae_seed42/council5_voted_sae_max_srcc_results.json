@@ -1,0 +1,469 @@
+{
+  "experiment": "Council 5 Multi-VLM Voting -> 4-Aspect Supervised AE-50 -> Max `50 -> MOS` Head SRCC",
+  "seed": 42,
+  "dataset_evalmi": {
+    "total_images": 5996,
+    "train_images": 4796,
+    "inner_fit_images": 3999,
+    "inner_val_images": 797,
+    "held_out_test_images": 1200,
+    "pt1_raw_clean_desc_parity_srcc": 0.4986,
+    "pt1_raw_clean_desc_parity_plcc": 0.5107
+  },
+  "canonical_ae50_results": {
+    "qwen": {
+      "title": "Single VLM 1: Qwen3-VL-8B-Instruct",
+      "per_aspect_50_to_mos": {
+        "technical": {
+          "srcc": 0.3511,
+          "plcc": 0.3769,
+          "rec_cos": 0.8855
+        },
+        "aesthetics": {
+          "srcc": 0.4098,
+          "plcc": 0.437,
+          "rec_cos": 0.9268
+        },
+        "naturalness": {
+          "srcc": 0.3458,
+          "plcc": 0.3908,
+          "rec_cos": 0.868
+        },
+        "defects": {
+          "srcc": 0.3099,
+          "plcc": 0.3305,
+          "rec_cos": 0.8557
+        }
+      },
+      "holistic_1024_to_50_to_mos": {
+        "srcc": 0.4587,
+        "plcc": 0.4951,
+        "rec_cos": 0.8814
+      },
+      "unified_4096_to_50_linear_head": {
+        "srcc": 0.4717,
+        "plcc": 0.5135,
+        "rec_cos": 0.7897
+      },
+      "unified_4096_to_50_mlp_rank_head": {
+        "srcc": 0.4488,
+        "plcc": 0.4963,
+        "rec_cos": 0.7695
+      },
+      "four_head_avg_ensemble": {
+        "srcc": 0.5129,
+        "plcc": 0.5546
+      },
+      "concat_4x50d_200d_ridge": {
+        "srcc": 0.5084,
+        "plcc": 0.5484
+      }
+    },
+    "llama": {
+      "title": "Single VLM 2: LLaMA-3.2-11B-Vision",
+      "per_aspect_50_to_mos": {
+        "technical": {
+          "srcc": 0.3657,
+          "plcc": 0.4336,
+          "rec_cos": 0.9078
+        },
+        "aesthetics": {
+          "srcc": 0.3438,
+          "plcc": 0.3754,
+          "rec_cos": 0.8904
+        },
+        "naturalness": {
+          "srcc": 0.3152,
+          "plcc": 0.3453,
+          "rec_cos": 0.8921
+        },
+        "defects": {
+          "srcc": 0.2636,
+          "plcc": 0.2891,
+          "rec_cos": 0.8981
+        }
+      },
+      "holistic_1024_to_50_to_mos": {
+        "srcc": 0.404,
+        "plcc": 0.456,
+        "rec_cos": 0.8873
+      },
+      "unified_4096_to_50_linear_head": {
+        "srcc": 0.4057,
+        "plcc": 0.4516,
+        "rec_cos": 0.8225
+      },
+      "unified_4096_to_50_mlp_rank_head": {
+        "srcc": 0.364,
+        "plcc": 0.4209,
+        "rec_cos": 0.8004
+      },
+      "four_head_avg_ensemble": {
+        "srcc": 0.4593,
+        "plcc": 0.5126
+      },
+      "concat_4x50d_200d_ridge": {
+        "srcc": 0.4514,
+        "plcc": 0.5045
+      }
+    },
+    "pt1": {
+      "title": "Single VLM 3: PT1 VLM Teacher",
+      "per_aspect_50_to_mos": {
+        "technical": {
+          "srcc": 0.526,
+          "plcc": 0.545,
+          "rec_cos": 0.8564
+        },
+        "aesthetics": {
+          "srcc": 0.5542,
+          "plcc": 0.5633,
+          "rec_cos": 0.856
+        },
+        "naturalness": {
+          "srcc": 0.531,
+          "plcc": 0.5462,
+          "rec_cos": 0.8591
+        },
+        "defects": {
+          "srcc": 0.5363,
+          "plcc": 0.5595,
+          "rec_cos": 0.8627
+        }
+      },
+      "holistic_1024_to_50_to_mos": {
+        "srcc": 0.5572,
+        "plcc": 0.5729,
+        "rec_cos": 0.8761
+      },
+      "unified_4096_to_50_linear_head": {
+        "srcc": 0.5419,
+        "plcc": 0.5707,
+        "rec_cos": 0.8306
+      },
+      "unified_4096_to_50_mlp_rank_head": {
+        "srcc": 0.5489,
+        "plcc": 0.5886,
+        "rec_cos": 0.8086
+      },
+      "four_head_avg_ensemble": {
+        "srcc": 0.5706,
+        "plcc": 0.5834
+      },
+      "concat_4x50d_200d_ridge": {
+        "srcc": 0.57,
+        "plcc": 0.5908
+      }
+    },
+    "vote_asym": {
+      "title": "Council 5 Voted V1: Asymmetric >=2/3 Quorum",
+      "per_aspect_50_to_mos": {
+        "technical": {
+          "srcc": 0.4242,
+          "plcc": 0.4613,
+          "rec_cos": 0.8694
+        },
+        "aesthetics": {
+          "srcc": 0.4777,
+          "plcc": 0.4938,
+          "rec_cos": 0.8839
+        },
+        "naturalness": {
+          "srcc": 0.4103,
+          "plcc": 0.4472,
+          "rec_cos": 0.8586
+        },
+        "defects": {
+          "srcc": 0.3401,
+          "plcc": 0.3711,
+          "rec_cos": 0.856
+        }
+      },
+      "holistic_1024_to_50_to_mos": {
+        "srcc": 0.4702,
+        "plcc": 0.5028,
+        "rec_cos": 0.8754
+      },
+      "unified_4096_to_50_linear_head": {
+        "srcc": 0.5211,
+        "plcc": 0.5661,
+        "rec_cos": 0.7819
+      },
+      "unified_4096_to_50_mlp_rank_head": {
+        "srcc": 0.5132,
+        "plcc": 0.5507,
+        "rec_cos": 0.7599
+      },
+      "four_head_avg_ensemble": {
+        "srcc": 0.5646,
+        "plcc": 0.6045
+      },
+      "concat_4x50d_200d_ridge": {
+        "srcc": 0.5703,
+        "plcc": 0.6124
+      }
+    },
+    "vote_clause": {
+      "title": "Council 5 Voted V2: ClauseVote >=2/3 Quorum",
+      "per_aspect_50_to_mos": {
+        "technical": {
+          "srcc": 0.4796,
+          "plcc": 0.5182,
+          "rec_cos": 0.8621
+        },
+        "aesthetics": {
+          "srcc": 0.5437,
+          "plcc": 0.5594,
+          "rec_cos": 0.8742
+        },
+        "naturalness": {
+          "srcc": 0.4789,
+          "plcc": 0.5044,
+          "rec_cos": 0.8559
+        },
+        "defects": {
+          "srcc": 0.4202,
+          "plcc": 0.443,
+          "rec_cos": 0.8546
+        }
+      },
+      "holistic_1024_to_50_to_mos": {
+        "srcc": 0.5163,
+        "plcc": 0.5486,
+        "rec_cos": 0.8687
+      },
+      "unified_4096_to_50_linear_head": {
+        "srcc": 0.5578,
+        "plcc": 0.5956,
+        "rec_cos": 0.7881
+      },
+      "unified_4096_to_50_mlp_rank_head": {
+        "srcc": 0.5455,
+        "plcc": 0.5928,
+        "rec_cos": 0.7671
+      },
+      "four_head_avg_ensemble": {
+        "srcc": 0.6038,
+        "plcc": 0.6349
+      },
+      "concat_4x50d_200d_ridge": {
+        "srcc": 0.6033,
+        "plcc": 0.634
+      }
+    },
+    "vote_llm": {
+      "title": "Council 5 Voted V3: Qwen2.5-1.5B Neural Quorum",
+      "per_aspect_50_to_mos": {
+        "technical": {
+          "srcc": 0.3868,
+          "plcc": 0.4213,
+          "rec_cos": 0.9062
+        },
+        "aesthetics": {
+          "srcc": 0.4048,
+          "plcc": 0.4196,
+          "rec_cos": 0.9208
+        },
+        "naturalness": {
+          "srcc": 0.2906,
+          "plcc": 0.311,
+          "rec_cos": 0.8698
+        },
+        "defects": {
+          "srcc": 0.3671,
+          "plcc": 0.39,
+          "rec_cos": 0.8456
+        }
+      },
+      "holistic_1024_to_50_to_mos": {
+        "srcc": 0.4571,
+        "plcc": 0.4838,
+        "rec_cos": 0.9104
+      },
+      "unified_4096_to_50_linear_head": {
+        "srcc": 0.4608,
+        "plcc": 0.4893,
+        "rec_cos": 0.7988
+      },
+      "unified_4096_to_50_mlp_rank_head": {
+        "srcc": 0.4425,
+        "plcc": 0.4738,
+        "rec_cos": 0.7783
+      },
+      "four_head_avg_ensemble": {
+        "srcc": 0.5169,
+        "plcc": 0.5421
+      },
+      "concat_4x50d_200d_ridge": {
+        "srcc": 0.5102,
+        "plcc": 0.5366
+      }
+    }
+  },
+  "val_selected_optimal_config": {
+    "voted_source": "vote_clause",
+    "voted_label": "Council5_ClauseVote_Quorum",
+    "arch": "deep_ae",
+    "head_type": "mlp",
+    "mos_weight": 10.0,
+    "rank_weight": 0.5,
+    "weight_decay": 0.03,
+    "l1_sparse_weight": 0.0,
+    "inner_val_srcc": 0.5543,
+    "inner_val_plcc": 0.571,
+    "inner_val_rec_cos": 0.7397,
+    "active_latent_frac": 0.999
+  },
+  "val_selected_max_50_to_mos_test_comparison": {
+    "qwen": {
+      "title": "Single VLM 1: Qwen3-VL-8B-Instruct",
+      "test_50_to_mos_srcc": 0.4662,
+      "test_50_to_mos_plcc": 0.5167,
+      "test_mos_mse": 0.01132,
+      "test_rec_cos": 0.7414,
+      "active_latent_frac": 0.9991
+    },
+    "llama": {
+      "title": "Single VLM 2: LLaMA-3.2-11B-Vision",
+      "test_50_to_mos_srcc": 0.3538,
+      "test_50_to_mos_plcc": 0.4034,
+      "test_mos_mse": 0.01392,
+      "test_rec_cos": 0.7738,
+      "active_latent_frac": 0.9989
+    },
+    "pt1": {
+      "title": "Single VLM 3: PT1 VLM Teacher",
+      "test_50_to_mos_srcc": 0.5703,
+      "test_50_to_mos_plcc": 0.6147,
+      "test_mos_mse": 0.00938,
+      "test_rec_cos": 0.797,
+      "active_latent_frac": 0.9991
+    },
+    "vote_asym": {
+      "title": "Council 5 Voted V1: Asymmetric >=2/3 Quorum",
+      "test_50_to_mos_srcc": 0.5365,
+      "test_50_to_mos_plcc": 0.5761,
+      "test_mos_mse": 0.00996,
+      "test_rec_cos": 0.7423,
+      "active_latent_frac": 0.999
+    },
+    "vote_clause": {
+      "title": "Council 5 Voted V2: ClauseVote >=2/3 Quorum",
+      "test_50_to_mos_srcc": 0.5599,
+      "test_50_to_mos_plcc": 0.6089,
+      "test_mos_mse": 0.0092,
+      "test_rec_cos": 0.7511,
+      "active_latent_frac": 0.9992
+    },
+    "vote_llm": {
+      "title": "Council 5 Voted V3: Qwen2.5-1.5B Neural Quorum",
+      "test_50_to_mos_srcc": 0.4257,
+      "test_50_to_mos_plcc": 0.4714,
+      "test_mos_mse": 0.01264,
+      "test_rec_cos": 0.7513,
+      "active_latent_frac": 0.9989
+    },
+    "vote_hybrid_clause_plus_llm": {
+      "title": "Council 5 Voted V4: Hybrid ClauseVote + Small-LLM Quorum (Single 50->MOS Head)",
+      "test_50_to_mos_srcc": 0.561,
+      "test_50_to_mos_plcc": 0.6031,
+      "test_mos_mse": 0.00968,
+      "test_rec_cos": 0.7701,
+      "active_latent_frac": 0.9991
+    }
+  },
+  "overall_max_voted_single_50_to_mos_srcc": 0.561,
+  "live_500_ood_validation": {
+    "zero_shot_from_evalmi_voted_sae": {
+      "old_cot": {
+        "aghi_250_srcc": 0.1507,
+        "aghi_250_plcc": 0.182,
+        "a20k_250_srcc": 0.3385,
+        "a20k_250_plcc": 0.376,
+        "mean_domain_srcc": 0.2446
+      },
+      "pass1_qwen3_vl": {
+        "aghi_250_srcc": -0.2264,
+        "aghi_250_plcc": -0.2477,
+        "a20k_250_srcc": 0.0499,
+        "a20k_250_plcc": 0.1211,
+        "mean_domain_srcc": -0.0883
+      },
+      "pass2_llama11b": {
+        "aghi_250_srcc": -0.0167,
+        "aghi_250_plcc": -0.0172,
+        "a20k_250_srcc": 0.0504,
+        "a20k_250_plcc": 0.0914,
+        "mean_domain_srcc": 0.0168
+      },
+      "pass3_qwen2_vl": {
+        "aghi_250_srcc": -0.0047,
+        "aghi_250_plcc": 0.0458,
+        "a20k_250_srcc": 0.2455,
+        "a20k_250_plcc": 0.2968,
+        "mean_domain_srcc": 0.1204
+      },
+      "pass4_small_llm_quorum": {
+        "aghi_250_srcc": -0.0335,
+        "aghi_250_plcc": -0.0617,
+        "a20k_250_srcc": -0.1341,
+        "a20k_250_plcc": -0.1076,
+        "mean_domain_srcc": -0.0838
+      },
+      "pass5_clausevote_quorum": {
+        "aghi_250_srcc": -0.1156,
+        "aghi_250_plcc": -0.1153,
+        "a20k_250_srcc": -0.0283,
+        "a20k_250_plcc": 0.0685,
+        "mean_domain_srcc": -0.072
+      }
+    },
+    "five_fold_cv_50_to_mos": {
+      "old_cot": {
+        "aghi_250_srcc": 0.4257,
+        "aghi_250_plcc": 0.4584,
+        "a20k_250_srcc": 0.2631,
+        "a20k_250_plcc": 0.3638,
+        "mean_domain_srcc": 0.3444
+      },
+      "pass1_qwen3_vl": {
+        "aghi_250_srcc": 0.2923,
+        "aghi_250_plcc": 0.2972,
+        "a20k_250_srcc": 0.3199,
+        "a20k_250_plcc": 0.4094,
+        "mean_domain_srcc": 0.3061
+      },
+      "pass2_llama11b": {
+        "aghi_250_srcc": 0.3164,
+        "aghi_250_plcc": 0.3032,
+        "a20k_250_srcc": 0.5689,
+        "a20k_250_plcc": 0.5316,
+        "mean_domain_srcc": 0.4426
+      },
+      "pass3_qwen2_vl": {
+        "aghi_250_srcc": 0.1022,
+        "aghi_250_plcc": 0.1056,
+        "a20k_250_srcc": 0.3879,
+        "a20k_250_plcc": 0.4311,
+        "mean_domain_srcc": 0.2451
+      },
+      "pass4_small_llm_quorum": {
+        "aghi_250_srcc": 0.2211,
+        "aghi_250_plcc": 0.1948,
+        "a20k_250_srcc": 0.4965,
+        "a20k_250_plcc": 0.5032,
+        "mean_domain_srcc": 0.3588
+      },
+      "pass5_clausevote_quorum": {
+        "aghi_250_srcc": 0.3225,
+        "aghi_250_plcc": 0.3656,
+        "a20k_250_srcc": 0.51,
+        "a20k_250_plcc": 0.5014,
+        "mean_domain_srcc": 0.4163
+      }
+    }
+  },
+  "saved_checkpoint": "/home/ovais/QFormer_IQA_TTA/checkpoints/council5_voted_desc_sae_seed42/best_council5_voted_4aspect_sae50.pt",
+  "elapsed_minutes": 194.98,
+  "timestamp": "2026-11-02 06:24:33"
+}

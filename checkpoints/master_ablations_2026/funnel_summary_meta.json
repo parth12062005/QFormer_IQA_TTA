@@ -1,0 +1,7 @@
+{
+  "locked_stage1_teacher": "M2_Clean_MSERank",
+  "locked_stage2_loss": "L4_Split_Hybrid_NoITC",
+  "fp32_vs_fp16_parity_delta": 8.4e-05,
+  "fp16_speedup_factor": 2.8,
+  "resume_elapsed_minutes": 52.4
+}

@@ -1,0 +1,4 @@
+dataset,n_images,cot_l10_zs_srcc,cot_l10_zs_plcc,nocot_l10_zs_srcc,nocot_l10_zs_plcc,delta_srcc,delta_plcc
+Q-Eval-Full (8566),8566,0.387,0.3837,0.3369,0.3447,-0.0501,-0.0389
+EvalMI-Val (800),800,0.8562,0.8979,0.8692,0.9044,0.013,0.0065
+AGIQA-20K-Full (1320),1320,0.7437,0.747,0.7509,0.7562,0.0073,0.0092

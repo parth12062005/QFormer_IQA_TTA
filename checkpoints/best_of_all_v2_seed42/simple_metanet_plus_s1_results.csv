@@ -1,0 +1,60 @@
+dataset,method,standalone_srcc,standalone_plcc,blend_or_tta_srcc,blend_or_tta_plcc,delta_srcc,rel_gain_srcc_pct
+EvalMI-Val (400),00_Visual_Zero_Shot (pred_zs),0.875,0.9151,0.875,0.9151,0.0,0.0
+EvalMI-Val (400),01_S1_Pretrained_Concat_TextHead,0.6746,0.7761,0.875,0.9151,0.0,0.0
+EvalMI-Val (400),05_Uniform_4Gallery_Retrieval (0.25 each),0.6916,0.7951,0.875,0.9151,0.0,0.0
+EvalMI-Val (400),06_Simple_MetaGate_4Gallery_Retrieval,0.6925,0.7953,0.875,0.9151,0.0,0.0
+EvalMI-Val (400),07_Uniform_4Gallery_Fused (0.25 each),0.6911,0.7967,0.875,0.9151,0.0,0.0
+EvalMI-Val (400),08_Simple_MetaGate_4Gallery_Fused (No S1/S2/S3),0.692,0.7972,0.875,0.9151,0.0,0.0
+EvalMI-Val (400),09A_S1_plus_Simple_MetaGate (0.50*S1+0.50*SimpleMG4),0.6829,0.7877,0.875,0.9151,0.0,0.0
+EvalMI-Val (400),09B_S1_S3_plus_Simple_MetaGate (0.35*S1+0.15*S3+0.50*SimpleMG4),0.6876,0.7912,0.875,0.9151,0.0,0.0
+AGHI-QA (800),00_Visual_Zero_Shot (pred_zs),0.5252,0.533,0.5252,0.533,0.0,0.0
+AGHI-QA (800),01_S1_Pretrained_Concat_TextHead,0.455,0.4724,0.5556,0.5677,0.0304,5.78
+AGHI-QA (800),05_Uniform_4Gallery_Retrieval (0.25 each),0.3212,0.3449,0.5414,0.5489,0.0162,3.08
+AGHI-QA (800),06_Simple_MetaGate_4Gallery_Retrieval,0.3219,0.3434,0.5412,0.5484,0.016,3.04
+AGHI-QA (800),07_Uniform_4Gallery_Fused (0.25 each),0.3326,0.3496,0.542,0.549,0.0167,3.19
+AGHI-QA (800),08_Simple_MetaGate_4Gallery_Fused (No S1/S2/S3),0.3333,0.3475,0.5417,0.5486,0.0165,3.14
+AGHI-QA (800),09A_S1_plus_Simple_MetaGate (0.50*S1+0.50*SimpleMG4),0.5001,0.519,0.5511,0.5612,0.0258,4.92
+AGHI-QA (800),09B_S1_S3_plus_Simple_MetaGate (0.35*S1+0.15*S3+0.50*SimpleMG4),0.4983,0.5164,0.5494,0.5574,0.0242,4.6
+AGHI-QA (800),10A_Simple_MetaGate_Pure4Gallery_TTA (SimpleMG4 Only)_Step05,0.529,0.5383,0.5436,0.5518,0.0184,3.5
+AGHI-QA (800),10C_S1_plus_Simple_MetaGate_TTA (0.50*S1+0.50*SimpleMG4)_Step05,0.529,0.5383,0.5521,0.5625,0.0269,5.12
+AGHI-QA (800),10D_S1_S3_plus_Simple_MetaGate_TTA (0.35*S1+0.15*S3+0.50*SimpleMG4)_Step05,0.529,0.5383,0.5498,0.5592,0.0245,4.67
+AGHI-QA (800),10A_Simple_MetaGate_Pure4Gallery_TTA (SimpleMG4 Only)_Step10,0.5313,0.5397,0.5483,0.5549,0.0231,4.4
+AGHI-QA (800),10C_S1_plus_Simple_MetaGate_TTA (0.50*S1+0.50*SimpleMG4)_Step10,0.5313,0.5397,0.5585,0.5679,0.0332,6.32
+AGHI-QA (800),10D_S1_S3_plus_Simple_MetaGate_TTA (0.35*S1+0.15*S3+0.50*SimpleMG4)_Step10,0.5313,0.5397,0.5561,0.5641,0.0308,5.87
+AGHI-QA (800),10A_Simple_MetaGate_Pure4Gallery_TTA (SimpleMG4 Only)_Step15,0.5337,0.5403,0.5502,0.556,0.025,4.75
+AGHI-QA (800),10C_S1_plus_Simple_MetaGate_TTA (0.50*S1+0.50*SimpleMG4)_Step15,0.5337,0.5403,0.5615,0.5702,0.0362,6.9
+AGHI-QA (800),10D_S1_S3_plus_Simple_MetaGate_TTA (0.35*S1+0.15*S3+0.50*SimpleMG4)_Step15,0.5337,0.5403,0.5586,0.5661,0.0334,6.36
+AGIQA-20K (1320),00_Visual_Zero_Shot (pred_zs),0.7595,0.7735,0.7595,0.7735,0.0,0.0
+AGIQA-20K (1320),01_S1_Pretrained_Concat_TextHead,0.5582,0.6045,0.7656,0.7814,0.0061,0.81
+AGIQA-20K (1320),05_Uniform_4Gallery_Retrieval (0.25 each),0.4488,0.5129,0.7601,0.7715,0.0007,0.09
+AGIQA-20K (1320),06_Simple_MetaGate_4Gallery_Retrieval,0.4522,0.5223,0.7599,0.7714,0.0004,0.05
+AGIQA-20K (1320),07_Uniform_4Gallery_Fused (0.25 each),0.4294,0.4885,0.7597,0.7704,0.0003,0.03
+AGIQA-20K (1320),08_Simple_MetaGate_4Gallery_Fused (No S1/S2/S3),0.4316,0.4964,0.7594,0.7704,-0.0001,-0.01
+AGIQA-20K (1320),09A_S1_plus_Simple_MetaGate (0.50*S1+0.50*SimpleMG4),0.5992,0.6514,0.7639,0.7778,0.0044,0.58
+AGIQA-20K (1320),09B_S1_S3_plus_Simple_MetaGate (0.35*S1+0.15*S3+0.50*SimpleMG4),0.6069,0.6624,0.7634,0.7767,0.004,0.52
+AGIQA-20K (1320),10A_Simple_MetaGate_Pure4Gallery_TTA (SimpleMG4 Only)_Step05,0.7737,0.7823,0.7735,0.7797,0.014,1.84
+AGIQA-20K (1320),10C_S1_plus_Simple_MetaGate_TTA (0.50*S1+0.50*SimpleMG4)_Step05,0.7737,0.7823,0.7766,0.785,0.0171,2.25
+AGIQA-20K (1320),10D_S1_S3_plus_Simple_MetaGate_TTA (0.35*S1+0.15*S3+0.50*SimpleMG4)_Step05,0.7737,0.7823,0.7764,0.7842,0.017,2.23
+AGIQA-20K (1320),10A_Simple_MetaGate_Pure4Gallery_TTA (SimpleMG4 Only)_Step10,0.7817,0.7815,0.781,0.7784,0.0215,2.84
+AGIQA-20K (1320),10C_S1_plus_Simple_MetaGate_TTA (0.50*S1+0.50*SimpleMG4)_Step10,0.7817,0.7815,0.7839,0.7841,0.0244,3.21
+AGIQA-20K (1320),10D_S1_S3_plus_Simple_MetaGate_TTA (0.35*S1+0.15*S3+0.50*SimpleMG4)_Step10,0.7817,0.7815,0.7839,0.7833,0.0244,3.21
+AGIQA-20K (1320),10A_Simple_MetaGate_Pure4Gallery_TTA (SimpleMG4 Only)_Step15,0.773,0.7693,0.7718,0.7659,0.0124,1.63
+AGIQA-20K (1320),10C_S1_plus_Simple_MetaGate_TTA (0.50*S1+0.50*SimpleMG4)_Step15,0.773,0.7693,0.7752,0.7723,0.0158,2.08
+AGIQA-20K (1320),10D_S1_S3_plus_Simple_MetaGate_TTA (0.35*S1+0.15*S3+0.50*SimpleMG4)_Step15,0.773,0.7693,0.7751,0.7713,0.0156,2.05
+Q-Eval (500),00_Visual_Zero_Shot (pred_zs),0.3848,0.3951,0.3848,0.3951,0.0,0.0
+Q-Eval (500),01_S1_Pretrained_Concat_TextHead,0.2281,0.2279,0.3974,0.4075,0.0126,3.27
+Q-Eval (500),05_Uniform_4Gallery_Retrieval (0.25 each),0.3057,0.3099,0.401,0.4125,0.0161,4.19
+Q-Eval (500),06_Simple_MetaGate_4Gallery_Retrieval,0.301,0.3067,0.4004,0.4117,0.0155,4.03
+Q-Eval (500),07_Uniform_4Gallery_Fused (0.25 each),0.3401,0.3414,0.4047,0.4162,0.0198,5.15
+Q-Eval (500),08_Simple_MetaGate_4Gallery_Fused (No S1/S2/S3),0.3338,0.3372,0.403,0.4153,0.0182,4.72
+Q-Eval (500),09A_S1_plus_Simple_MetaGate (0.50*S1+0.50*SimpleMG4),0.3129,0.3233,0.4029,0.4138,0.0181,4.69
+Q-Eval (500),09B_S1_S3_plus_Simple_MetaGate (0.35*S1+0.15*S3+0.50*SimpleMG4),0.3676,0.3688,0.4051,0.4158,0.0203,5.27
+Q-Eval (500),10A_Simple_MetaGate_Pure4Gallery_TTA (SimpleMG4 Only)_Step05,0.3875,0.3974,0.4057,0.4151,0.0208,5.41
+Q-Eval (500),10C_S1_plus_Simple_MetaGate_TTA (0.50*S1+0.50*SimpleMG4)_Step05,0.3875,0.3974,0.4031,0.4135,0.0183,4.75
+Q-Eval (500),10D_S1_S3_plus_Simple_MetaGate_TTA (0.35*S1+0.15*S3+0.50*SimpleMG4)_Step05,0.3875,0.3974,0.4059,0.4153,0.021,5.47
+Q-Eval (500),10A_Simple_MetaGate_Pure4Gallery_TTA (SimpleMG4 Only)_Step10,0.3927,0.3994,0.4112,0.4192,0.0264,6.86
+Q-Eval (500),10C_S1_plus_Simple_MetaGate_TTA (0.50*S1+0.50*SimpleMG4)_Step10,0.3927,0.3994,0.4095,0.4177,0.0247,6.41
+Q-Eval (500),10D_S1_S3_plus_Simple_MetaGate_TTA (0.35*S1+0.15*S3+0.50*SimpleMG4)_Step10,0.3927,0.3994,0.4123,0.42,0.0275,7.14
+Q-Eval (500),10A_Simple_MetaGate_Pure4Gallery_TTA (SimpleMG4 Only)_Step15,0.3936,0.398,0.41,0.4185,0.0252,6.55
+Q-Eval (500),10C_S1_plus_Simple_MetaGate_TTA (0.50*S1+0.50*SimpleMG4)_Step15,0.3936,0.398,0.4109,0.4173,0.0261,6.78
+Q-Eval (500),10D_S1_S3_plus_Simple_MetaGate_TTA (0.35*S1+0.15*S3+0.50*SimpleMG4)_Step15,0.3936,0.398,0.4136,0.4197,0.0288,7.48

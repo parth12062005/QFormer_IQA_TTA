@@ -1,0 +1,15 @@
+{
+  "timing_sec": {
+    "Probe 1 (Jacobian Spectrum)": "previously_completed",
+    "Probe 2 (Cross-Attention Entropy)": 451.69,
+    "Probe 3 (Gradient Decomposition)": 760.12,
+    "Probe 4 (Counterfactual Permutation)": 687.27
+  },
+  "total_elapsed_sec": 1899.08,
+  "results_files": {
+    "probe1_jacobian_summary": "/home/ovais/QFormer_IQA_TTA/scratch/theory_probes/results/probe1_jacobian_spectrum_summary.csv",
+    "probe2_cross_attention_summary": "/home/ovais/QFormer_IQA_TTA/scratch/theory_probes/results/probe2_cross_attention_entropy_summary.csv",
+    "probe3_gradient_decomposition_summary": "/home/ovais/QFormer_IQA_TTA/scratch/theory_probes/results/probe3_gradient_decomposition_summary.csv",
+    "probe4_counterfactual_summary": "/home/ovais/QFormer_IQA_TTA/scratch/theory_probes/results/probe4_counterfactual_summary.csv"
+  }
+}

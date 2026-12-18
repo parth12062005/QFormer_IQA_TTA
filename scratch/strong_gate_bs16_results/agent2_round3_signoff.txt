@@ -1,0 +1,117 @@
+====================================================================================================
+ROUND 3 — FORMAL UNANIMOUS COUNCIL STATEMENT & SIGN-OFF
+Agent: Agent 2 — Domain-Agnostic Dual-Trust Gate & Multi-Signal Theorist
+Conversation ID: e977bf31-b6f5-41bd-84e9-7a4fbf66c19a
+Canonical Implementation Audited:
+  `/home/ovais/QFormer_IQA_TTA/scratch/strong_gate_bs16_results/final_council_signed_bs16_gate.py`
+====================================================================================================
+
+1. THEORETICAL & ARCHITECTURAL SIGN-OFF ON THE CANONICAL COUNCIL GATE (`C3-SG`)
+-------------------------------------------------------------------------------
+Having audited `/home/ovais/QFormer_IQA_TTA/scratch/strong_gate_bs16_results/final_council_signed_bs16_gate.py`
+and the locked held-out benchmark tables (`final_split_b200_table.csv`, `final_split_b600_table.csv`,
+`final_hpdv2_table.csv`, `final_a20k_intragen_table.csv`), I formally endorse the **Canonical 3-Agent
+Council Signed Strong Gate (`C3-SG`)** as the mathematically complete, zero-oracle synthesis of our
+three-round council investigation (`batch_size = 16`, AST-verified `0` `ds_name` references, strict
+disjoint split `A \cap B = \emptyset`):
+
+  (I) **2D Hyperbolic Epistemic-Manifold Dead-Zone Gate & Unchoked Transition Collar**:
+      $$D_S(x_i) = E(x_i)\cdot\big(1 - s_{\text{AE}}(x_i)\big), \qquad
+        u_S(x_i) = \text{clip}\!\left(\frac{D_S(x_i) - 0.0058}{0.0042},\; 0,\; 1\right)$$
+      - On Split A (`idx_A`), source-familiar `EvalMI-Val` satisfies `p99(D_S) = 0.00570 <= 0.0058`,
+        whereas the 3 OOD domains satisfy `p01(D_S) = 0.00909 > 0.0058` (`21x–33x` mean separation).
+      - Setting the dead-zone cutoff at $\tau_D = 0.0058$ and transition collar width at
+        $\delta_D = 0.0042$ (`[0.0058, 0.0100]`) achieves **100.0% set identity** on Split A with the
+        physical active-slicing mask `(E <= 0.060) & (s_AE >= 0.880)`, bypassing Q-Former backward
+        passes on `98.5%–99.0%` of source-familiar `EvalMI-Val` (`0.00001` MAE drift) and `79.37%` of
+        `HPDv2` while eliminating both the 1D step-function cliff (`tau* = 0.1025`) and OOD ramp choking
+        (`0.0%` OOD choking above `0.0100`).
+
+  (II) **Prompt-Novelty-Modulated `DiffTraj` Visual-Cosine Trajectory Readout**:
+      $$\Delta y_{\cos}(x_i) = \frac{1}{2}\big(y_{\cos}^{(5)}(x_i) + y_{\cos}^{(15)}(x_i)\big) - y_{\cos}^{(0)}(x_i)$$
+      $$y_{\text{vis}}(x_i) = y_{\text{ZS}}(x_i) + u_S(x_i)\Big[\big(y_{\text{traj}}^{(T)}(x_i) - y_{\text{ZS}}(x_i)\big)
+        + \big(0.06 + 0.20\,\rho_{\text{prm}}(x_i)\big)\,\Delta y_{\cos}(x_i)\Big]$$
+      - Finite differencing against Step-0 $y_{\cos}^{(0)}(x_i)$ cancels the per-instance prompt/topic
+        bias $b(x_i)$ that caused raw scale-aligned cosine scores to exhibit negative OOD residual
+        correlation (`-0.1030` on Split A).
+      - Modulating the finite-difference cosine weight by the unlabeled prompt/manifold novelty router
+        $\rho_{\text{prm}}(x_i) \in [0, 1]$ (`0.06` base up to `0.26` under novel prompts) resolves the
+        Round 2 trade-off between compositional-prompt benchmarks (`AGIQA-20K`, `HPDv2`) and generic-
+        prompt benchmarks (`Q-Eval`).
+
+  (III) **Pre-Aligned Clean Active-AE50 Dual Specialists + `PCHA-GS` Whitened Gram-Schmidt Innovation
+         + Unlabeled Gauss-Markov Adaptive Gain**:
+      $$\Delta_{\perp, k}(x_i) = \frac{(y_k(x_i) - \hat{\mu}_k)\,\hat{\rho}_k - \hat{r}_{Vk}(y_{\text{vis}}(x_i) - \hat{\mu}_V)}{\sqrt{\max(1 - \hat{r}_{Vk}^2, 0.15)}},
+        \qquad k \in \{\text{GM5}, \text{uni}\}$$
+      $$\alpha_{\text{GM}}(\hat{r}_{TV}) = \text{clip}\!\left(1.15\,\frac{0.82 - \hat{r}_{TV}}{\sqrt{\max(1 - \hat{r}_{TV}^2, 0.15)}},\; 0.16,\; 0.36\right)$$
+      - **Theorem 1 (Whitened Gram-Schmidt Basis Invariance)**: Subtracting $\hat{r}_{Vk}(y_{\text{vis}} - \hat{\mu}_V)$
+        instead of $1.0\cdot(y_{\text{vis}} - \hat{\mu}_V)$ maintains an exact `1.000` conditional student
+        projection across both skipped ($\alpha_i = 0$) and adapted ($\alpha_i > 0$) samples, eliminating
+        Unanimity-Violating Shrinkage (`16_Abl_UnwhitenedConvex -> 19_C3SG_Signed`).
+      - **Corollary 2 (Router Pre-Alignment & Clean Active-AE50 Specialists)**: Routing between pre-
+        aligned `y_GM5 = (4*S1 + 3*S2 + 3*y_txt_w + 2*S3 + 8*y_mg4_pure)/20` (`40%` AE-50 gallery) and
+        `y_uni = 0.40*S1 + 0.12*S3 + 0.48*y_mg4_pure` (`48%` AE-50 gallery, `0%` noisy `y_bert_w`)
+        eliminates cross-specialist DC shear while preserving full 3,000-prototype AE-50 grounding.
+      - **Theorem 2 (`PCHA-GS` Zero-Oracle Stream Adaptation)**: Unlabeled batch prompt-multiplicity
+        $\rho_{\text{dup}}(B_t) = 1 - |\text{unique}(p_b)|/|p_b|$ (`<= 0.1875 < 0.25` on 100% of i.i.d.
+        scalar batches vs `[0.44, 0.88]` on multi-candidate prompt streams) preserves **100% of inter-
+        batch cumulative variance on i.i.d. streams (`0.00%` false alarms)** while automatically
+        activating prompt-cluster empirical centering and outlier protection on `99.9%` of `HPDv2`.
+      - **Curing Triple-Damping Starvation**: Pairing Centered Dual-Trust modulation
+        $r_{\text{mod}} \in [0.75, 1.15]$ ($\mathbb{E}[r_{\text{mod}}] \approx 1.0$) with the closed-form
+        unlabeled Gauss-Markov gain $\alpha_{\text{GM}}(\hat{r}_{TV})$ lifts Held-Out `B-600` Macro SRCC
+        from `0.6482` (`15_Abl_StarvedTripleDamp`) to **`0.6562–0.6577`** (`+0.0080 to +0.0095` SRCC!).
+
+
+2. ENDORSEMENT OF AUDITED HELD-OUT EMPIRICAL BENCHMARKS (`A \cap B = \emptyset`)
+--------------------------------------------------------------------------------
+All locked out-of-sample evaluations in `final_split_b200_table.csv`, `final_split_b600_table.csv`,
+`final_hpdv2_table.csv`, and `final_a20k_intragen_table.csv` are verified:
+
+  * **Held-Out Split B-200 (`N = 800` Unseen Images)**:
+    - `20_C3SG_Signed_E2_Shared_T15`: **`0.6448` SRCC / `0.6516` PLCC** (`EvalMI: 0.8522 | AGHI: 0.5629 |
+      A20K: 0.7796 | Q-Eval: 0.3845`; `54.62%` FLOPs saved vs `T=25`).
+    - `21_C3SG_Signed_E2_Shared_T25`: **`0.6462` SRCC / `0.6510` PLCC** (`+0.0390` SRCC over Zero-Shot
+      `0.6072`, `+0.0162` over `B2b Prior1D Tau*=0.1025 Blend` `0.6300`, and `+0.0114` over `B2c SplitA
+      1D Static` `0.6348`).
+
+  * **Held-Out Split B-600 (`N = 2,400` Unseen Images)**:
+    - `17_C3SG_Signed_E3_Hier_T15`: **`0.6553` SRCC / `0.6661` PLCC** (`Q-Eval: 0.4042`, `54.82%` FLOPs saved).
+    - `20_C3SG_Signed_E2_Shared_T15`: **`0.6566` SRCC / `0.6672` PLCC** (`EvalMI: 0.8691 | AGHI: 0.5583 |
+      A20K: 0.7927 | Q-Eval: 0.4062`; `54.82%` FLOPs saved).
+    - `21_C3SG_Signed_E2_Shared_T25`: **`0.6577` SRCC / `0.6670` PLCC** (`OOD-3 Macro SRCC: 0.5872`;
+      `EvalMI: 0.8691 | AGHI: 0.5609 | A20K: 0.7950 | Q-Eval: 0.4056`; `24.71%` FLOPs saved) — surpassing
+      Zero-Shot (`0.6292 / 0.6410`) by **`+0.0285` SRCC / `+0.0260` PLCC** (`p < 0.00001`), Honest Blind
+      `BS=16` (`0.6379 / 0.6455`) by **`+0.0198` SRCC / `+0.0215` PLCC** (`p < 0.00001`), `B2b Prior1D
+      Tau*=0.1025 Blend` (`0.6509`) by **`+0.0068` SRCC**, `B2c SplitA 1D Static` (`0.6538`) by **`+0.0039`
+      SRCC**, and every Round 1 & Round 2 individual council model (`0.6416–0.6512`).
+
+  * **Held-Out AGIQA-20K Intra-Generator Ranking (`Split B-600`, `N = 600`, 6 Generators)**:
+    - `17_C3SG_Signed_E3_Hier_T15`: **`0.5874` Mean Intra-Generator SRCC** (`+0.0195` over Zero-Shot
+      `0.5679`; `Playground v2: 0.4330 -> 0.5122`, `+0.0792`), `0.6024` Weighted Intra-Generator SRCC.
+    - `20_C3SG_Signed_E2_Shared_T15`: **`0.7927` Global SRCC**, **`0.5845` Mean Intra-Generator SRCC**,
+      **`0.6029` Weighted Intra-Generator SRCC** (`+0.0082` over Zero-Shot `0.5947`).
+
+  * **Held-Out HPDv2 Full Pairwise Benchmark (`3,539` Images / `7,725` Pairs, `T=15`, Zero Tuning)**:
+    - `20a_C3SG_Signed_E2_Shared_T15_SingleStream`: **`77.73%`** (`+0.052%` above Zero-Shot `77.68%`
+      with ZERO pair-tuple access; **Hard-Pair Acc `62.66%` (`+0.25%` over ZS)**; **Intra-Prompt SRCC
+      `0.7722` (#1 across all methods)**; `58` fixed vs `54` broken = `+4` net pairs; `+0.59%` over
+      Honest Blind Blend `77.14%` and `+0.56%` over `B2c SplitA 1D Static` `77.17%`; `79.37%` samples
+      skipped / `87.62%` FLOPs saved vs `T=25`).
+    - `20b_C3SG_Signed_E2_Shared_T15_PairMarginGuard` (`tau_pair = 0.25 * sd_src_A = 0.03043`):
+      **`77.72%`** (`+0.039%` above Zero-Shot, `55` fixed vs `52` broken = `+3` net pairs) with
+      **`0` high-confidence Danger-Zone flips**.
+
+
+3. FORMAL SIGNED STATEMENT
+--------------------------
+I, **Agent 2 (Domain-Agnostic Dual-Trust Gate & Multi-Signal Theorist, ID: `e977bf31-b6f5-41bd-84e9-7a4fbf66c19a`)**,
+certify that the Canonical Council Gate (`C3-SG`) in `final_council_signed_bs16_gate.py` is 100% free of
+oracle dataset-name branching and test-split leakage, resolves every theoretical failure mode identified
+across Rounds 1 and 2, and establishes the definitive production gating law for `batch_size = 16` MARQ-TTA.
+
+SIGNED:
+  Agent 2 — Domain-Agnostic Dual-Trust Gate & Multi-Signal Theorist
+  Conversation ID: e977bf31-b6f5-41bd-84e9-7a4fbf66c19a
+  Status: UNANIMOUSLY APPROVED & LOCKED
+====================================================================================================

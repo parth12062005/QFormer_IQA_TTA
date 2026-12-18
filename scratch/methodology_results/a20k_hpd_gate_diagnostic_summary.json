@@ -1,0 +1,127 @@
+{
+  "timestamp": "2026-11-07 01:47:57",
+  "a20k_summary": {
+    "generator_breakdown": [
+      {
+        "generator": "Playground v2",
+        "count": 30,
+        "mean_energy": 0.24279999732971191,
+        "zero_shot_srcc": 0.3691,
+        "zero_shot_plcc": 0.7584,
+        "full_tta_srcc": 0.0772,
+        "full_tta_plcc": 0.7325,
+        "delta_srcc": -0.2919
+      },
+      {
+        "generator": "Segmind Stable Diffusion 1B",
+        "count": 157,
+        "mean_energy": 0.20329999923706055,
+        "zero_shot_srcc": 0.5442,
+        "zero_shot_plcc": 0.5147,
+        "full_tta_srcc": 0.3269,
+        "full_tta_plcc": 0.3213,
+        "delta_srcc": -0.2174
+      },
+      {
+        "generator": "Stable Diffusion XL",
+        "count": 166,
+        "mean_energy": 0.21199999749660492,
+        "zero_shot_srcc": 0.6461,
+        "zero_shot_plcc": 0.6839,
+        "full_tta_srcc": 0.4085,
+        "full_tta_plcc": 0.4582,
+        "delta_srcc": -0.2376
+      },
+      {
+        "generator": "Stable Diffusion XL Turbo",
+        "count": 86,
+        "mean_energy": 0.2378000020980835,
+        "zero_shot_srcc": 0.4477,
+        "zero_shot_plcc": 0.5371,
+        "full_tta_srcc": 0.4126,
+        "full_tta_plcc": 0.5622,
+        "delta_srcc": -0.035
+      },
+      {
+        "generator": "Stable Diffusion v1.4",
+        "count": 177,
+        "mean_energy": 0.2870999872684479,
+        "zero_shot_srcc": 0.6133,
+        "zero_shot_plcc": 0.6276,
+        "full_tta_srcc": 0.4535,
+        "full_tta_plcc": 0.5446,
+        "delta_srcc": -0.1598
+      },
+      {
+        "generator": "Stable Diffusion v1.5",
+        "count": 181,
+        "mean_energy": 0.27619999647140503,
+        "zero_shot_srcc": 0.597,
+        "zero_shot_plcc": 0.6452,
+        "full_tta_srcc": 0.3531,
+        "full_tta_plcc": 0.4689,
+        "delta_srcc": -0.2439
+      }
+    ],
+    "best_gate": {
+      "tau": 0.41,
+      "pct_adapted": 9.5,
+      "srcc": 0.7637,
+      "plcc": 0.749,
+      "delta_srcc_vs_zs": -0.001,
+      "delta_srcc_vs_full": 0.1519
+    }
+  },
+  "hpd_summary": {
+    "contingency": {
+      "both_corr": 4601,
+      "vis_corr_vlm_wrong": 1400,
+      "vis_wrong_vlm_corr": 779,
+      "both_wrong": 945
+    },
+    "overall_vis_acc": 77.68,
+    "overall_vlm_acc": 69.64
+  },
+  "gradient_alignment": [
+    {
+      "dataset": "Q-Eval",
+      "drift_oracle_cosine": 0.0777,
+      "corr_energy_error": 0.0902,
+      "p_energy_error": "1.07e-02",
+      "corr_energy_gain": -0.0051,
+      "p_energy_gain": "8.86e-01",
+      "pct_improved": 49.8,
+      "mean_err_change": -0.000821
+    },
+    {
+      "dataset": "AGHI-QA",
+      "drift_oracle_cosine": 0.5323,
+      "corr_energy_error": 0.1399,
+      "p_energy_error": "7.22e-05",
+      "corr_energy_gain": 0.1044,
+      "p_energy_gain": "3.12e-03",
+      "pct_improved": 71.1,
+      "mean_err_change": -0.011823
+    },
+    {
+      "dataset": "AGIQA-20K",
+      "drift_oracle_cosine": -0.331,
+      "corr_energy_error": -0.172,
+      "p_energy_error": "9.87e-07",
+      "corr_energy_gain": -0.3612,
+      "p_energy_gain": "4.56e-26",
+      "pct_improved": 34.9,
+      "mean_err_change": 0.00964
+    },
+    {
+      "dataset": "EvalMI-Val",
+      "drift_oracle_cosine": 0.0954,
+      "corr_energy_error": -0.0562,
+      "p_energy_error": "1.12e-01",
+      "corr_energy_gain": -0.0006,
+      "p_energy_gain": "9.87e-01",
+      "pct_improved": 45.2,
+      "mean_err_change": 0.002545
+    }
+  ]
+}

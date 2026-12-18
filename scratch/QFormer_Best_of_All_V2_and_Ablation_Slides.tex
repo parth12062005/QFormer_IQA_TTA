@@ -1,0 +1,428 @@
+\documentclass[aspectratio=169,9pt,professionalfonts]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{whale}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+
+\definecolor{navy}{RGB}{15, 42, 86}
+\definecolor{crimson}{RGB}{175, 28, 48}
+\definecolor{darkgreen}{RGB}{16, 115, 60}
+\definecolor{slate}{RGB}{65, 80, 100}
+\definecolor{rowgray}{RGB}{244, 246, 250}
+\definecolor{highlightgreen}{RGB}{226, 247, 233}
+\definecolor{highlightblue}{RGB}{228, 239, 252}
+\definecolor{highlightyellow}{RGB}{254, 249, 224}
+
+\setbeamercolor{palette primary}{bg=navy,fg=white}
+\setbeamercolor{palette secondary}{bg=slate,fg=white}
+\setbeamercolor{palette tertiary}{bg=crimson,fg=white}
+\setbeamercolor{frametitle}{bg=navy,fg=white}
+\setbeamercolor{title}{bg=navy,fg=white}
+\setbeamercolor{block title}{bg=navy,fg=white}
+\setbeamercolor{block body}{bg=highlightblue,fg=black}
+\setbeamercolor{block title alerted}{bg=crimson,fg=white}
+\setbeamercolor{block body alerted}{bg=highlightyellow,fg=black}
+\setbeamercolor{block title example}{bg=darkgreen,fg=white}
+\setbeamercolor{block body example}{bg=highlightgreen,fg=black}
+
+\title[Q-Former NR-IQA \& TTA (\texttt{Best-of-All V2})]{\textbf{Multi-Aspect Q-Former \& Discrepancy-Gated Test-Time Adaptation}}
+\subtitle{Complete Explanation of \texttt{Best-of-All V2} Architecture, Split-Layer Routing \& Factor Attribution (+7.3\% to +8.0\% OOD Gain)}
+\author[Parth Sachdeva]{QFormer\_IQA\_TTA Research Monograph \& Ablation Deck}
+\institute[IIT Jammu / IISc]{Verified Checkpoints \& CSV Logs: \texttt{checkpoints/best\_of\_all\_v2\_seed42/}}
+\date{October 2026}
+
+\begin{document}
+
+% =========================================================================
+% SLIDE 1: TITLE SLIDE
+% =========================================================================
+\begin{frame}
+    \titlepage
+    \vspace{-6pt}
+    \begin{exampleblock}{What This Beamer Deck Covers}
+        \textbf{1. The Best Model (\texttt{Best-of-All V2})}: 5 Pretraining Innovations + 2-Stage Discrepancy-Gated Test-Time Adaptation Engine.\\
+        \textbf{2. The 3-Part Controlled Ablation (\texttt{M0--M6}, \texttt{S1--S4}, \texttt{P00--P3})}: Exact causal attribution of the \textbf{+7.3\% to +8.0\% relative OOD SRCC improvement}.\\
+        \textbf{3. Forward vs.\ Inverse Split-Layer MHA Routing}: Why supervising local Defects at Layer 4 beats supervising Aesthetics at Layer 4 by \textbf{+1.8\% SRCC}.
+    \end{exampleblock}
+\end{frame}
+
+% =========================================================================
+% SLIDE 2: THE CORE PROBLEM & HEADLINE RESULTS
+% =========================================================================
+\begin{frame}{1. The Core Problem \& Headline Results Across 4 OOD Benchmarks}
+    \begin{itemize}
+        \item \textbf{Cross-Modal Drift}: A plain BLIP-2 Q-Former trained on \textbf{EvalMI-50K} ($0.8750$ SRCC in-domain) suffers severe degradation on unseen generators and human-centric OOD distributions: \textbf{AGIQA-20K} ($0.7366$), \textbf{AGHI-QA} ($0.5122$), and \textbf{Q-Eval} ($0.3543$).
+        \item \textbf{Our Goal}: Ground the 32 visual query tokens across \textbf{4 VLM quality aspects} during pretraining and adapt \textit{only} lightweight query + LayerNorm parameters ($\sim 61$K params) at test time without ground-truth MOS labels.
+    \end{itemize}
+
+    \vspace{2pt}
+    \renewcommand{\arraystretch}{1.15}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l c c c c c}
+    \toprule
+    \textbf{Benchmark Dataset ($N$)} & \textbf{Plain Baseline ZS} & \textbf{Best-of-All V2 (ZS)} & \textbf{Best-of-All V2 + TTA} & \textbf{Absolute TTA Gain ($\Delta$)} & \textbf{Relative TTA Gain (\%)} \\
+    \midrule
+    \rowcolor{rowgray}
+    \textbf{EvalMI-50K Val} ($1,469$ In-Domain) & 0.8750 / 0.9020 & \textbf{0.8873 / 0.9107} & --- & \textbf{+0.0123 SRCC (vs.\ Base)} & +1.41\% (vs.\ Baseline) \\
+    \textbf{AGHI-QA} ($800$ Human OOD) & 0.5122 / 0.5065 & 0.5252 / 0.5330 & \textbf{0.5645 / 0.5738} (\texttt{M5}: \textbf{0.5671}) & \textbf{+0.0393 / +0.0408} & \textcolor{darkgreen}{\textbf{+7.48\% SRCC (+7.98\% M5)}} \\
+    \rowcolor{rowgray}
+    \textbf{Q-Eval} ($500$ Cross-Dataset) & 0.3543 / 0.3502 & 0.3848 / 0.3951 & \textbf{0.4138 / 0.4204} ($T=15$: \textbf{0.4127}) & \textbf{+0.0290 / +0.0253} & \textcolor{darkgreen}{\textbf{+7.54\% SRCC (+7.24\% T=15)}} \\
+    \textbf{AGIQA-20K} ($1,320$ Cross-Gen) & 0.7366 / 0.7421 & 0.7595 / 0.7735 & \textbf{0.7851 / 0.7897} ($T=10$) & \textbf{+0.0256 / +0.0162} & \textcolor{darkgreen}{\textbf{+3.37\% SRCC / +2.09\% PLCC}} \\
+    \rowcolor{highlightgreen}
+    \textbf{Cross-3 OOD Mean} & 0.5344 / 0.5329 & 0.5565 / 0.5672 & \textbf{0.5878 / 0.5946} & \textbf{+0.0313 (vs.\ V2 ZS)} & \textcolor{darkgreen}{\textbf{+10.00\% vs.\ Plain Baseline}} \\
+    \bottomrule
+    \end{tabular}%
+    }
+
+    \vspace{3pt}
+    \begin{block}{Presenter Talking Point}
+        ``Our Best-of-All V2 framework improves Cross-3 OOD Mean SRCC from 0.5344 (Plain Baseline) to 0.5565 in Zero-Shot (+4.1\%), and then jumps to 0.5878 with Test-Time Adaptation (+7.3\% to +8.0\% relative gain on severe OOD shifts AGHI-QA and Q-Eval).''
+    \end{block}
+\end{frame}
+
+% =========================================================================
+% SLIDE 3: FOUNDATION - 4 QUALITY ASPECTS & AE-50 SUBSPACE
+% =========================================================================
+\begin{frame}{2. Foundation: 4-Aspect Semantic Grounding \& The \texttt{AE-50} Bottleneck}
+    \vspace{-4pt}
+    \begin{columns}[T]
+        \begin{column}{0.51\textwidth}
+            \begin{block}{4 Quality Aspects (LLaMA-3.2-11B)}
+                \begin{itemize}\setlength\itemsep{0pt}
+                    \item \textbf{1. Technical Quality}: Blur, noise, exposure, sharpness.
+                    \item \textbf{2. Aesthetics}: Composition, color harmony, lighting.
+                    \item \textbf{3. Naturalness}: Physical realism, gravity, proportions.
+                    \item \textbf{4. Generated Defects}: Extra fingers/limbs, warped geometry.
+                \end{itemize}
+            \end{block}
+            \vspace{-4pt}
+            \begin{alertblock}{Why Raw 1024D EVA-CLIP Embeddings Fail at TTA}
+                Adapting 32 queries to sparse $4 \times 1024$D vectors allows drift along \textbf{974 MOS-irrelevant syntax dimensions} (null space), collapsing Q-Eval SRCC by \textcolor{crimson}{\textbf{$-0.022$}}.
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.47\textwidth}
+            \begin{exampleblock}{Solution: Supervised 50D Autoencoder (\texttt{AE-50})}
+                Trained on EvalMI-50K to reconstruct 1024D vectors and linearly regress human MOS $y$:
+                \vspace{-4pt}
+                \begin{equation*}
+                    \mathbf{z}_k = W_{\text{enc}}\,\mathbf{e}_k \in \mathbb{R}^{50}, \quad
+                    \mathcal{L}_{\text{AE50}} = \|\mathbf{e}_k - W_{\text{dec}}\mathbf{z}_k\|_2^2 + \lambda_{\text{mos}}\big(\mathbf{w}_{\text{mos}}^\top \mathbf{z}_k - y\big)^2
+                \end{equation*}
+                \vspace{-6pt}
+                \begin{itemize}\setlength\itemsep{0pt}
+                    \item Produces a \textbf{dense, MOS-aligned $4 \times 50 = 200$D manifold}.
+                    \item Boosts gallery retrieval by \textbf{$2.55\times$} and yields \textbf{+0.056 SRCC} over \texttt{raw1024} on Q-Eval.
+                \end{itemize}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+    \vspace{-2pt}
+    \begin{block}{Presenter Talking Point}
+        ``Predicting raw 1024D text embeddings failed at test time because 95\% of dimensions encode phrasing rather than quality. Compressing each aspect into our supervised 50D AE-50 bottleneck ensures every gradient direction during TTA is aligned with human MOS.''
+    \end{block}
+\end{frame}
+
+% =========================================================================
+% SLIDE 4: BEST-OF-ALL V2 PRETRAINING ARCHITECTURE
+% =========================================================================
+\begin{frame}{3. Best Model Architecture: \texttt{Best-of-All V2} (\texttt{UnifiedMARQFormer})}
+    \begin{enumerate}
+        \item \textbf{12,000-Sample Hybrid Split}: Combines all \textbf{8,324 valid \texttt{AE-50} 4-aspect samples} with \textbf{3,676 broad PT1 EvalMI samples} using a binary mask $\mathbb{I}_{\text{emb}} \in \{0,1\}$ so $\mathcal{L}_{\text{Desc}}$ only supervises valid \texttt{AE-50} rows.
+        \item \textbf{Dual-Depth 8-Head MHA Aspect Heads at Layer 4 \& Layer 10}:
+        \begin{itemize}
+            \item Forward hooks extract $\mathbf{H}^{(4)}, \mathbf{H}^{(10)} \in \mathbb{R}^{B \times 32 \times 768}$. Four learnable aspect queries $\mathbf{Q}_{\text{asp}} \in \mathbb{R}^{4 \times 768}$ attend to $\mathbf{H}^{(L)}$ via 8-head MHA + 4 linear heads ($768 \to 50$): $\mathcal{L}_{\text{aux}} = 0.7\,\mathcal{L}_{\text{cos}}^{(L=10)} + 0.3\,\mathcal{L}_{\text{cos}}^{(L=4)}$.
+        \end{itemize}
+        \item \textbf{\texttt{NormStabilizedAttentivePooling} ($1536$D) + Pairwise Ranking Loss ($\mathcal{L}_{\text{rank}}$)}:
+        \begin{itemize}
+            \item Concatenates $[\text{AttnPool}(\text{LN}(\mathbf{H}^{(12)}));\; \text{MeanPool}(\text{LN}(\mathbf{H}^{(12)}))] \in \mathbb{R}^{1536}$ (removing \texttt{StdPool} norm inflation) and adds pairwise margin ranking ($0.3\,\mathcal{L}_{\text{rank}}, \text{margin}=0.05$).
+        \end{itemize}
+        \item \textbf{\textcolor{crimson}{CRITICAL INNOVATION}: Uncollapsing the 256D Unimodal Text Branch ($\mathcal{L}_{\text{text}}$ without \texttt{.detach()})}:
+    \end{enumerate}
+
+    \vspace{-4pt}
+    \begin{equation*}
+        \boxed{
+        \mathcal{L}_{\text{Pretrain-V2}} = \mathcal{L}_{\text{mm}}^{\text{IQA+Rank}} + \mathbf{0.5\,\mathcal{L}_{\text{text}}^{\text{IQA+Rank}}} + 0.25\big(0.7\,\mathcal{L}_{\text{cos}}^{(L=10)} + 0.3\,\mathcal{L}_{\text{cos}}^{(L=4)}\big) + 0.10\,\mathcal{L}_{\text{ITC}}
+        }
+    \end{equation*}
+
+    \begin{alertblock}{Why Uncollapsing \texttt{regressor\_text} Was the Turning Point}
+        In V1 (\texttt{best\_mar\_unified.pth}), detaching \texttt{text\_feat} caused the 256D \texttt{text\_proj} space to collapse ($\cos = 0.9916$). Supervising \texttt{regressor\_text} in V2 achieves \textbf{0.826 Validation Text SRCC} and restores $\mathcal{L}_{\text{ITC}}$ ($\text{itc\_diag} = 0.891$).
+    \end{alertblock}
+\end{frame}
+
+% =========================================================================
+% SLIDE 5: HOW BEST-OF-ALL V2 WORKS AT TEST TIME (2-STAGE ENGINE)
+% =========================================================================
+\begin{frame}{4. How \texttt{Best-of-All V2} Works at Test Time: Two-Stage TTA Engine}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{Stage A: 4-Source Text Prior ($\hat{y}_{\text{ens}}$) \& Gate ($\alpha_{\text{gate}}$)}
+                \textbf{1. 4-Way Multi-Source Text Prior}:
+                \begin{equation*}
+                    \hat{y}_{\text{ens}} = 0.35\,\underbrace{\hat{y}_{\text{txt}}^{\text{gen}}}_{\text{\texttt{S1}}} + 0.25\,\underbrace{\hat{y}_{\text{ret}}^{\text{tcls}}}_{\text{\texttt{S2}}} + 0.20\,\underbrace{\hat{y}_{\text{txt}}^{\text{4d}}}_{\text{\texttt{S3}}} + 0.20\,\underbrace{\hat{y}_{\text{ret}}^{\text{AE50}}}_{\text{\texttt{S4}}}
+                \end{equation*}
+                \begin{itemize}
+                    \item \textbf{\texttt{S1}}: V2 \texttt{regressor\_text} on PT1 \texttt{gen\_answer}.
+                    \item \textbf{\texttt{S2}}: Top-10 BERT-CLS retrieval on 3K EvalMI.
+                    \item \textbf{\texttt{S3}}: V2 \texttt{regressor\_text} on 4-Aspect LLaMA desc.
+                    \item \textbf{\texttt{S4}}: Top-15 \texttt{AE-50} $4\times 50$D prototype retrieval.
+                \end{itemize}
+                \textbf{2. Initial \texttt{AE-50} Discrepancy Gate ($D_0 = \frac{1}{2}(d_4^{(0)} + d_{10}^{(0)})$)}:
+                \begin{equation*}
+                    \alpha_{\text{gate}} = \text{clamp}\left(\frac{D_0 - 0.08}{0.15},\; 0.0,\; 1.0\right)
+                \end{equation*}
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{Stage B: Episodic Gradient Loop ($s = 1 \dots T$)}
+                \textbf{1. Trainable Params}: Only \textbf{32 Queries + Q-Former LayerNorms} ($\sim 61$K params, AdamW $\text{lr}=10^{-3}$, episodic reset).\\
+                \textbf{2. In-Loop Target Anchor}:
+                \begin{equation*}
+                    y_{\text{inloop}} = (1 - w_{\text{in}}\alpha_{\text{gate}})\hat{y}_{\text{ZS}} + (w_{\text{in}}\alpha_{\text{gate}})\hat{y}_{\text{ens}}
+                \end{equation*}
+                \textbf{3. Per-Step TTA Loss}:
+                \begin{equation*}
+                    \mathcal{L}_{\text{TTA}}^{(s)} = \underbrace{0.7\mathcal{L}_{\text{cos}}^{(10)} + 0.3\mathcal{L}_{\text{cos}}^{(4)}}_{\mathcal{L}_{\text{Desc}}} + \lambda_{\text{ITC}}\mathcal{L}_{\text{ITC}} + 0.4\big(\hat{y}_{\text{mm}}^{(s)} - y_{\text{inloop}}\big)^2
+                \end{equation*}
+                \textbf{4. Post-Loop Exponential Ramp Readout}:
+                \begin{equation*}
+                    \beta_s = \beta_{\max}(1 - e^{-s/2.5})\alpha_{\text{gate}}, \quad \hat{y}_{\text{best}}^{(s)} = (1 - \beta_s)\hat{y}_{\text{pure}}^{(s)} + \beta_s\hat{y}_{\text{ens}}
+                \end{equation*}
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 6: 25-STEP TRAJECTORY PLOT & TABLE
+% =========================================================================
+\begin{frame}{5. 25-Step Trajectory Verification Across All 4 OOD Benchmarks}
+    \begin{center}
+        \includegraphics[height=0.45\textheight,keepaspectratio]{/home/ovais/.gemini/antigravity-cli/brain/3dea6cca-cb22-492a-9f6c-5511b59e5b43/tta_steps_vs_srcc_plcc_patched_25steps.png}
+    \end{center}
+    \vspace{-6pt}
+    \renewcommand{\arraystretch}{1.05}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{c c c c c c c c c c}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{AGHI-QA ($N=800$, $w_{\text{in}}=0.35$)}} & \multicolumn{3}{c}{\textbf{AGIQA-20K ($N=1,320$, $\lambda_{\text{ITC}}=0.5$)}} & \multicolumn{3}{c}{\textbf{Q-Eval ($N=500$, $w_{\text{in}}=0.35$)}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+    \textbf{Step $s$} & \textbf{Pure SRCC} & \textbf{BestV2 SRCC} & \textbf{$\Delta$ (Rel\%)} & \textbf{Pure SRCC} & \textbf{BestV2 SRCC} & \textbf{$\Delta$ (Rel\%)} & \textbf{Pure SRCC} & \textbf{BestV2 SRCC} & \textbf{$\Delta$ (Rel\%)} \\
+    \midrule
+    \textbf{0 (ZS)} & 0.5252 & 0.5252 & +0.00\% & 0.7595 & 0.7595 & +0.00\% & 0.3848 & 0.3848 & +0.00\% \\
+    \rowcolor{rowgray}
+    \textbf{5} & 0.5302 & 0.5526 & +0.0274 (+5.21\%) & 0.7733 & 0.7776 & +0.0181 (+2.38\%) & 0.3899 & 0.4053 & +0.0205 (+5.32\%) \\
+    \textbf{10} & 0.5339 & 0.5594 & +0.0341 (+6.50\%) & \textbf{0.7816} & \textbf{0.7851} & \textbf{+0.0256 (+3.37\%)} & 0.3945 & 0.4117 & +0.0268 (+6.97\%) \\
+    \rowcolor{rowgray}
+    \textbf{15} & 0.5378 & 0.5636 & +0.0384 (+7.30\%) & 0.7738 & 0.7776 & +0.0181 (+2.38\%) & \textbf{0.3957} & \textbf{0.4127} & \textbf{+0.0279 (+7.24\%)} \\
+    \rowcolor{highlightgreen}
+    \textbf{20} & \textbf{0.5390} & \textbf{0.5645} & \textbf{+0.0393 (+7.48\%)} & 0.7518 & 0.7573 & -0.0022 (-0.29\%) & 0.3919 & 0.4100 & +0.0251 (+6.53\%) \\
+    \bottomrule
+    \end{tabular}%
+    }
+\end{frame}
+
+% =========================================================================
+% SLIDE 7: EXECUTIVE ATTRIBUTION - ENGINE A VS ENGINE B
+% =========================================================================
+\begin{frame}{6. Executive Attribution: What Drives the +7.3\% to +8.0\% Improvement?}
+    \begin{alertblock}{Central Finding of Our Ablation Study (\texttt{run\_best\_of\_all\_v2\_full\_ablation.py})}
+        The total TTA improvement comes from \textbf{two complementary engines} whose share of the gain \textbf{flips} depending on whether the target domain shift is \textbf{Severe OOD} (\textbf{AGHI-QA}, \textbf{Q-Eval}) or \textbf{Moderate Cross-Generator} (\textbf{AGIQA-20K}):
+    \end{alertblock}
+
+    \vspace{2pt}
+    \renewcommand{\arraystretch}{1.28}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l c c c l}
+    \toprule
+    \textbf{Target Benchmark} & \textbf{Total V2 TTA Gain} & \textbf{Engine A Share (\texttt{M4})} & \textbf{Engine B Share (\texttt{M2/M3})} & \textbf{Causal Explanation} \\
+    \textbf{(\& Shift Regime)} & \textbf{($\Delta$ SRCC / Rel\%)} & \textbf{0-Step Gated Text Prior} & \textbf{Multi-Step Query Grad TTA} & \\
+    \midrule
+    \rowcolor{highlightblue}
+    \textbf{AGHI-QA ($N=800$)} & \textbf{+0.0384 (+7.30\%)} @ $T=15$ & \textbf{+0.0257 (+4.89\%)} & \textbf{+0.0127 to +0.0162} & \textbf{67\% Engine A + 33\% Engine B}: Severe human/anatomy OOD; \\
+    \rowcolor{highlightblue}
+    (Severe Human OOD) & (\textbf{+0.0419 / +7.98\%} in \texttt{M5}) & (\textbf{66.9\% of Total Gain}) & (\textbf{33.1\% of Total Gain}) & uncollapsed \texttt{S1} (\texttt{regressor\_text}) rescues visual drift. \\
+    \midrule
+    \rowcolor{highlightgreen}
+    \textbf{Q-Eval ($N=500$)} & \textbf{+0.0279 (+7.24\%)} @ $T=15$ & \textbf{+0.0195 (+5.06\%)} & \textbf{+0.0084 (+2.18\%)} & \textbf{70\% Engine A + 30\% Engine B}: Severe generator shift; \\
+    \rowcolor{highlightgreen}
+    (Severe Cross-Dataset) & (\textbf{+0.0290 / +7.54\%} @ $T=14$) & (\textbf{69.9\% of Total Gain}) & (\textbf{30.1\% of Total Gain}) & 4-Aspect LLaMA text head (\texttt{S3}) + In-Loop pull lead. \\
+    \midrule
+    \rowcolor{highlightyellow}
+    \textbf{AGIQA-20K ($N=1,320$)} & \textbf{+0.0256 (+3.37\%)} @ $T=10$ & \textbf{+0.0064 (+0.84\%)} & \textbf{+0.0221 (+2.92\%)} & \textbf{86\% Engine B + 14\% Engine A}: Visual Q-Former is already \\
+    \rowcolor{highlightyellow}
+    (Moderate Cross-Gen) & ($0.7595 \to 0.7851$) & (\textbf{25.0\% of Total Gain}) & (\textbf{86.3\% Standalone!}) & strong ($0.7595$); pure $\mathcal{L}_{\text{Desc}} + 0.5\mathcal{L}_{\text{ITC}}$ gradient adaptation dominates! \\
+    \bottomrule
+    \end{tabular}%
+    }
+
+    \vspace{3pt}
+    \begin{block}{Presenter Talking Point}
+        ``If someone asks whether the gain comes from the text ensemble or from gradient adaptation of the Q-Former queries, this table gives the exact split: on severe OOD shifts (AGHI-QA and Q-Eval), 67--70\% comes from the discrepancy-gated 4-source text prior at Step 0, and 30--33\% comes from multi-step query gradient adaptation. On AGIQA-20K, 86\% comes from pure gradient adaptation.''
+    \end{block}
+\end{frame}
+
+% =========================================================================
+% SLIDE 8: ABLATION 1 - TEST-TIME MECHANISM DECOMPOSITION (M0 TO M6)
+% =========================================================================
+\begin{frame}{7. Ablation 1: Test-Time Mechanism Decomposition (\texttt{M0} to \texttt{M6})}
+    \renewcommand{\arraystretch}{1.12}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l l c c c c c c}
+    \toprule
+    & & \multicolumn{2}{c}{\textbf{AGHI-QA ($N=800$)}} & \multicolumn{2}{c}{\textbf{AGIQA-20K ($N=1,320$)}} & \multicolumn{2}{c}{\textbf{Q-Eval ($N=500$)}} \\
+    \cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+    \textbf{ID} & \textbf{Test-Time Mechanism Configuration} & \textbf{$T=10$ SRCC} & \textbf{$T=15$ SRCC (Rel\%)} & \textbf{$T=5$ SRCC} & \textbf{$T=10$ SRCC (Rel\%)} & \textbf{$T=10$ SRCC} & \textbf{$T=15$ SRCC (Rel\%)} \\
+    \midrule
+    \textbf{\texttt{M0}} & \textbf{Zero-Shot Visual ($\hat{y}_{\text{ZS}}$, 0 Steps)} & 0.5252 & 0.5252 (+0.00\%) & 0.7595 & 0.7595 (+0.00\%) & 0.3848 & 0.3848 (+0.00\%) \\
+    \rowcolor{rowgray}
+    \textbf{\texttt{M1}} & \textbf{Pure $\mathcal{L}_{\text{Desc}}$ Only ($0.7 L_{10} + 0.3 L_4$, No Blend)} & 0.5302 & 0.5343 (+1.72\%) & 0.7625 & 0.7651 (+0.74\%) & 0.3871 & 0.3883 (+0.91\%) \\
+    \textbf{\texttt{M2}} & \textbf{Pure $\mathcal{L}_{\text{Desc}} + 0.5\mathcal{L}_{\text{ITC}}$ (No Text Blend)} & 0.5382 & \textbf{0.5422 (+3.24\%)} & 0.7733 & \textbf{0.7816 (+2.92\%)} & 0.3796 & 0.3842 (-0.17\%) \\
+    \rowcolor{highlightyellow}
+    \textbf{\texttt{M3\_NoDesc}} & \textbf{In-Loop Reg ONLY ($0.4\,\text{MSE}(\hat{y}_{\text{mm}}, y_{\text{inloop}})$, No $\mathcal{L}_{\text{Desc}}$, No Blend)} & \textbf{0.5651 (+7.59\%)} & 0.5637 (+7.33\%) & 0.7738 & 0.7626 (+0.42\%) & \textbf{0.4135 (+7.45\%)} & 0.4098 (+6.50\%) \\
+    \textbf{\texttt{M3}} & \textbf{$\mathcal{L}_{\text{Desc}} +$ In-Loop Pull (\texttt{Patched Pure}, No Post-Blend)} & 0.5339 & 0.5378 (+2.40\%) & 0.7729 & 0.7810 (+2.83\%) & 0.3945 & 0.3957 (+2.83\%) \\
+    \rowcolor{highlightblue}
+    \textbf{\texttt{M4}} & \textbf{Zero-Shot + Gated Post-Blend (0 Grad Steps!)} & 0.5505 & \textbf{0.5509 (+4.89\%)} & 0.7653 & 0.7659 (+0.84\%) & 0.4041 & \textbf{0.4043 (+5.06\%)} \\
+    \textbf{\texttt{M5}} & \textbf{Pure Grad (\texttt{M2}) + Gated Post-Blend} & 0.5622 & \textbf{0.5671 (+7.98\%)} & 0.7776 & \textbf{0.7851 (+3.37\%)} & 0.4009 & 0.4077 (+5.95\%) \\
+    \rowcolor{highlightgreen}
+    \textbf{\texttt{M6}} & \textbf{$\star$ Full Best-of-All V2 (\texttt{M3} + Gated Post-Blend)} & 0.5594 & \textbf{0.5636 (+7.30\%)}$^\dagger$ & 0.7776 & \textbf{0.7851 (+3.37\%)} & 0.4117 & \textbf{0.4127 (+7.24\%)} \\
+    \bottomrule
+    \end{tabular}%
+    }
+
+    \vspace{3pt}
+    \begin{columns}[T]
+        \begin{column}{0.49\textwidth}
+            \begin{exampleblock}{Insight A: $\mathcal{L}_{\text{ITC}}$ Catalyst (\texttt{M1} $\to$ \texttt{M2})}
+                Adding $0.5\mathcal{L}_{\text{ITC}}$ in V2's uncollapsed 256D space nearly \textbf{quadruples} the pure gradient gain on AGIQA-20K ($+0.0056 \to \mathbf{+0.0221}$) and nearly \textbf{doubles} it on AGHI-QA ($+0.0090 \to \mathbf{+0.0170}$).
+            \end{exampleblock}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{alertblock}{Insight B: The \texttt{M3\_NoDesc} Discovery}
+                Optimizing \textit{only} $0.4\,\text{MSE}(\hat{y}_{\text{mm}}, y_{\text{inloop}})$ without $\mathcal{L}_{\text{Desc}}$ (\texttt{M3\_NoDesc}, \textbf{zero post-blend!}) pushes $\hat{y}_{\text{mm}}$ to \textbf{0.5651 (+7.59\%)} on AGHI-QA and \textbf{0.4135 (+7.45\%)} on Q-Eval! $\mathcal{L}_{\text{Desc}}$ acts as a \textbf{visual manifold anchor} in \texttt{M3}.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% =========================================================================
+% SLIDE 9: ABLATION 2 - 4-SOURCE DECOMPOSITION OF TXT_ENS (S1 TO S4)
+% =========================================================================
+\begin{frame}{8. Ablation 2: 4-Source Decomposition of $\hat{y}_{\text{ens}}$ (\texttt{S1}--\texttt{S4} \& LOO)}
+    \renewcommand{\arraystretch}{1.12}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l c c c c c c}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{AGHI-QA ($N=800$)}} & \multicolumn{2}{c}{\textbf{AGIQA-20K ($N=1,320$)}} & \multicolumn{2}{c}{\textbf{Q-Eval ($N=500$)}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+    \textbf{Text Prior Component ($w_i$ in $\hat{y}_{\text{ens}}$)} & \textbf{Standalone} & \textbf{0-Step Gated Blend} & \textbf{Standalone} & \textbf{0-Step Gated Blend} & \textbf{Standalone} & \textbf{0-Step Gated Blend} \\
+    & \textbf{SRCC / PLCC} & \textbf{SRCC ($\Delta$ / Rel\%)} & \textbf{SRCC / PLCC} & \textbf{SRCC ($\Delta$ / Rel\%)} & \textbf{SRCC / PLCC} & \textbf{SRCC ($\Delta$ / Rel\%)} \\
+    \midrule
+    \textbf{\texttt{M0}: Visual Zero-Shot ($\hat{y}_{\text{ZS}}$)} & 0.5252 / 0.5330 & 0.5252 (+0.00\%) & 0.7595 / 0.7735 & 0.7595 (+0.00\%) & 0.3848 / 0.3951 & 0.3848 (+0.00\%) \\
+    \rowcolor{highlightblue}
+    \textbf{\texttt{S1}: Uncollapsed \texttt{regressor\_text} on PT1 ($w=0.35$)} & \textbf{0.4550 / 0.4724} & \textbf{0.5554 (+0.0302 / +5.75\%)} & \textbf{0.5582 / 0.6045} & \textbf{0.7656 (+0.0061 / +0.80\%)} & 0.2281 / 0.2279 & 0.3977 (+0.0129 / +3.34\%) \\
+    \textbf{\texttt{S2}: BERT-CLS Top-10 Retrieval on 3K EvalMI ($w=0.25$)} & 0.4500 / 0.4597 & 0.5495 (+0.0242 / +4.61\%) & 0.5539 / 0.6125 & 0.7647 (+0.0053 / +0.69\%) & 0.2490 / 0.2349 & 0.3962 (+0.0114 / +2.95\%) \\
+    \rowcolor{highlightyellow}
+    \textbf{\texttt{S3}: Uncollapsed \texttt{regressor\_text} on 4-Desc LLaMA ($w=0.20$)} & 0.2048 / 0.2002 & 0.5363 (+0.0110 / +2.10\%) & 0.2939 / 0.3412 & 0.7595 (+0.0001 / +0.01\%) & \textbf{0.2805 / 0.2730} & \textbf{0.4115 (+0.0267 / +6.93\%)} \\
+    \textbf{\texttt{S4}: Supervised \texttt{AE-50} $4\times 50$D Top-15 Retrieval ($w=0.20$)} & 0.1966 / 0.2316 & 0.5308 (+0.0056 / +1.06\%) & 0.4455 / 0.4913 & 0.7560 (-0.0035 / -0.45\%) & 0.2589 / 0.2406 & 0.3951 (+0.0103 / +2.67\%) \\
+    \midrule
+    \rowcolor{rowgray}
+    \textbf{Leave-One-Out: $\hat{y}_{\text{ens}}$ Minus \texttt{S1}} & 0.4250 / 0.4538 & \textcolor{crimson}{\textbf{0.5458}} (+3.91\%, \textbf{Largest Drop}) & 0.6146 / 0.6744 & 0.7649 (+0.72\%) & 0.3671 / 0.3616 & 0.4056 (+5.38\%) \\
+    \textbf{Leave-One-Out: $\hat{y}_{\text{ens}}$ Minus \texttt{S3}} & 0.4710 / 0.4965 & 0.5519 (+5.08\%) & 0.6038 / 0.6558 & 0.7656 (+0.81\%) & 0.2994 / 0.2993 & \textcolor{crimson}{\textbf{0.4002}} (+3.98\%, \textbf{Largest Drop}) \\
+    \rowcolor{highlightgreen}
+    \textbf{$\star$ Full 4-Way $\hat{y}_{\text{ens}}$ ($0.35\text{S1} + 0.25\text{S2} + 0.20\text{S3} + 0.20\text{S4}$)} & \textbf{0.4788 / 0.5029} & \textbf{0.5509 (+0.0257 / +4.89\%)} & \textbf{0.6180 / 0.6715} & \textbf{0.7659 (+0.0064 / +0.85\%)} & \textbf{0.3454 / 0.3406} & \textbf{0.4043 (+0.0195 / +5.06\%)} \\
+    \bottomrule
+    \end{tabular}%
+    }
+
+    \vspace{4pt}
+    \begin{block}{Why the 4-Way Ensemble Is Essential Across Diverse Benchmarks}
+        \begin{itemize}
+            \item \textbf{On AGHI-QA \& AGIQA-20K}: Holistic PT1 descriptions (\textbf{\texttt{S1}: +5.75\% alone on AGHI-QA} and \textbf{\texttt{S2}: +4.61\% alone}) are the dominant contributors; removing \texttt{S1} causes the largest Leave-One-Out drop on AGHI-QA ($0.5509 \to 0.5458$).
+            \item \textbf{On Q-Eval}: 4-Aspect LLaMA descriptions (\textbf{\texttt{S3}: +6.93\% alone on Q-Eval}, reaching $0.4115$ at 0 steps!) are the \#1 hero; removing \texttt{S3} causes the largest Leave-One-Out drop on Q-Eval ($0.4043 \to 0.4002$).
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% =========================================================================
+% SLIDE 10: ABLATION 3 - PRETRAINING FACTORS & FORWARD VS INVERSE SPLIT
+% =========================================================================
+\begin{frame}{9. Ablation 3: Pretraining Factors \& Forward vs.\ Inverse Split Routing}
+    \renewcommand{\arraystretch}{1.12}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l l l c c c c c}
+    \toprule
+    \textbf{Model / TTA Configuration} & \textbf{Aspect Routing} & \textbf{Text Branch Status} & \textbf{EvalMI-Val} & \textbf{AGHI-QA (800)} & \textbf{AGIQA-20K (1320)} & \textbf{Q-Eval (500)} & \textbf{Cross-3 Mean} \\
+    & \textbf{(\texttt{L4} $\mid$ \texttt{L10})} & \textbf{(\texttt{regressor\_text})} & \textbf{SRCC / PLCC} & \textbf{SRCC / PLCC} & \textbf{SRCC / PLCC} & \textbf{SRCC / PLCC} & \textbf{SRCC / PLCC} \\
+    \midrule
+    \textbf{\texttt{P00}: Plain Baseline Q-Former (ZS)} & None (Scalar MOS) & None & 0.8750 / 0.9020 & 0.5122 / 0.5065 & 0.7366 / 0.7421 & 0.3543 / 0.3502 & 0.5344 / 0.5329 \\
+    \midrule
+    \rowcolor{rowgray}
+    \textbf{\texttt{P0}: Forward Split (Zero-Shot)} & \texttt{L4}: Aes,Nat $\mid$ \texttt{L10}: Tech,Def & None (Basic 2-Head) & 0.8741 / 0.9012 & 0.5206 / 0.5300 & 0.7544 / 0.7667 & 0.3633 / 0.3652 & 0.5461 / 0.5540 \\
+    \textbf{\texttt{P0}: Forward Split + 5-Step (\texttt{Cos+ITC+Ret})} & \texttt{L4}: Aes,Nat $\mid$ \texttt{L10}: Tech,Def & External PT1 Gallery & --- & 0.5314 / 0.5425 & 0.7568 / 0.7720 & 0.3612 / 0.3688 & 0.5498 / 0.5611 \\
+    \midrule
+    \rowcolor{highlightblue}
+    \textbf{\texttt{P1}: Inverse Split (Zero-Shot)} & \texttt{L4}: Tech,Def $\mid$ \texttt{L10}: Aes,Nat & None (Basic 2-Head) & \textbf{0.8751 / 0.9001} & \textbf{0.5384 / 0.5419} & \textbf{0.7591 / 0.7717} & \textbf{0.3817 / 0.3806} & \textbf{0.5597 / 0.5647} \\
+    \textbf{\texttt{P1}: Inverse Split + 5-Step (\texttt{Cos+ITC})} & \texttt{L4}: Tech,Def $\mid$ \texttt{L10}: Aes,Nat & None (Pure Grad) & --- & 0.5447 / 0.5469 & 0.7615 / 0.7739 & \textbf{0.3822 / 0.3813} & 0.5628 / 0.5674 \\
+    \rowcolor{highlightblue}
+    \textbf{\texttt{P1}: Inverse Split + 5-Step (\texttt{Cos+ITC+Ret})} & \texttt{L4}: Tech,Def $\mid$ \texttt{L10}: Aes,Nat & External PT1 Gallery & --- & \textbf{0.5519 / 0.5598} & \textbf{0.7624 / 0.7764} & 0.3767 / 0.3849 & \textbf{0.5637 / 0.5737} \\
+    \midrule
+    \rowcolor{rowgray}
+    \textbf{\texttt{P2}: MAR Unified V1 (Zero-Shot)} & All 4 at \texttt{L4}(0.3) \& \texttt{L10}(0.7) & \textcolor{crimson}{Collapsed (Detached)} & \textbf{0.8777 / 0.9024} & 0.5284 / 0.5356 & 0.7582 / 0.7711 & 0.3712 / 0.3734 & 0.5526 / 0.5600 \\
+    \textbf{\texttt{P3}: Best-of-All V2 (Zero-Shot)} & All 4 at \texttt{L4}(0.3) \& \texttt{L10}(0.7) & \textcolor{darkgreen}{\textbf{Active (0.826 Val)}} & 0.8712 / 0.8965 & 0.5252 / 0.5330 & \textbf{0.7595 / 0.7735} & \textbf{0.3848 / 0.3951} & 0.5565 / 0.5672 \\
+    \rowcolor{highlightgreen}
+    \textbf{$\star$ \texttt{P3}: Best-of-All V2 + Patched TTA} & All 4 at \texttt{L4}(0.3) \& \texttt{L10}(0.7) & \textcolor{darkgreen}{\textbf{Active (\texttt{S1..S4})}} & --- & \textbf{0.5645 / 0.5738} & \textbf{0.7851 / 0.7866} & \textbf{0.4127 / 0.4198} & \textbf{0.5874 / 0.5934} \\
+    \bottomrule
+    \end{tabular}%
+    }
+
+    \vspace{3pt}
+    \begin{exampleblock}{Why Inverse Split (\texttt{P1}) Beats Forward Split (\texttt{P0}) by +0.0178 on AGHI-QA and +0.0184 on Q-Eval}
+        Supervising only \texttt{Aesthetics + Naturalness} at Layer 4 (\texttt{P0}) allows early cross-attention layers (0, 2, 4) to ignore localized rendering and anatomy distortions. Routing \textbf{\texttt{Technical Quality + Generated Defects} to Layer 4 (\texttt{P1})} forces early visual queries to lock onto fine structural defects first, lifting Cross-3 Zero-Shot SRCC from $0.5461 \to \mathbf{0.5597}$ and 5-Step TTA on AGHI-QA to \textbf{0.5519 (+0.0135)}.
+    \end{exampleblock}
+\end{frame}
+
+% =========================================================================
+% SLIDE 11: SUMMARY CHEAT-SHEET FOR Q&A
+% =========================================================================
+\begin{frame}{10. Summary Cheat-Sheet: Answering Any Question in Q\&A}
+    \renewcommand{\arraystretch}{1.22}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l l l c}
+    \toprule
+    \textbf{Q\&A Question / Factor} & \textbf{Exact Mechanism in \texttt{Best-of-All V2}} & \textbf{What Happens Without It (Ablation Proof)} & \textbf{Exact Verified Impact} \\
+    \midrule
+    \rowcolor{rowgray}
+    \textbf{1. Why 50D \texttt{AE-50} instead of 1024D?} & Supervised Linear Autoencoder ($1024 \to 50 \to 1$) & Raw 1024D drifts into 974D null space at TTA & \textbf{+0.056 SRCC} vs.\ \texttt{raw1024} on Q-Eval \\
+    \textbf{2. Why uncollapse \texttt{regressor\_text}?} & $0.5\,\mathcal{L}_{\text{text}}^{\text{IQA+Rank}}$ without \texttt{.detach()} in V2 & V1 \texttt{text\_proj} collapses ($\cos=0.9916$); no \texttt{S1}/\texttt{S3} & Unlocks \textbf{\texttt{S1} (+5.75\% AGHI)} \& \textbf{\texttt{S3} (+6.93\% Q-Eval)} \\
+    \rowcolor{rowgray}
+    \textbf{3. How much gain is 0-step Text Prior (\texttt{M4})?} & $\hat{y} = (1-\beta_s)\hat{y}_{\text{ZS}} + \beta_s\hat{y}_{\text{ens}}$ gated by $\alpha_{\text{gate}}$ & Without \texttt{M4}, severe OOD relies only on visual grad & \textbf{67\% of AGHI gain (+4.89\%)} \& \textbf{70\% of Q-Eval (+5.06\%)} \\
+    \textbf{4. How much gain is Gradient TTA (\texttt{M2/M3})?} & $T=10$--$15$ steps on Queries + LayerNorms & Without grad TTA, A20K only gets $+0.84\%$ (\texttt{M4}) & \textbf{86\% of A20K gain (+2.92\%)} \& \textbf{+2.4\%--+3.1\% on AGHI} \\
+    \rowcolor{rowgray}
+    \textbf{5. What does $\mathcal{L}_{\text{ITC}}$ do at test time?} & $\lambda_{\text{ITC}}(1 - \cos(\mathbf{z}_{\text{mm}}, \mathbf{z}_{\text{text}}))$ in 256D space & Pure $\mathcal{L}_{\text{Desc}}$ (\texttt{M1}) gives only $+0.0056$ on A20K & Quadruples A20K grad gain to \textbf{+0.0221 (\texttt{M2}: 0.7816)} \\
+    \textbf{6. What does $\mathcal{L}_{\text{Desc}}$ do inside \texttt{M3}?} & $0.7\mathcal{L}_{\text{cos}}^{(L=10)} + 0.3\mathcal{L}_{\text{cos}}^{(L=4)}$ during $y_{\text{inloop}}$ pull & Without $\mathcal{L}_{\text{Desc}}$ (\texttt{M3\_NoDesc}), $\hat{y}_{\text{mm}}$ collapses to $\hat{y}_{\text{ens}}$ & Anchors visual manifold so \texttt{M6} blend hits \textbf{0.5645 / 0.4127} \\
+    \rowcolor{rowgray}
+    \textbf{7. Which source in $\hat{y}_{\text{ens}}$ matters most?} & $0.35\text{S1} + 0.25\text{S2} + 0.20\text{S3} + 0.20\text{S4}$ & Removing \texttt{S1} drops AGHI; removing \texttt{S3} drops Q-Eval & \textbf{\texttt{S1+S2} win AGHI/A20K}; \textbf{\texttt{S3} (4-Desc) wins Q-Eval} \\
+    \rowcolor{highlightgreen}
+    \textbf{8. Forward vs.\ Inverse Split Routing?} & \texttt{L4}: Tech+Def $\mid$ \texttt{L10}: Aes+Nat (Inverse Split) & Forward Split (\texttt{L4}: Aes+Nat) misses local defects & \textbf{+0.0178 AGHI ZS (0.5384)} \& \textbf{+0.0184 Q-Eval ZS (0.3817)} \\
+    \bottomrule
+    \end{tabular}%
+    }
+
+    \vspace{4pt}
+    \begin{exampleblock}{One-Sentence Takeaway}
+        \textbf{\texttt{Best-of-All V2}} achieves \textbf{+7.3\% to +8.0\% relative OOD SRCC gains} because \textbf{(1) uncollapsing the Q-Former's unimodal text branch during pretraining} unlocks a discrepancy-gated 4-source text prior (\texttt{M4}: $\sim 67\%$--$70\%$ of severe OOD gain) and an uncollapsed 256D $\mathcal{L}_{\text{ITC}}$ anchor, while \textbf{(2) multi-step query + LayerNorm gradient adaptation on the 50D \texttt{AE-50} manifold} (\texttt{M2/M3}) drives $86\%$ of the gain on moderate shifts (\textbf{AGIQA-20K}) and adds the remaining $30\%$--$33\%$ on severe OOD shifts (\textbf{AGHI-QA}, \textbf{Q-Eval}).
+    \end{exampleblock}
+\end{frame}
+
+\end{document}

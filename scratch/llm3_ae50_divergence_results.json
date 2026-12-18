@@ -1,0 +1,204 @@
+{
+  "n_total": 5996,
+  "n_train": 4796,
+  "n_test": 1200,
+  "individual_ae50": {
+    "qwen_technical": {
+      "rec_mse": 0.00022756174439564347,
+      "rec_cos": 0.8855672478675842,
+      "srcc": 0.349050153227714,
+      "plcc": 0.3746637899186814
+    },
+    "llama_technical": {
+      "rec_mse": 0.00018374882347416133,
+      "rec_cos": 0.9079663157463074,
+      "srcc": 0.3580352297597726,
+      "plcc": 0.42798575878343914
+    },
+    "qwen_aesthetics": {
+      "rec_mse": 0.0001435308513464406,
+      "rec_cos": 0.9268988370895386,
+      "srcc": 0.41013929150815764,
+      "plcc": 0.4380723814950028
+    },
+    "llama_aesthetics": {
+      "rec_mse": 0.0002143991005141288,
+      "rec_cos": 0.8904820084571838,
+      "srcc": 0.34275634500176483,
+      "plcc": 0.3745886575486183
+    },
+    "qwen_naturalness": {
+      "rec_mse": 0.00025973169249482453,
+      "rec_cos": 0.8679049015045166,
+      "srcc": 0.34187170947912543,
+      "plcc": 0.3871071956562282
+    },
+    "llama_naturalness": {
+      "rec_mse": 0.00021561248286161572,
+      "rec_cos": 0.8920683264732361,
+      "srcc": 0.31259553229718157,
+      "plcc": 0.3413194064351465
+    },
+    "qwen_defects": {
+      "rec_mse": 0.0002801350492518395,
+      "rec_cos": 0.8559112548828125,
+      "srcc": 0.3134949835523029,
+      "plcc": 0.3332273243138457
+    },
+    "llama_defects": {
+      "rec_mse": 0.00020455254707485437,
+      "rec_cos": 0.8979744911193848,
+      "srcc": 0.2548933831526006,
+      "plcc": 0.281197951010038
+    },
+    "qwen_holistic": {
+      "rec_mse": 0.00023079926904756576,
+      "rec_cos": 0.8812867403030396,
+      "srcc": 0.4600948165522727,
+      "plcc": 0.4961316162214786
+    },
+    "llama_holistic": {
+      "rec_mse": 0.00022186896239873022,
+      "rec_cos": 0.8872995972633362,
+      "srcc": 0.4029198268706865,
+      "plcc": 0.454652325919913
+    },
+    "pt1_holistic": {
+      "rec_mse": 0.0002555031096562743,
+      "rec_cos": 0.8691544532775879,
+      "srcc": 0.49680333794010084,
+      "plcc": 0.5085568501732171
+    }
+  },
+  "fusions": {
+    "Qwen3-VL-8B (4-Aspect 200D)": {
+      "srcc": 0.5055,
+      "plcc": 0.5449,
+      "dim": 200
+    },
+    "LLaMA-3.2-11B (4-Aspect 200D)": {
+      "srcc": 0.4472,
+      "plcc": 0.501,
+      "dim": 200
+    },
+    "PT1 VLM (Holistic 50D)": {
+      "srcc": 0.4957,
+      "plcc": 0.5079,
+      "dim": 50
+    },
+    "Qwen3-VL-8B + LLaMA-3.2-11B (400D)": {
+      "srcc": 0.5467,
+      "plcc": 0.5969,
+      "dim": 400
+    },
+    "Qwen3-VL-8B + PT1 VLM (250D)": {
+      "srcc": 0.6051,
+      "plcc": 0.6324,
+      "dim": 250
+    },
+    "LLaMA-3.2-11B + PT1 VLM (250D)": {
+      "srcc": 0.5663,
+      "plcc": 0.6019,
+      "dim": 250
+    },
+    "\u2605 ALL 3 LLMs Combined (Qwen + LLaMA + PT1, 450D)": {
+      "srcc": 0.6109,
+      "plcc": 0.6488,
+      "dim": 450
+    }
+  },
+  "aspect_divergence": [
+    {
+      "aspect": "Technical Quality",
+      "short": "technical",
+      "qwen_srcc": 0.3491,
+      "llama_srcc": 0.358,
+      "fused_qwen_llama_srcc": 0.4411,
+      "qwen_rec_cos": 0.8856,
+      "llama_rec_cos": 0.908,
+      "cos_1024_qwen_llama": 0.5213,
+      "cos_shared50_qwen_llama": 0.9262,
+      "cos_shared50_qwen_pt1": 0.8132,
+      "cos_shared50_llama_pt1": 0.8122,
+      "cka_50_qwen_llama": 0.0893,
+      "cka_50_qwen_pt1": 0.0966,
+      "cka_50_llama_pt1": 0.0626,
+      "procrustes_unexplained_qwen_llama": 0.9115,
+      "procrustes_unexplained_qwen_pt1": 0.9207,
+      "procrustes_unexplained_llama_pt1": 0.9414,
+      "pred_mos_srcc_qwen_llama": 0.2249,
+      "error_corr_qwen_llama": 0.7692
+    },
+    {
+      "aspect": "Aesthetics",
+      "short": "aesthetics",
+      "qwen_srcc": 0.4101,
+      "llama_srcc": 0.3428,
+      "fused_qwen_llama_srcc": 0.4532,
+      "qwen_rec_cos": 0.9269,
+      "llama_rec_cos": 0.8905,
+      "cos_1024_qwen_llama": 0.5066,
+      "cos_shared50_qwen_llama": 0.9593,
+      "cos_shared50_qwen_pt1": 0.9056,
+      "cos_shared50_llama_pt1": 0.9209,
+      "cka_50_qwen_llama": 0.1614,
+      "cka_50_qwen_pt1": 0.0631,
+      "cka_50_llama_pt1": 0.0844,
+      "procrustes_unexplained_qwen_llama": 0.8889,
+      "procrustes_unexplained_qwen_pt1": 0.9484,
+      "procrustes_unexplained_llama_pt1": 0.9287,
+      "pred_mos_srcc_qwen_llama": 0.3308,
+      "error_corr_qwen_llama": 0.8027
+    },
+    {
+      "aspect": "Naturalness",
+      "short": "naturalness",
+      "qwen_srcc": 0.3419,
+      "llama_srcc": 0.3126,
+      "fused_qwen_llama_srcc": 0.4042,
+      "qwen_rec_cos": 0.8679,
+      "llama_rec_cos": 0.8921,
+      "cos_1024_qwen_llama": 0.5109,
+      "cos_shared50_qwen_llama": 0.9432,
+      "cos_shared50_qwen_pt1": 0.9227,
+      "cos_shared50_llama_pt1": 0.9172,
+      "cka_50_qwen_llama": 0.2114,
+      "cka_50_qwen_pt1": 0.1563,
+      "cka_50_llama_pt1": 0.0989,
+      "procrustes_unexplained_qwen_llama": 0.8362,
+      "procrustes_unexplained_qwen_pt1": 0.8967,
+      "procrustes_unexplained_llama_pt1": 0.92,
+      "pred_mos_srcc_qwen_llama": 0.2801,
+      "error_corr_qwen_llama": 0.8208
+    },
+    {
+      "aspect": "Generated Defects",
+      "short": "defects",
+      "qwen_srcc": 0.3135,
+      "llama_srcc": 0.2549,
+      "fused_qwen_llama_srcc": 0.363,
+      "qwen_rec_cos": 0.8559,
+      "llama_rec_cos": 0.898,
+      "cos_1024_qwen_llama": 0.4697,
+      "cos_shared50_qwen_llama": 0.9381,
+      "cos_shared50_qwen_pt1": 0.9272,
+      "cos_shared50_llama_pt1": 0.9241,
+      "cka_50_qwen_llama": 0.1178,
+      "cka_50_qwen_pt1": 0.1288,
+      "cka_50_llama_pt1": 0.0694,
+      "procrustes_unexplained_qwen_llama": 0.9063,
+      "procrustes_unexplained_qwen_pt1": 0.907,
+      "procrustes_unexplained_llama_pt1": 0.9405,
+      "pred_mos_srcc_qwen_llama": 0.2095,
+      "error_corr_qwen_llama": 0.8416
+    }
+  ],
+  "holistic_divergence": {
+    "cka_qwen_llama": 0.3113,
+    "cka_qwen_pt1": 0.1654,
+    "cka_llama_pt1": 0.1119,
+    "procrustes_unexplained_qwen_llama": 0.7265,
+    "procrustes_unexplained_qwen_pt1": 0.8806,
+    "procrustes_unexplained_llama_pt1": 0.9083
+  }
+}

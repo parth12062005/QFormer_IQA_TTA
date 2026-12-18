@@ -1,0 +1,2947 @@
+{
+  "global_n": 32269,
+  "overlap_matrix": [
+    [
+      1000,
+      0,
+      0,
+      319
+    ],
+    [
+      0,
+      1000,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      1000,
+      0
+    ],
+    [
+      319,
+      0,
+      0,
+      1000
+    ]
+  ],
+  "aspects": {
+    "Technical": {
+      "w_min": 0.2697,
+      "w_median": 0.2723,
+      "w_max": 0.3054,
+      "mean_mos": 0.4174,
+      "mean_pred_zs": 0.4306,
+      "argmax_match_in_top1k": 1000,
+      "top_generators": [
+        {
+          "generator": "LWM",
+          "top1k_count": 290,
+          "top1k_pct": 29.0,
+          "global_pct": 4.12,
+          "lift": 7.04
+        },
+        {
+          "generator": "LlamaGen_256",
+          "top1k_count": 156,
+          "top1k_pct": 15.6,
+          "global_pct": 4.24,
+          "lift": 3.68
+        },
+        {
+          "generator": "sd3_5_large",
+          "top1k_count": 66,
+          "top1k_pct": 6.6,
+          "global_pct": 4.25,
+          "lift": 1.55
+        },
+        {
+          "generator": "Infinity",
+          "top1k_count": 65,
+          "top1k_pct": 6.5,
+          "global_pct": 4.16,
+          "lift": 1.56
+        },
+        {
+          "generator": "ali_flux_schnell",
+          "top1k_count": 61,
+          "top1k_pct": 6.1,
+          "global_pct": 4.14,
+          "lift": 1.47
+        },
+        {
+          "generator": "playground",
+          "top1k_count": 56,
+          "top1k_pct": 5.6,
+          "global_pct": 4.2,
+          "lift": 1.33
+        },
+        {
+          "generator": "DALLE3",
+          "top1k_count": 54,
+          "top1k_pct": 5.4,
+          "global_pct": 4.13,
+          "lift": 1.31
+        },
+        {
+          "generator": "Kolors",
+          "top1k_count": 47,
+          "top1k_pct": 4.7,
+          "global_pct": 4.12,
+          "lift": 1.14
+        }
+      ],
+      "top_enriched_ngrams": [
+        {
+          "term": "the",
+          "z_log_odds": 11.59,
+          "in_1k_cnt": 2855,
+          "global_cnt": 40252,
+          "lift": 2.29
+        },
+        {
+          "term": "adding",
+          "z_log_odds": 9.95,
+          "in_1k_cnt": 98,
+          "global_cnt": 631,
+          "lift": 5.01
+        },
+        {
+          "term": "books",
+          "z_log_odds": 9.93,
+          "in_1k_cnt": 85,
+          "global_cnt": 509,
+          "lift": 5.39
+        },
+        {
+          "term": "the books",
+          "z_log_odds": 9.8,
+          "in_1k_cnt": 43,
+          "global_cnt": 166,
+          "lift": 8.36
+        },
+        {
+          "term": "color",
+          "z_log_odds": 9.57,
+          "in_1k_cnt": 61,
+          "global_cnt": 314,
+          "lift": 6.27
+        },
+        {
+          "term": "smooth",
+          "z_log_odds": 9.22,
+          "in_1k_cnt": 139,
+          "global_cnt": 1118,
+          "lift": 4.01
+        },
+        {
+          "term": "are",
+          "z_log_odds": 8.63,
+          "in_1k_cnt": 228,
+          "global_cnt": 2257,
+          "lift": 3.26
+        },
+        {
+          "term": "letters",
+          "z_log_odds": 8.23,
+          "in_1k_cnt": 68,
+          "global_cnt": 441,
+          "lift": 4.98
+        },
+        {
+          "term": "pens",
+          "z_log_odds": 7.94,
+          "in_1k_cnt": 37,
+          "global_cnt": 175,
+          "lift": 6.82
+        },
+        {
+          "term": "the word",
+          "z_log_odds": 7.86,
+          "in_1k_cnt": 51,
+          "global_cnt": 298,
+          "lift": 5.52
+        },
+        {
+          "term": "atmosphere the",
+          "z_log_odds": 7.84,
+          "in_1k_cnt": 32,
+          "global_cnt": 139,
+          "lift": 7.43
+        },
+        {
+          "term": "of the",
+          "z_log_odds": 7.81,
+          "in_1k_cnt": 362,
+          "global_cnt": 4197,
+          "lift": 2.78
+        },
+        {
+          "term": "stacked",
+          "z_log_odds": 7.68,
+          "in_1k_cnt": 30,
+          "global_cnt": 128,
+          "lift": 7.56
+        },
+        {
+          "term": "stand out",
+          "z_log_odds": 7.64,
+          "in_1k_cnt": 30,
+          "global_cnt": 129,
+          "lift": 7.5
+        },
+        {
+          "term": "to the",
+          "z_log_odds": 7.6,
+          "in_1k_cnt": 141,
+          "global_cnt": 1305,
+          "lift": 3.49
+        },
+        {
+          "term": "overall",
+          "z_log_odds": 7.6,
+          "in_1k_cnt": 49,
+          "global_cnt": 291,
+          "lift": 5.43
+        },
+        {
+          "term": "the overall",
+          "z_log_odds": 7.6,
+          "in_1k_cnt": 49,
+          "global_cnt": 291,
+          "lift": 5.43
+        },
+        {
+          "term": "that",
+          "z_log_odds": 7.56,
+          "in_1k_cnt": 127,
+          "global_cnt": 1140,
+          "lift": 3.59
+        },
+        {
+          "term": "plates",
+          "z_log_odds": 7.38,
+          "in_1k_cnt": 35,
+          "global_cnt": 176,
+          "lift": 6.42
+        },
+        {
+          "term": "the words",
+          "z_log_odds": 7.21,
+          "in_1k_cnt": 19,
+          "global_cnt": 61,
+          "lift": 10.05
+        },
+        {
+          "term": "words",
+          "z_log_odds": 7.21,
+          "in_1k_cnt": 19,
+          "global_cnt": 61,
+          "lift": 10.05
+        },
+        {
+          "term": "the cups",
+          "z_log_odds": 7.17,
+          "in_1k_cnt": 41,
+          "global_cnt": 235,
+          "lift": 5.63
+        },
+        {
+          "term": "cups",
+          "z_log_odds": 7.12,
+          "in_1k_cnt": 63,
+          "global_cnt": 452,
+          "lift": 4.5
+        },
+        {
+          "term": "slightly",
+          "z_log_odds": 7.02,
+          "in_1k_cnt": 105,
+          "global_cnt": 929,
+          "lift": 3.65
+        },
+        {
+          "term": "the letters",
+          "z_log_odds": 7.01,
+          "in_1k_cnt": 27,
+          "global_cnt": 122,
+          "lift": 7.14
+        }
+      ],
+      "top_depleted_ngrams": [
+        {
+          "term": "photo of",
+          "z_log_odds": -14.01,
+          "in_1k_cnt": 553,
+          "global_cnt": 16901
+        },
+        {
+          "term": "photo",
+          "z_log_odds": -13.76,
+          "in_1k_cnt": 567,
+          "global_cnt": 17030
+        },
+        {
+          "term": "of",
+          "z_log_odds": -8.45,
+          "in_1k_cnt": 1507,
+          "global_cnt": 31922
+        },
+        {
+          "term": "people",
+          "z_log_odds": -7.09,
+          "in_1k_cnt": 33,
+          "global_cnt": 1895
+        },
+        {
+          "term": "view",
+          "z_log_odds": -7.09,
+          "in_1k_cnt": 33,
+          "global_cnt": 1894
+        },
+        {
+          "term": "view of",
+          "z_log_odds": -7.06,
+          "in_1k_cnt": 31,
+          "global_cnt": 1840
+        },
+        {
+          "term": "of people",
+          "z_log_odds": -6.85,
+          "in_1k_cnt": 19,
+          "global_cnt": 1517
+        },
+        {
+          "term": "his",
+          "z_log_odds": -6.34,
+          "in_1k_cnt": 13,
+          "global_cnt": 1248
+        },
+        {
+          "term": "hair",
+          "z_log_odds": -6.18,
+          "in_1k_cnt": 91,
+          "global_cnt": 2944
+        },
+        {
+          "term": "her",
+          "z_log_odds": -6.12,
+          "in_1k_cnt": 37,
+          "global_cnt": 1699
+        }
+      ],
+      "clusters": [
+        {
+          "cluster_id": 3,
+          "size": 468,
+          "mean_w": 0.2799,
+          "mean_mos": 0.3349,
+          "mean_words": 54.8,
+          "keywords": [
+            "soft",
+            "blue",
+            "light",
+            "smooth",
+            "creating",
+            "white",
+            "sunlight",
+            "photo"
+          ],
+          "examples": [
+            {
+              "rank": 2,
+              "w": 0.3042,
+              "mos": 0.2,
+              "gen": "LWM",
+              "prompt": "Aerial view of the Eiffel Tower at night."
+            },
+            {
+              "rank": 5,
+              "w": 0.3005,
+              "mos": 0.1812,
+              "gen": "LWM",
+              "prompt": "A caravan of camels trudges slowly across the endless dunes of the Sahara Desert, their footprints disappearing into the golden sand. The setting sun casts long, dramatic shadows over the landscape, turning the sky into "
+            },
+            {
+              "rank": 8,
+              "w": 0.2999,
+              "mos": 0.1595,
+              "gen": "LWM",
+              "prompt": "First-person view of a person walking through a dense forest, with sunlight filtering through the leaves and the ground covered in fallen leaves."
+            }
+          ]
+        },
+        {
+          "cluster_id": 4,
+          "size": 320,
+          "mean_w": 0.2751,
+          "mean_mos": 0.5123,
+          "mean_words": 7.0,
+          "keywords": [
+            "photo",
+            "backpack",
+            "photo green",
+            "photo leather",
+            "photo phrase",
+            "orange",
+            "leather",
+            "phrase"
+          ],
+          "examples": [
+            {
+              "rank": 1,
+              "w": 0.3054,
+              "mos": 0.1595,
+              "gen": "LWM",
+              "prompt": "a photo of an elephant."
+            },
+            {
+              "rank": 4,
+              "w": 0.3032,
+              "mos": 0.1595,
+              "gen": "LWM",
+              "prompt": "a photo of people riding a bicycle."
+            },
+            {
+              "rank": 6,
+              "w": 0.3005,
+              "mos": 0.1708,
+              "gen": "LWM",
+              "prompt": "a photo of three black metallic star boxes."
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "size": 63,
+          "mean_w": 0.2759,
+          "mean_mos": 0.2303,
+          "mean_words": 16.0,
+          "keywords": [
+            "face",
+            "face image",
+            "emotion",
+            "image",
+            "eyes",
+            "nose",
+            "mouth",
+            "hair"
+          ],
+          "examples": [
+            {
+              "rank": 123,
+              "w": 0.2911,
+              "mos": 0.1595,
+              "gen": "LWM",
+              "prompt": "a face image with blond hair, a happiness emotion, and rosy cheeks."
+            },
+            {
+              "rank": 203,
+              "w": 0.2857,
+              "mos": 0.2003,
+              "gen": "ELLA",
+              "prompt": "a face image with a happiness emotion and pale skin."
+            },
+            {
+              "rank": 217,
+              "w": 0.2843,
+              "mos": 0.1809,
+              "gen": "LWM",
+              "prompt": "a face image with an anger emotion, tight mouth, and small eyes."
+            }
+          ]
+        },
+        {
+          "cluster_id": 5,
+          "size": 62,
+          "mean_w": 0.2734,
+          "mean_mos": 0.58,
+          "mean_words": 40.4,
+          "keywords": [
+            "painting",
+            "word",
+            "oil",
+            "oil painting",
+            "photo word",
+            "painting image",
+            "phrase",
+            "painting green"
+          ],
+          "examples": [
+            {
+              "rank": 90,
+              "w": 0.2935,
+              "mos": 0.1788,
+              "gen": "LWM",
+              "prompt": "a cartoon image of the word \"STOP\" in bold, playful red letters. The letters have a chunky, rounded appearance, with exaggerated curves and soft edges, giving them a friendly, approachable feel. The red is bright and eye"
+            },
+            {
+              "rank": 105,
+              "w": 0.2925,
+              "mos": 0.1595,
+              "gen": "LWM",
+              "prompt": "an oil painting of a black cat right of a blue sofa."
+            },
+            {
+              "rank": 131,
+              "w": 0.2904,
+              "mos": 0.1595,
+              "gen": "Janus",
+              "prompt": "a photo of word \"WARNING\"."
+            }
+          ]
+        },
+        {
+          "cluster_id": 0,
+          "size": 56,
+          "mean_w": 0.2729,
+          "mean_mos": 0.607,
+          "mean_words": 8.1,
+          "keywords": [
+            "cake",
+            "photo cake",
+            "image",
+            "realistic image",
+            "realistic",
+            "image cake",
+            "cartoon image",
+            "cartoon"
+          ],
+          "examples": [
+            {
+              "rank": 3,
+              "w": 0.3041,
+              "mos": 0.1814,
+              "gen": "LWM",
+              "prompt": "a realistic image of a bicycle."
+            },
+            {
+              "rank": 52,
+              "w": 0.2964,
+              "mos": 0.1708,
+              "gen": "LWM",
+              "prompt": "a cartoon image of a computer mouse."
+            },
+            {
+              "rank": 288,
+              "w": 0.2802,
+              "mos": 0.1708,
+              "gen": "LWM",
+              "prompt": "a cartoon image of a toothbrush."
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 31,
+          "mean_w": 0.2765,
+          "mean_mos": 0.3965,
+          "mean_words": 19.6,
+          "keywords": [
+            "stop",
+            "stop sign",
+            "sign",
+            "dog",
+            "photo stop",
+            "photo",
+            "photo dog",
+            "white dog"
+          ],
+          "examples": [
+            {
+              "rank": 111,
+              "w": 0.2921,
+              "mos": 0.17,
+              "gen": "LWM",
+              "prompt": "a photo of a stop sign above a parking meter."
+            },
+            {
+              "rank": 129,
+              "w": 0.2907,
+              "mos": 0.1595,
+              "gen": "LWM",
+              "prompt": "a photo of at the bus stop."
+            },
+            {
+              "rank": 153,
+              "w": 0.2889,
+              "mos": 0.1814,
+              "gen": "LWM",
+              "prompt": "a photo of a red stop sign and a blue book."
+            }
+          ]
+        }
+      ],
+      "top15": [
+        {
+          "rank": 1,
+          "image_name": "LWM/046.png",
+          "w_vec": [
+            0.3054,
+            0.2058,
+            0.2395,
+            0.2494
+          ],
+          "mos": 0.1595,
+          "prompt": "a photo of an elephant."
+        },
+        {
+          "rank": 2,
+          "image_name": "LWM/1872.png",
+          "w_vec": [
+            0.3042,
+            0.2055,
+            0.2425,
+            0.2478
+          ],
+          "mos": 0.2,
+          "prompt": "Aerial view of the Eiffel Tower at night."
+        },
+        {
+          "rank": 3,
+          "image_name": "LWM/789.png",
+          "w_vec": [
+            0.3041,
+            0.2061,
+            0.2407,
+            0.2491
+          ],
+          "mos": 0.1814,
+          "prompt": "a realistic image of a bicycle."
+        },
+        {
+          "rank": 4,
+          "image_name": "LWM/921.png",
+          "w_vec": [
+            0.3032,
+            0.2064,
+            0.2442,
+            0.2463
+          ],
+          "mos": 0.1595,
+          "prompt": "a photo of people riding a bicycle."
+        },
+        {
+          "rank": 5,
+          "image_name": "LWM/2068.png",
+          "w_vec": [
+            0.3005,
+            0.2093,
+            0.241,
+            0.2492
+          ],
+          "mos": 0.1812,
+          "prompt": "A caravan of camels trudges slowly across the endless dunes of the Sahara Desert, their footprints disappearing into the golden sand. The setting sun casts long, dramatic shadows over the landscape, turning the sky into a palette of fiery oranges and reds. The desert stretches out in every direction, its vastness overwhelming and tranquil at once."
+        },
+        {
+          "rank": 6,
+          "image_name": "LWM/995.png",
+          "w_vec": [
+            0.3005,
+            0.2074,
+            0.2432,
+            0.2489
+          ],
+          "mos": 0.1708,
+          "prompt": "a photo of three black metallic star boxes."
+        },
+        {
+          "rank": 7,
+          "image_name": "LWM/716.png",
+          "w_vec": [
+            0.3001,
+            0.2094,
+            0.2409,
+            0.2496
+          ],
+          "mos": 0.1595,
+          "prompt": "a photo of in the factory."
+        },
+        {
+          "rank": 8,
+          "image_name": "LWM/1406.png",
+          "w_vec": [
+            0.2999,
+            0.2084,
+            0.2436,
+            0.248
+          ],
+          "mos": 0.1595,
+          "prompt": "First-person view of a person walking through a dense forest, with sunlight filtering through the leaves and the ground covered in fallen leaves."
+        },
+        {
+          "rank": 9,
+          "image_name": "LWM/1460.png",
+          "w_vec": [
+            0.2999,
+            0.2081,
+            0.2445,
+            0.2475
+          ],
+          "mos": 0.1595,
+          "prompt": "Global view of Earth from space, with swirling clouds and the polar ice caps clearly visible."
+        },
+        {
+          "rank": 10,
+          "image_name": "LWM/1770.png",
+          "w_vec": [
+            0.2998,
+            0.2093,
+            0.2433,
+            0.2476
+          ],
+          "mos": 0.1595,
+          "prompt": "A minotaur is hosting a yoga class in a meadow."
+        },
+        {
+          "rank": 11,
+          "image_name": "LWM/1773.png",
+          "w_vec": [
+            0.2997,
+            0.2079,
+            0.2455,
+            0.2468
+          ],
+          "mos": 0.1595,
+          "prompt": "A dragonfly is a professional pilot flying a commercial airplane."
+        },
+        {
+          "rank": 12,
+          "image_name": "LWM/1549.png",
+          "w_vec": [
+            0.2997,
+            0.2096,
+            0.2429,
+            0.2477
+          ],
+          "mos": 0.1595,
+          "prompt": "Mount Kilimanjaro towering over the savannah, with climbers beginning their ascent beneath a golden sunrise."
+        },
+        {
+          "rank": 13,
+          "image_name": "LWM/768.png",
+          "w_vec": [
+            0.2997,
+            0.2104,
+            0.2414,
+            0.2485
+          ],
+          "mos": 0.1814,
+          "prompt": "a photo of in the stadium."
+        },
+        {
+          "rank": 14,
+          "image_name": "LWM/1800.png",
+          "w_vec": [
+            0.2997,
+            0.2092,
+            0.2431,
+            0.248
+          ],
+          "mos": 0.1595,
+          "prompt": "The fiery sunset casts a warm glow over the landscape, turning everything into hues of orange and red as the day fades away."
+        },
+        {
+          "rank": 15,
+          "image_name": "LWM/1562.png",
+          "w_vec": [
+            0.2995,
+            0.2093,
+            0.2437,
+            0.2474
+          ],
+          "mos": 0.1595,
+          "prompt": "Mount Fuji covered in snow during the winter, with cherry blossoms in the foreground, creating a beautiful contrast of colors."
+        }
+      ]
+    },
+    "Aesthetics": {
+      "w_min": 0.3179,
+      "w_median": 0.3185,
+      "w_max": 0.321,
+      "mean_mos": 0.4484,
+      "mean_pred_zs": 0.4398,
+      "argmax_match_in_top1k": 1000,
+      "top_generators": [
+        {
+          "generator": "LaVi-Bridge",
+          "top1k_count": 105,
+          "top1k_pct": 10.5,
+          "global_pct": 4.26,
+          "lift": 2.47
+        },
+        {
+          "generator": "seed-xi",
+          "top1k_count": 87,
+          "top1k_pct": 8.7,
+          "global_pct": 4.1,
+          "lift": 2.12
+        },
+        {
+          "generator": "hart",
+          "top1k_count": 86,
+          "top1k_pct": 8.6,
+          "global_pct": 4.16,
+          "lift": 2.06
+        },
+        {
+          "generator": "sd_v2-1",
+          "top1k_count": 83,
+          "top1k_pct": 8.3,
+          "global_pct": 4.14,
+          "lift": 2.01
+        },
+        {
+          "generator": "LLMGA",
+          "top1k_count": 79,
+          "top1k_pct": 7.9,
+          "global_pct": 4.08,
+          "lift": 1.94
+        },
+        {
+          "generator": "ELLA",
+          "top1k_count": 71,
+          "top1k_pct": 7.1,
+          "global_pct": 4.14,
+          "lift": 1.72
+        },
+        {
+          "generator": "NOVA",
+          "top1k_count": 65,
+          "top1k_pct": 6.5,
+          "global_pct": 4.09,
+          "lift": 1.59
+        },
+        {
+          "generator": "sdxl_base_1",
+          "top1k_count": 64,
+          "top1k_pct": 6.4,
+          "global_pct": 4.26,
+          "lift": 1.5
+        }
+      ],
+      "top_enriched_ngrams": [
+        {
+          "term": "photo of",
+          "z_log_odds": 14.59,
+          "in_1k_cnt": 608,
+          "global_cnt": 16901,
+          "lift": 1.16
+        },
+        {
+          "term": "photo",
+          "z_log_odds": 14.4,
+          "in_1k_cnt": 608,
+          "global_cnt": 17030,
+          "lift": 1.15
+        },
+        {
+          "term": "of",
+          "z_log_odds": 11.33,
+          "in_1k_cnt": 923,
+          "global_cnt": 31922,
+          "lift": 0.93
+        },
+        {
+          "term": "of people",
+          "z_log_odds": 10.42,
+          "in_1k_cnt": 91,
+          "global_cnt": 1517,
+          "lift": 1.94
+        },
+        {
+          "term": "people",
+          "z_log_odds": 10.24,
+          "in_1k_cnt": 104,
+          "global_cnt": 1895,
+          "lift": 1.77
+        },
+        {
+          "term": "stop sign",
+          "z_log_odds": 9.8,
+          "in_1k_cnt": 44,
+          "global_cnt": 496,
+          "lift": 2.86
+        },
+        {
+          "term": "purple",
+          "z_log_odds": 9.67,
+          "in_1k_cnt": 54,
+          "global_cnt": 718,
+          "lift": 2.43
+        },
+        {
+          "term": "sign",
+          "z_log_odds": 9.57,
+          "in_1k_cnt": 44,
+          "global_cnt": 514,
+          "lift": 2.76
+        },
+        {
+          "term": "stop",
+          "z_log_odds": 9.02,
+          "in_1k_cnt": 48,
+          "global_cnt": 647,
+          "lift": 2.39
+        },
+        {
+          "term": "right of",
+          "z_log_odds": 8.76,
+          "in_1k_cnt": 45,
+          "global_cnt": 604,
+          "lift": 2.4
+        },
+        {
+          "term": "view of",
+          "z_log_odds": 8.59,
+          "in_1k_cnt": 91,
+          "global_cnt": 1840,
+          "lift": 1.6
+        },
+        {
+          "term": "view",
+          "z_log_odds": 8.46,
+          "in_1k_cnt": 92,
+          "global_cnt": 1894,
+          "lift": 1.57
+        },
+        {
+          "term": "parking",
+          "z_log_odds": 7.96,
+          "in_1k_cnt": 30,
+          "global_cnt": 346,
+          "lift": 2.8
+        },
+        {
+          "term": "and red",
+          "z_log_odds": 7.9,
+          "in_1k_cnt": 22,
+          "global_cnt": 200,
+          "lift": 3.55
+        },
+        {
+          "term": "street",
+          "z_log_odds": 7.65,
+          "in_1k_cnt": 47,
+          "global_cnt": 764,
+          "lift": 1.99
+        },
+        {
+          "term": "below",
+          "z_log_odds": 7.54,
+          "in_1k_cnt": 59,
+          "global_cnt": 1098,
+          "lift": 1.73
+        },
+        {
+          "term": "of purple",
+          "z_log_odds": 7.42,
+          "in_1k_cnt": 30,
+          "global_cnt": 383,
+          "lift": 2.53
+        },
+        {
+          "term": "bridge",
+          "z_log_odds": 7.33,
+          "in_1k_cnt": 11,
+          "global_cnt": 56,
+          "lift": 6.34
+        },
+        {
+          "term": "right",
+          "z_log_odds": 7.22,
+          "in_1k_cnt": 45,
+          "global_cnt": 762,
+          "lift": 1.91
+        },
+        {
+          "term": "people jumping",
+          "z_log_odds": 7.02,
+          "in_1k_cnt": 9,
+          "global_cnt": 39,
+          "lift": 7.45
+        },
+        {
+          "term": "purple parking",
+          "z_log_odds": 6.96,
+          "in_1k_cnt": 9,
+          "global_cnt": 40,
+          "lift": 7.26
+        },
+        {
+          "term": "no",
+          "z_log_odds": 6.77,
+          "in_1k_cnt": 39,
+          "global_cnt": 655,
+          "lift": 1.92
+        },
+        {
+          "term": "and purple",
+          "z_log_odds": 6.51,
+          "in_1k_cnt": 18,
+          "global_cnt": 191,
+          "lift": 3.04
+        },
+        {
+          "term": "red laptop",
+          "z_log_odds": 6.49,
+          "in_1k_cnt": 10,
+          "global_cnt": 61,
+          "lift": 5.29
+        },
+        {
+          "term": "vendors",
+          "z_log_odds": 6.44,
+          "in_1k_cnt": 10,
+          "global_cnt": 62,
+          "lift": 5.2
+        }
+      ],
+      "top_depleted_ngrams": [
+        {
+          "term": "the",
+          "z_log_odds": -5.82,
+          "in_1k_cnt": 655,
+          "global_cnt": 40252
+        },
+        {
+          "term": "its",
+          "z_log_odds": -4.93,
+          "in_1k_cnt": 18,
+          "global_cnt": 2818
+        },
+        {
+          "term": "eyes",
+          "z_log_odds": -3.94,
+          "in_1k_cnt": 13,
+          "global_cnt": 1900
+        },
+        {
+          "term": "image",
+          "z_log_odds": -3.84,
+          "in_1k_cnt": 38,
+          "global_cnt": 3480
+        },
+        {
+          "term": "three",
+          "z_log_odds": -3.54,
+          "in_1k_cnt": 6,
+          "global_cnt": 1242
+        },
+        {
+          "term": "face",
+          "z_log_odds": -3.53,
+          "in_1k_cnt": 27,
+          "global_cnt": 2617
+        },
+        {
+          "term": "smooth",
+          "z_log_odds": -3.49,
+          "in_1k_cnt": 2,
+          "global_cnt": 1118
+        },
+        {
+          "term": "their",
+          "z_log_odds": -3.37,
+          "in_1k_cnt": 52,
+          "global_cnt": 4083
+        },
+        {
+          "term": "image of",
+          "z_log_odds": -3.35,
+          "in_1k_cnt": 14,
+          "global_cnt": 1683
+        },
+        {
+          "term": "of the",
+          "z_log_odds": -3.25,
+          "in_1k_cnt": 55,
+          "global_cnt": 4197
+        }
+      ],
+      "clusters": [
+        {
+          "cluster_id": 3,
+          "size": 463,
+          "mean_w": 0.3187,
+          "mean_mos": 0.4507,
+          "mean_words": 9.6,
+          "keywords": [
+            "photo",
+            "right",
+            "purple",
+            "train",
+            "red",
+            "white",
+            "suitcase",
+            "photo word"
+          ],
+          "examples": [
+            {
+              "rank": 1,
+              "w": 0.321,
+              "mos": 0.59,
+              "gen": "sd_v2-1",
+              "prompt": "a photo of a purple backpack and a white umbrella."
+            },
+            {
+              "rank": 2,
+              "w": 0.3209,
+              "mos": 0.3691,
+              "gen": "Janus",
+              "prompt": "a photo of a purple backpack and a white umbrella."
+            },
+            {
+              "rank": 3,
+              "w": 0.3208,
+              "mos": 0.4693,
+              "gen": "LaVi-Bridge",
+              "prompt": "a photo of a red train and a purple bear."
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 389,
+          "mean_w": 0.3185,
+          "mean_mos": 0.4474,
+          "mean_words": 18.1,
+          "keywords": [
+            "view",
+            "street",
+            "image",
+            "face image",
+            "emotion",
+            "face",
+            "light",
+            "hair"
+          ],
+          "examples": [
+            {
+              "rank": 9,
+              "w": 0.3204,
+              "mos": 0.4384,
+              "gen": "hart",
+              "prompt": "Side view of a boat sailing on a calm lake, with mist rolling off the water and mountains in the background."
+            },
+            {
+              "rank": 15,
+              "w": 0.3202,
+              "mos": 0.428,
+              "gen": "hart",
+              "prompt": "First-person view of a person walking through a bustling market, with vendors selling exotic fruits and spices."
+            },
+            {
+              "rank": 22,
+              "w": 0.3201,
+              "mos": 0.4571,
+              "gen": "ELLA",
+              "prompt": "Side view of a classic motorcycle with chrome details, parked next to a quiet beach at sunset."
+            }
+          ]
+        },
+        {
+          "cluster_id": 4,
+          "size": 70,
+          "mean_w": 0.3186,
+          "mean_mos": 0.4443,
+          "mean_words": 7.3,
+          "keywords": [
+            "photo people",
+            "people",
+            "photo",
+            "people carrying",
+            "bicycle",
+            "carrying",
+            "people parking",
+            "people inspecting"
+          ],
+          "examples": [
+            {
+              "rank": 46,
+              "w": 0.3198,
+              "mos": 0.4402,
+              "gen": "DALLE3",
+              "prompt": "a photo of people carrying a bicycle."
+            },
+            {
+              "rank": 60,
+              "w": 0.3197,
+              "mos": 0.3966,
+              "gen": "EMU3",
+              "prompt": "a photo of people parking a bicycle."
+            },
+            {
+              "rank": 75,
+              "w": 0.3196,
+              "mos": 0.4481,
+              "gen": "DALLE3",
+              "prompt": "a photo of people carrying a bottle."
+            }
+          ]
+        },
+        {
+          "cluster_id": 0,
+          "size": 46,
+          "mean_w": 0.319,
+          "mean_mos": 0.4432,
+          "mean_words": 9.9,
+          "keywords": [
+            "stop",
+            "stop sign",
+            "sign",
+            "photo stop",
+            "photo",
+            "photo people",
+            "people",
+            "stopping"
+          ],
+          "examples": [
+            {
+              "rank": 12,
+              "w": 0.3203,
+              "mos": 0.3754,
+              "gen": "sd_v2-1",
+              "prompt": "a photo of people stopping at a stop sign."
+            },
+            {
+              "rank": 20,
+              "w": 0.3201,
+              "mos": 0.4492,
+              "gen": "LaVi-Bridge",
+              "prompt": "a photo of people holding a stop sign."
+            },
+            {
+              "rank": 31,
+              "w": 0.3199,
+              "mos": 0.3977,
+              "gen": "seed-xi",
+              "prompt": "a photo of people stopping at a stop sign."
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "size": 23,
+          "mean_w": 0.3187,
+          "mean_mos": 0.4507,
+          "mean_words": 9.4,
+          "keywords": [
+            "computer",
+            "keyboard",
+            "computer keyboard",
+            "purple computer",
+            "pizza computer",
+            "photo pizza",
+            "purple",
+            "photo computer"
+          ],
+          "examples": [
+            {
+              "rank": 39,
+              "w": 0.3199,
+              "mos": 0.4458,
+              "gen": "sdxl_base_1",
+              "prompt": "a photo of a purple computer keyboard and a red chair."
+            },
+            {
+              "rank": 57,
+              "w": 0.3198,
+              "mos": 0.4754,
+              "gen": "sd_v2-1",
+              "prompt": "a photo of a purple computer keyboard and a red chair."
+            },
+            {
+              "rank": 83,
+              "w": 0.3196,
+              "mos": 0.4567,
+              "gen": "ali_flux_schnell",
+              "prompt": "a photo of a purple computer keyboard and a red chair."
+            }
+          ]
+        },
+        {
+          "cluster_id": 5,
+          "size": 9,
+          "mean_w": 0.3188,
+          "mean_mos": 0.4225,
+          "mean_words": 7.0,
+          "keywords": [
+            "people jumping",
+            "jumping",
+            "jumping bicycle",
+            "photo people",
+            "people",
+            "jumping car",
+            "bicycle",
+            "car"
+          ],
+          "examples": [
+            {
+              "rank": 70,
+              "w": 0.3197,
+              "mos": 0.3966,
+              "gen": "hart",
+              "prompt": "a photo of people jumping a car."
+            },
+            {
+              "rank": 176,
+              "w": 0.3192,
+              "mos": 0.4371,
+              "gen": "Infinity",
+              "prompt": "a photo of people jumping a car."
+            },
+            {
+              "rank": 262,
+              "w": 0.3189,
+              "mos": 0.438,
+              "gen": "seed-xi",
+              "prompt": "a photo of people jumping a bicycle."
+            }
+          ]
+        }
+      ],
+      "top15": [
+        {
+          "rank": 1,
+          "image_name": "sd_v2-1/533.png",
+          "w_vec": [
+            0.1833,
+            0.321,
+            0.2542,
+            0.2415
+          ],
+          "mos": 0.59,
+          "prompt": "a photo of a purple backpack and a white umbrella."
+        },
+        {
+          "rank": 2,
+          "image_name": "Janus/533.png",
+          "w_vec": [
+            0.1841,
+            0.3209,
+            0.2531,
+            0.242
+          ],
+          "mos": 0.3691,
+          "prompt": "a photo of a purple backpack and a white umbrella."
+        },
+        {
+          "rank": 3,
+          "image_name": "LaVi-Bridge/480.png",
+          "w_vec": [
+            0.1836,
+            0.3208,
+            0.2536,
+            0.242
+          ],
+          "mos": 0.4693,
+          "prompt": "a photo of a red train and a purple bear."
+        },
+        {
+          "rank": 4,
+          "image_name": "sd_v2-1/493.png",
+          "w_vec": [
+            0.1836,
+            0.3208,
+            0.2541,
+            0.2415
+          ],
+          "mos": 0.4341,
+          "prompt": "a photo of a white tie and a purple skateboard."
+        },
+        {
+          "rank": 5,
+          "image_name": "hart/480.png",
+          "w_vec": [
+            0.1834,
+            0.3208,
+            0.254,
+            0.2418
+          ],
+          "mos": 0.4695,
+          "prompt": "a photo of a red train and a purple bear."
+        },
+        {
+          "rank": 6,
+          "image_name": "LLMGA/414.png",
+          "w_vec": [
+            0.1844,
+            0.3207,
+            0.2525,
+            0.2424
+          ],
+          "mos": 0.4033,
+          "prompt": "a photo of a train below an airplane."
+        },
+        {
+          "rank": 7,
+          "image_name": "ELLA/533.png",
+          "w_vec": [
+            0.1843,
+            0.3205,
+            0.2532,
+            0.242
+          ],
+          "mos": 0.479,
+          "prompt": "a photo of a purple backpack and a white umbrella."
+        },
+        {
+          "rank": 8,
+          "image_name": "seed-xi/483.png",
+          "w_vec": [
+            0.1842,
+            0.3205,
+            0.2532,
+            0.2421
+          ],
+          "mos": 0.4475,
+          "prompt": "a photo of a blue clock and a white cup."
+        },
+        {
+          "rank": 9,
+          "image_name": "hart/1414.png",
+          "w_vec": [
+            0.1846,
+            0.3204,
+            0.2525,
+            0.2425
+          ],
+          "mos": 0.4384,
+          "prompt": "Side view of a boat sailing on a calm lake, with mist rolling off the water and mountains in the background."
+        },
+        {
+          "rank": 10,
+          "image_name": "EMU3/459.png",
+          "w_vec": [
+            0.1834,
+            0.3203,
+            0.2551,
+            0.2412
+          ],
+          "mos": 0.4398,
+          "prompt": "a photo of a purple parking meter and a red laptop."
+        },
+        {
+          "rank": 11,
+          "image_name": "LaVi-Bridge/459.png",
+          "w_vec": [
+            0.1827,
+            0.3203,
+            0.2563,
+            0.2407
+          ],
+          "mos": 0.4244,
+          "prompt": "a photo of a purple parking meter and a red laptop."
+        },
+        {
+          "rank": 12,
+          "image_name": "sd_v2-1/931.png",
+          "w_vec": [
+            0.1843,
+            0.3203,
+            0.2533,
+            0.2422
+          ],
+          "mos": 0.3754,
+          "prompt": "a photo of people stopping at a stop sign."
+        },
+        {
+          "rank": 13,
+          "image_name": "seed-xi/459.png",
+          "w_vec": [
+            0.1835,
+            0.3202,
+            0.2549,
+            0.2413
+          ],
+          "mos": 0.4772,
+          "prompt": "a photo of a purple parking meter and a red laptop."
+        },
+        {
+          "rank": 14,
+          "image_name": "omnigen/412.png",
+          "w_vec": [
+            0.184,
+            0.3202,
+            0.253,
+            0.2428
+          ],
+          "mos": 0.4556,
+          "prompt": "a photo of an elephant below a horse."
+        },
+        {
+          "rank": 15,
+          "image_name": "hart/1458.png",
+          "w_vec": [
+            0.1841,
+            0.3202,
+            0.2542,
+            0.2415
+          ],
+          "mos": 0.428,
+          "prompt": "First-person view of a person walking through a bustling market, with vendors selling exotic fruits and spices."
+        }
+      ]
+    },
+    "Naturalness": {
+      "w_min": 0.257,
+      "w_median": 0.2579,
+      "w_max": 0.2608,
+      "mean_mos": 0.339,
+      "mean_pred_zs": 0.3326,
+      "argmax_match_in_top1k": 95,
+      "top_generators": [
+        {
+          "generator": "vila-u",
+          "top1k_count": 141,
+          "top1k_pct": 14.1,
+          "global_pct": 4.22,
+          "lift": 3.34
+        },
+        {
+          "generator": "i-Code-V3",
+          "top1k_count": 118,
+          "top1k_pct": 11.8,
+          "global_pct": 4.25,
+          "lift": 2.78
+        },
+        {
+          "generator": "Janus",
+          "top1k_count": 109,
+          "top1k_pct": 10.9,
+          "global_pct": 4.15,
+          "lift": 2.63
+        },
+        {
+          "generator": "ELLA",
+          "top1k_count": 93,
+          "top1k_pct": 9.3,
+          "global_pct": 4.14,
+          "lift": 2.25
+        },
+        {
+          "generator": "LWM",
+          "top1k_count": 73,
+          "top1k_pct": 7.3,
+          "global_pct": 4.12,
+          "lift": 1.77
+        },
+        {
+          "generator": "LlamaGen_256",
+          "top1k_count": 70,
+          "top1k_pct": 7.0,
+          "global_pct": 4.24,
+          "lift": 1.65
+        },
+        {
+          "generator": "sd_v2-1",
+          "top1k_count": 62,
+          "top1k_pct": 6.2,
+          "global_pct": 4.14,
+          "lift": 1.5
+        },
+        {
+          "generator": "LLMGA",
+          "top1k_count": 60,
+          "top1k_pct": 6.0,
+          "global_pct": 4.08,
+          "lift": 1.47
+        }
+      ],
+      "top_enriched_ngrams": [
+        {
+          "term": "image with",
+          "z_log_odds": 42.5,
+          "in_1k_cnt": 382,
+          "global_cnt": 1614,
+          "lift": 7.64
+        },
+        {
+          "term": "face image",
+          "z_log_odds": 42.5,
+          "in_1k_cnt": 382,
+          "global_cnt": 1614,
+          "lift": 7.64
+        },
+        {
+          "term": "face",
+          "z_log_odds": 37.59,
+          "in_1k_cnt": 419,
+          "global_cnt": 2617,
+          "lift": 5.17
+        },
+        {
+          "term": "emotion",
+          "z_log_odds": 36.98,
+          "in_1k_cnt": 323,
+          "global_cnt": 1567,
+          "lift": 6.65
+        },
+        {
+          "term": "hair",
+          "z_log_odds": 32.12,
+          "in_1k_cnt": 383,
+          "global_cnt": 2944,
+          "lift": 4.2
+        },
+        {
+          "term": "image",
+          "z_log_odds": 28.88,
+          "in_1k_cnt": 382,
+          "global_cnt": 3480,
+          "lift": 3.54
+        },
+        {
+          "term": "eyes",
+          "z_log_odds": 27.06,
+          "in_1k_cnt": 259,
+          "global_cnt": 1900,
+          "lift": 4.4
+        },
+        {
+          "term": "emotion and",
+          "z_log_odds": 25.9,
+          "in_1k_cnt": 143,
+          "global_cnt": 605,
+          "lift": 7.63
+        },
+        {
+          "term": "mouth",
+          "z_log_odds": 24.83,
+          "in_1k_cnt": 137,
+          "global_cnt": 612,
+          "lift": 7.22
+        },
+        {
+          "term": "nose",
+          "z_log_odds": 22.82,
+          "in_1k_cnt": 97,
+          "global_cnt": 336,
+          "lift": 9.32
+        },
+        {
+          "term": "her",
+          "z_log_odds": 21.9,
+          "in_1k_cnt": 201,
+          "global_cnt": 1699,
+          "lift": 3.82
+        },
+        {
+          "term": "short",
+          "z_log_odds": 19.98,
+          "in_1k_cnt": 125,
+          "global_cnt": 815,
+          "lift": 4.95
+        },
+        {
+          "term": "sadness emotion",
+          "z_log_odds": 19.94,
+          "in_1k_cnt": 71,
+          "global_cnt": 229,
+          "lift": 10.0
+        },
+        {
+          "term": "eyebrows",
+          "z_log_odds": 19.46,
+          "in_1k_cnt": 100,
+          "global_cnt": 547,
+          "lift": 5.9
+        },
+        {
+          "term": "long hair",
+          "z_log_odds": 19.22,
+          "in_1k_cnt": 68,
+          "global_cnt": 231,
+          "lift": 9.5
+        },
+        {
+          "term": "sadness",
+          "z_log_odds": 18.68,
+          "in_1k_cnt": 74,
+          "global_cnt": 310,
+          "lift": 7.7
+        },
+        {
+          "term": "happiness emotion",
+          "z_log_odds": 17.42,
+          "in_1k_cnt": 67,
+          "global_cnt": 296,
+          "lift": 7.3
+        },
+        {
+          "term": "happiness",
+          "z_log_odds": 16.04,
+          "in_1k_cnt": 68,
+          "global_cnt": 372,
+          "lift": 5.9
+        },
+        {
+          "term": "hair and",
+          "z_log_odds": 15.81,
+          "in_1k_cnt": 56,
+          "global_cnt": 252,
+          "lift": 7.17
+        },
+        {
+          "term": "fear emotion",
+          "z_log_odds": 15.81,
+          "in_1k_cnt": 55,
+          "global_cnt": 242,
+          "lift": 7.33
+        },
+        {
+          "term": "and",
+          "z_log_odds": 15.4,
+          "in_1k_cnt": 695,
+          "global_cnt": 15580,
+          "lift": 1.44
+        },
+        {
+          "term": "eyes and",
+          "z_log_odds": 14.59,
+          "in_1k_cnt": 51,
+          "global_cnt": 249,
+          "lift": 6.61
+        },
+        {
+          "term": "small eyes",
+          "z_log_odds": 14.51,
+          "in_1k_cnt": 34,
+          "global_cnt": 89,
+          "lift": 12.33
+        },
+        {
+          "term": "fear",
+          "z_log_odds": 14.19,
+          "in_1k_cnt": 71,
+          "global_cnt": 516,
+          "lift": 4.44
+        },
+        {
+          "term": "woman",
+          "z_log_odds": 14.01,
+          "in_1k_cnt": 63,
+          "global_cnt": 420,
+          "lift": 4.84
+        }
+      ],
+      "top_depleted_ngrams": [
+        {
+          "term": "the",
+          "z_log_odds": -20.83,
+          "in_1k_cnt": 344,
+          "global_cnt": 40252
+        },
+        {
+          "term": "of",
+          "z_log_odds": -16.98,
+          "in_1k_cnt": 323,
+          "global_cnt": 31922
+        },
+        {
+          "term": "photo",
+          "z_log_odds": -9.73,
+          "in_1k_cnt": 230,
+          "global_cnt": 17030
+        },
+        {
+          "term": "photo of",
+          "z_log_odds": -9.66,
+          "in_1k_cnt": 229,
+          "global_cnt": 16901
+        },
+        {
+          "term": "of the",
+          "z_log_odds": -7.69,
+          "in_1k_cnt": 15,
+          "global_cnt": 4197
+        },
+        {
+          "term": "is",
+          "z_log_odds": -6.9,
+          "in_1k_cnt": 52,
+          "global_cnt": 5291
+        },
+        {
+          "term": "soft",
+          "z_log_odds": -6.34,
+          "in_1k_cnt": 14,
+          "global_cnt": 2954
+        },
+        {
+          "term": "light",
+          "z_log_odds": -6.01,
+          "in_1k_cnt": 23,
+          "global_cnt": 3138
+        },
+        {
+          "term": "on",
+          "z_log_odds": -5.87,
+          "in_1k_cnt": 77,
+          "global_cnt": 5886
+        },
+        {
+          "term": "its",
+          "z_log_odds": -5.83,
+          "in_1k_cnt": 19,
+          "global_cnt": 2818
+        }
+      ],
+      "clusters": [
+        {
+          "cluster_id": 0,
+          "size": 347,
+          "mean_w": 0.2579,
+          "mean_mos": 0.3361,
+          "mean_words": 17.1,
+          "keywords": [
+            "photo",
+            "orange",
+            "red",
+            "white",
+            "purple",
+            "photo white",
+            "car",
+            "handbag"
+          ],
+          "examples": [
+            {
+              "rank": 8,
+              "w": 0.2605,
+              "mos": 0.3032,
+              "gen": "vila-u",
+              "prompt": "a photo of a white wine glass and a brown giraffe."
+            },
+            {
+              "rank": 10,
+              "w": 0.2604,
+              "mos": 0.3582,
+              "gen": "LaVi-Bridge",
+              "prompt": "a photo of a white wine glass and a brown giraffe."
+            },
+            {
+              "rank": 12,
+              "w": 0.2603,
+              "mos": 0.3311,
+              "gen": "ELLA",
+              "prompt": "A couple holds hands, their faces soft with affection and love as they walk through a blooming garden together."
+            }
+          ]
+        },
+        {
+          "cluster_id": 4,
+          "size": 144,
+          "mean_w": 0.258,
+          "mean_mos": 0.3384,
+          "mean_words": 22.5,
+          "keywords": [
+            "hair",
+            "blonde hair",
+            "blonde",
+            "short",
+            "brown",
+            "brown hair",
+            "hair neatly",
+            "straight"
+          ],
+          "examples": [
+            {
+              "rank": 65,
+              "w": 0.2594,
+              "mos": 0.3742,
+              "gen": "i-Code-V3",
+              "prompt": "A photographer in a black jacket adjusts the lens of their camera, their short brown hair tucked under a beanie."
+            },
+            {
+              "rank": 69,
+              "w": 0.2594,
+              "mos": 0.3425,
+              "gen": "vila-u",
+              "prompt": "A photographer in a black jacket adjusts the lens of their camera, their short brown hair tucked under a beanie."
+            },
+            {
+              "rank": 71,
+              "w": 0.2594,
+              "mos": 0.3632,
+              "gen": "LLMGA",
+              "prompt": "A photographer in a brown vest crouches down to take a shot, their short black hair hidden under a cap."
+            }
+          ]
+        },
+        {
+          "cluster_id": 2,
+          "size": 141,
+          "mean_w": 0.2581,
+          "mean_mos": 0.3373,
+          "mean_words": 14.3,
+          "keywords": [
+            "blue",
+            "black",
+            "cell phone",
+            "cell",
+            "phone",
+            "photo",
+            "photo blue",
+            "black hair"
+          ],
+          "examples": [
+            {
+              "rank": 3,
+              "w": 0.2607,
+              "mos": 0.4903,
+              "gen": "ELLA",
+              "prompt": "a photo of a purple computer keyboard and a blue scissors."
+            },
+            {
+              "rank": 4,
+              "w": 0.2606,
+              "mos": 0.35,
+              "gen": "seed-xi",
+              "prompt": "a photo of a red giraffe and a black cell phone."
+            },
+            {
+              "rank": 6,
+              "w": 0.2606,
+              "mos": 0.3241,
+              "gen": "NOVA",
+              "prompt": "a photo of a purple computer keyboard and a blue scissors."
+            }
+          ]
+        },
+        {
+          "cluster_id": 3,
+          "size": 139,
+          "mean_w": 0.2582,
+          "mean_mos": 0.3486,
+          "mean_words": 11.3,
+          "keywords": [
+            "face image",
+            "face",
+            "image",
+            "emotion",
+            "eyes",
+            "eyebrows",
+            "long hair",
+            "hair"
+          ],
+          "examples": [
+            {
+              "rank": 20,
+              "w": 0.2601,
+              "mos": 0.358,
+              "gen": "vila-u",
+              "prompt": "a face image with black eyes, wearing necklace."
+            },
+            {
+              "rank": 23,
+              "w": 0.2601,
+              "mos": 0.317,
+              "gen": "sd_v2-1",
+              "prompt": "a face image with black eyes, wearing necklace."
+            },
+            {
+              "rank": 34,
+              "w": 0.2599,
+              "mos": 0.3659,
+              "gen": "ELLA",
+              "prompt": "a face image with white skin, black hair, and arched eyebrows."
+            }
+          ]
+        },
+        {
+          "cluster_id": 5,
+          "size": 115,
+          "mean_w": 0.2581,
+          "mean_mos": 0.3413,
+          "mean_words": 12.2,
+          "keywords": [
+            "face image",
+            "face",
+            "emotion",
+            "happiness emotion",
+            "happiness",
+            "image",
+            "image happiness",
+            "mouth"
+          ],
+          "examples": [
+            {
+              "rank": 16,
+              "w": 0.2602,
+              "mos": 0.353,
+              "gen": "ELLA",
+              "prompt": "a face image with curly hair, a smiling mouth, and thin eyebrows."
+            },
+            {
+              "rank": 35,
+              "w": 0.2598,
+              "mos": 0.3479,
+              "gen": "vila-u",
+              "prompt": "a face image with a happiness emotion, large eyes, wide smiling mouth, medium length hair, rosy cheeks, and raised eyebrows."
+            },
+            {
+              "rank": 42,
+              "w": 0.2597,
+              "mos": 0.3977,
+              "gen": "Infinity",
+              "prompt": "a face image with a happiness emotion and big mouth."
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 114,
+          "mean_w": 0.2584,
+          "mean_mos": 0.3364,
+          "mean_words": 12.6,
+          "keywords": [
+            "emotion",
+            "face image",
+            "sadness emotion",
+            "sadness",
+            "face",
+            "image",
+            "eyes",
+            "small eyes"
+          ],
+          "examples": [
+            {
+              "rank": 1,
+              "w": 0.2608,
+              "mos": 0.4074,
+              "gen": "DALLE3",
+              "prompt": "a face image with thin eyebrows, a sadness emotion, and small eyes."
+            },
+            {
+              "rank": 2,
+              "w": 0.2607,
+              "mos": 0.3379,
+              "gen": "ali_flux_schnell",
+              "prompt": "a face image with thin eyebrows, a sadness emotion, and small eyes."
+            },
+            {
+              "rank": 5,
+              "w": 0.2606,
+              "mos": 0.3152,
+              "gen": "Show-o",
+              "prompt": "a face image with thin eyebrows, a sadness emotion, and small eyes."
+            }
+          ]
+        }
+      ],
+      "top15": [
+        {
+          "rank": 1,
+          "image_name": "DALLE3/1618.png",
+          "w_vec": [
+            0.2094,
+            0.287,
+            0.2608,
+            0.2427
+          ],
+          "mos": 0.4074,
+          "prompt": "a face image with thin eyebrows, a sadness emotion, and small eyes."
+        },
+        {
+          "rank": 2,
+          "image_name": "ali_flux_schnell/1618.png",
+          "w_vec": [
+            0.2182,
+            0.2776,
+            0.2607,
+            0.2436
+          ],
+          "mos": 0.3379,
+          "prompt": "a face image with thin eyebrows, a sadness emotion, and small eyes."
+        },
+        {
+          "rank": 3,
+          "image_name": "ELLA/507.png",
+          "w_vec": [
+            0.2191,
+            0.2772,
+            0.2607,
+            0.2431
+          ],
+          "mos": 0.4903,
+          "prompt": "a photo of a purple computer keyboard and a blue scissors."
+        },
+        {
+          "rank": 4,
+          "image_name": "seed-xi/512.png",
+          "w_vec": [
+            0.2203,
+            0.2754,
+            0.2606,
+            0.2437
+          ],
+          "mos": 0.35,
+          "prompt": "a photo of a red giraffe and a black cell phone."
+        },
+        {
+          "rank": 5,
+          "image_name": "Show-o/1618.png",
+          "w_vec": [
+            0.2145,
+            0.2816,
+            0.2606,
+            0.2432
+          ],
+          "mos": 0.3152,
+          "prompt": "a face image with thin eyebrows, a sadness emotion, and small eyes."
+        },
+        {
+          "rank": 6,
+          "image_name": "NOVA/507.png",
+          "w_vec": [
+            0.2239,
+            0.2722,
+            0.2606,
+            0.2433
+          ],
+          "mos": 0.3241,
+          "prompt": "a photo of a purple computer keyboard and a blue scissors."
+        },
+        {
+          "rank": 7,
+          "image_name": "i-Code-V3/1618.png",
+          "w_vec": [
+            0.2161,
+            0.2799,
+            0.2605,
+            0.2435
+          ],
+          "mos": 0.3368,
+          "prompt": "a face image with thin eyebrows, a sadness emotion, and small eyes."
+        },
+        {
+          "rank": 8,
+          "image_name": "vila-u/495.png",
+          "w_vec": [
+            0.2204,
+            0.2748,
+            0.2605,
+            0.2443
+          ],
+          "mos": 0.3032,
+          "prompt": "a photo of a white wine glass and a brown giraffe."
+        },
+        {
+          "rank": 9,
+          "image_name": "sdxl_base_1/512.png",
+          "w_vec": [
+            0.2177,
+            0.2785,
+            0.2605,
+            0.2433
+          ],
+          "mos": 0.3551,
+          "prompt": "a photo of a red giraffe and a black cell phone."
+        },
+        {
+          "rank": 10,
+          "image_name": "LaVi-Bridge/495.png",
+          "w_vec": [
+            0.2063,
+            0.2907,
+            0.2604,
+            0.2427
+          ],
+          "mos": 0.3582,
+          "prompt": "a photo of a white wine glass and a brown giraffe."
+        },
+        {
+          "rank": 11,
+          "image_name": "LLMGA/507.png",
+          "w_vec": [
+            0.2016,
+            0.2969,
+            0.2604,
+            0.2412
+          ],
+          "mos": 0.3688,
+          "prompt": "a photo of a purple computer keyboard and a blue scissors."
+        },
+        {
+          "rank": 12,
+          "image_name": "ELLA/1223.png",
+          "w_vec": [
+            0.2141,
+            0.2827,
+            0.2603,
+            0.2428
+          ],
+          "mos": 0.3311,
+          "prompt": "A couple holds hands, their faces soft with affection and love as they walk through a blooming garden together."
+        },
+        {
+          "rank": 13,
+          "image_name": "seed-xi/507.png",
+          "w_vec": [
+            0.2039,
+            0.2944,
+            0.2603,
+            0.2414
+          ],
+          "mos": 0.4028,
+          "prompt": "a photo of a purple computer keyboard and a blue scissors."
+        },
+        {
+          "rank": 14,
+          "image_name": "i-Code-V3/1223.png",
+          "w_vec": [
+            0.2105,
+            0.287,
+            0.2603,
+            0.2423
+          ],
+          "mos": 0.3539,
+          "prompt": "A couple holds hands, their faces soft with affection and love as they walk through a blooming garden together."
+        },
+        {
+          "rank": 15,
+          "image_name": "sd_v2-1/488.png",
+          "w_vec": [
+            0.2302,
+            0.2647,
+            0.2603,
+            0.2448
+          ],
+          "mos": 0.3052,
+          "prompt": "a photo of a brown car and a pink hair drier."
+        }
+      ]
+    },
+    "Defects": {
+      "w_min": 0.2484,
+      "w_median": 0.249,
+      "w_max": 0.2513,
+      "mean_mos": 0.2385,
+      "mean_pred_zs": 0.2275,
+      "argmax_match_in_top1k": 0,
+      "top_generators": [
+        {
+          "generator": "LlamaGen_256",
+          "top1k_count": 297,
+          "top1k_pct": 29.7,
+          "global_pct": 4.24,
+          "lift": 7.01
+        },
+        {
+          "generator": "LWM",
+          "top1k_count": 287,
+          "top1k_pct": 28.7,
+          "global_pct": 4.12,
+          "lift": 6.96
+        },
+        {
+          "generator": "vila-u",
+          "top1k_count": 134,
+          "top1k_pct": 13.4,
+          "global_pct": 4.22,
+          "lift": 3.17
+        },
+        {
+          "generator": "i-Code-V3",
+          "top1k_count": 103,
+          "top1k_pct": 10.3,
+          "global_pct": 4.25,
+          "lift": 2.43
+        },
+        {
+          "generator": "LLMGA",
+          "top1k_count": 61,
+          "top1k_pct": 6.1,
+          "global_pct": 4.08,
+          "lift": 1.5
+        },
+        {
+          "generator": "Janus",
+          "top1k_count": 60,
+          "top1k_pct": 6.0,
+          "global_pct": 4.15,
+          "lift": 1.45
+        },
+        {
+          "generator": "ELLA",
+          "top1k_count": 15,
+          "top1k_pct": 1.5,
+          "global_pct": 4.14,
+          "lift": 0.36
+        },
+        {
+          "generator": "sd_v2-1",
+          "top1k_count": 14,
+          "top1k_pct": 1.4,
+          "global_pct": 4.14,
+          "lift": 0.34
+        }
+      ],
+      "top_enriched_ngrams": [
+        {
+          "term": "the",
+          "z_log_odds": 16.1,
+          "in_1k_cnt": 3220,
+          "global_cnt": 40252,
+          "lift": 2.58
+        },
+        {
+          "term": "of the",
+          "z_log_odds": 11.01,
+          "in_1k_cnt": 431,
+          "global_cnt": 4197,
+          "lift": 3.31
+        },
+        {
+          "term": "bottles",
+          "z_log_odds": 8.82,
+          "in_1k_cnt": 34,
+          "global_cnt": 121,
+          "lift": 9.07
+        },
+        {
+          "term": "smooth",
+          "z_log_odds": 8.06,
+          "in_1k_cnt": 135,
+          "global_cnt": 1118,
+          "lift": 3.9
+        },
+        {
+          "term": "color",
+          "z_log_odds": 7.91,
+          "in_1k_cnt": 55,
+          "global_cnt": 314,
+          "lift": 5.65
+        },
+        {
+          "term": "triangular",
+          "z_log_odds": 7.82,
+          "in_1k_cnt": 47,
+          "global_cnt": 249,
+          "lift": 6.09
+        },
+        {
+          "term": "contrast",
+          "z_log_odds": 7.19,
+          "in_1k_cnt": 84,
+          "global_cnt": 636,
+          "lift": 4.26
+        },
+        {
+          "term": "its",
+          "z_log_odds": 7.07,
+          "in_1k_cnt": 264,
+          "global_cnt": 2818,
+          "lift": 3.02
+        },
+        {
+          "term": "that",
+          "z_log_odds": 7.01,
+          "in_1k_cnt": 128,
+          "global_cnt": 1140,
+          "lift": 3.62
+        },
+        {
+          "term": "this",
+          "z_log_odds": 7.0,
+          "in_1k_cnt": 52,
+          "global_cnt": 327,
+          "lift": 5.13
+        },
+        {
+          "term": "creating",
+          "z_log_odds": 6.84,
+          "in_1k_cnt": 152,
+          "global_cnt": 1443,
+          "lift": 3.4
+        },
+        {
+          "term": "scene",
+          "z_log_odds": 6.84,
+          "in_1k_cnt": 130,
+          "global_cnt": 1181,
+          "lift": 3.55
+        },
+        {
+          "term": "are",
+          "z_log_odds": 6.79,
+          "in_1k_cnt": 217,
+          "global_cnt": 2257,
+          "lift": 3.1
+        },
+        {
+          "term": "rich",
+          "z_log_odds": 6.51,
+          "in_1k_cnt": 69,
+          "global_cnt": 523,
+          "lift": 4.26
+        },
+        {
+          "term": "composition",
+          "z_log_odds": 6.49,
+          "in_1k_cnt": 45,
+          "global_cnt": 284,
+          "lift": 5.11
+        },
+        {
+          "term": "the trees",
+          "z_log_odds": 6.46,
+          "in_1k_cnt": 57,
+          "global_cnt": 402,
+          "lift": 4.58
+        },
+        {
+          "term": "yet",
+          "z_log_odds": 6.46,
+          "in_1k_cnt": 61,
+          "global_cnt": 443,
+          "lift": 4.44
+        },
+        {
+          "term": "bikes",
+          "z_log_odds": 6.45,
+          "in_1k_cnt": 35,
+          "global_cnt": 195,
+          "lift": 5.79
+        },
+        {
+          "term": "trees",
+          "z_log_odds": 6.44,
+          "in_1k_cnt": 115,
+          "global_cnt": 1044,
+          "lift": 3.55
+        },
+        {
+          "term": "the scene",
+          "z_log_odds": 6.37,
+          "in_1k_cnt": 84,
+          "global_cnt": 695,
+          "lift": 3.9
+        },
+        {
+          "term": "in this",
+          "z_log_odds": 6.28,
+          "in_1k_cnt": 34,
+          "global_cnt": 192,
+          "lift": 5.71
+        },
+        {
+          "term": "playful",
+          "z_log_odds": 6.16,
+          "in_1k_cnt": 46,
+          "global_cnt": 308,
+          "lift": 4.82
+        },
+        {
+          "term": "texture",
+          "z_log_odds": 5.94,
+          "in_1k_cnt": 63,
+          "global_cnt": 494,
+          "lift": 4.12
+        },
+        {
+          "term": "sofa",
+          "z_log_odds": 5.94,
+          "in_1k_cnt": 24,
+          "global_cnt": 118,
+          "lift": 6.56
+        },
+        {
+          "term": "cylindrical bottles",
+          "z_log_odds": 5.8,
+          "in_1k_cnt": 16,
+          "global_cnt": 61,
+          "lift": 8.46
+        }
+      ],
+      "top_depleted_ngrams": [
+        {
+          "term": "photo of",
+          "z_log_odds": -14.41,
+          "in_1k_cnt": 588,
+          "global_cnt": 16901
+        },
+        {
+          "term": "photo",
+          "z_log_odds": -13.96,
+          "in_1k_cnt": 609,
+          "global_cnt": 17030
+        },
+        {
+          "term": "hair",
+          "z_log_odds": -9.25,
+          "in_1k_cnt": 52,
+          "global_cnt": 2944
+        },
+        {
+          "term": "image",
+          "z_log_odds": -8.83,
+          "in_1k_cnt": 84,
+          "global_cnt": 3480
+        },
+        {
+          "term": "face",
+          "z_log_odds": -8.0,
+          "in_1k_cnt": 58,
+          "global_cnt": 2617
+        },
+        {
+          "term": "view",
+          "z_log_odds": -7.85,
+          "in_1k_cnt": 26,
+          "global_cnt": 1894
+        },
+        {
+          "term": "view of",
+          "z_log_odds": -7.8,
+          "in_1k_cnt": 24,
+          "global_cnt": 1840
+        },
+        {
+          "term": "of",
+          "z_log_odds": -7.66,
+          "in_1k_cnt": 1643,
+          "global_cnt": 31922
+        },
+        {
+          "term": "her",
+          "z_log_odds": -7.03,
+          "in_1k_cnt": 30,
+          "global_cnt": 1699
+        },
+        {
+          "term": "emotion",
+          "z_log_odds": -6.93,
+          "in_1k_cnt": 25,
+          "global_cnt": 1567
+        }
+      ],
+      "clusters": [
+        {
+          "cluster_id": 2,
+          "size": 349,
+          "mean_w": 0.2491,
+          "mean_mos": 0.2307,
+          "mean_words": 38.8,
+          "keywords": [
+            "image",
+            "trees",
+            "light",
+            "city",
+            "triangular",
+            "forest",
+            "drawing",
+            "line"
+          ],
+          "examples": [
+            {
+              "rank": 10,
+              "w": 0.251,
+              "mos": 0.2106,
+              "gen": "LWM",
+              "prompt": "a realistic image of the phrase \"A red dog is playing in the kitchen\" in blue text, with each letter meticulously designed in a natural, three-dimensional font. The words appear to be slightly raised, casting subtle shad"
+            },
+            {
+              "rank": 11,
+              "w": 0.251,
+              "mos": 0.2099,
+              "gen": "LLMGA",
+              "prompt": "a realistic image of the phrase \"A red dog is playing in the kitchen\" in blue text, with each letter meticulously designed in a natural, three-dimensional font. The words appear to be slightly raised, casting subtle shad"
+            },
+            {
+              "rank": 12,
+              "w": 0.251,
+              "mos": 0.2005,
+              "gen": "LlamaGen_256",
+              "prompt": "a realistic image of a bottle."
+            }
+          ]
+        },
+        {
+          "cluster_id": 4,
+          "size": 346,
+          "mean_w": 0.2491,
+          "mean_mos": 0.2482,
+          "mean_words": 7.5,
+          "keywords": [
+            "photo",
+            "stop",
+            "zebra",
+            "tv",
+            "right",
+            "stop sign",
+            "sign",
+            "photo red"
+          ],
+          "examples": [
+            {
+              "rank": 4,
+              "w": 0.2512,
+              "mos": 0.2056,
+              "gen": "LlamaGen_256",
+              "prompt": "a photo of a banana."
+            },
+            {
+              "rank": 8,
+              "w": 0.251,
+              "mos": 0.2026,
+              "gen": "LlamaGen_256",
+              "prompt": "a photo of an elephant."
+            },
+            {
+              "rank": 17,
+              "w": 0.2508,
+              "mos": 0.2359,
+              "gen": "i-Code-V3",
+              "prompt": "a photo of a wooden snowboard."
+            }
+          ]
+        },
+        {
+          "cluster_id": 1,
+          "size": 162,
+          "mean_w": 0.2495,
+          "mean_mos": 0.2352,
+          "mean_words": 77.4,
+          "keywords": [
+            "yellow",
+            "soft",
+            "orange",
+            "sunlight",
+            "photo yellow",
+            "vibrant",
+            "bright",
+            "light"
+          ],
+          "examples": [
+            {
+              "rank": 1,
+              "w": 0.2513,
+              "mos": 0.17,
+              "gen": "LWM",
+              "prompt": "a photo capturing five perfectly spherical balls scattered across a smooth wooden floor, with three neatly stacked rectangular books beside them. The balls, varying in bright colors\u2014red, blue, yellow, green, and orange\u2014g"
+            },
+            {
+              "rank": 2,
+              "w": 0.2512,
+              "mos": 0.2397,
+              "gen": "LLMGA",
+              "prompt": "a photo capturing five perfectly spherical balls scattered across a smooth wooden floor, with three neatly stacked rectangular books beside them. The balls, varying in bright colors\u2014red, blue, yellow, green, and orange\u2014g"
+            },
+            {
+              "rank": 3,
+              "w": 0.2512,
+              "mos": 0.1798,
+              "gen": "LLMGA",
+              "prompt": "The watercolor painting beautifully captures the delicate balance of colors and natural elements. On the left side of the composition, a soft, pink flower stands proudly, its petals painted in varying shades of blush and"
+            }
+          ]
+        },
+        {
+          "cluster_id": 3,
+          "size": 81,
+          "mean_w": 0.2494,
+          "mean_mos": 0.2299,
+          "mean_words": 49.5,
+          "keywords": [
+            "metallic",
+            "black",
+            "photo metallic",
+            "photo",
+            "bench",
+            "people",
+            "photo people",
+            "black metallic"
+          ],
+          "examples": [
+            {
+              "rank": 9,
+              "w": 0.251,
+              "mos": 0.1904,
+              "gen": "LLMGA",
+              "prompt": "a striking photo of people lying on a unique black metallic irregular bench, designed in an unconventional cone shape. The surface of thee bench is sleek and reflective, showcasing the cool, industrial quality of its met"
+            },
+            {
+              "rank": 15,
+              "w": 0.2509,
+              "mos": 0.2182,
+              "gen": "i-Code-V3",
+              "prompt": "a photo of a metallic skateboard."
+            },
+            {
+              "rank": 21,
+              "w": 0.2508,
+              "mos": 0.1916,
+              "gen": "LlamaGen_256",
+              "prompt": "a striking photo of people lying on a unique black metallic irregular bench, designed in an unconventional cone shape. The surface of thee bench is sleek and reflective, showcasing the cool, industrial quality of its met"
+            }
+          ]
+        },
+        {
+          "cluster_id": 5,
+          "size": 47,
+          "mean_w": 0.2491,
+          "mean_mos": 0.2466,
+          "mean_words": 30.7,
+          "keywords": [
+            "word",
+            "photo word",
+            "photo",
+            "word warning",
+            "warning",
+            "successful",
+            "word successful",
+            "word stop"
+          ],
+          "examples": [
+            {
+              "rank": 48,
+              "w": 0.2504,
+              "mos": 0.1788,
+              "gen": "LWM",
+              "prompt": "a cartoon image of the word \"STOP\" in bold, playful red letters. The letters have a chunky, rounded appearance, with exaggerated curves and soft edges, giving them a friendly, approachable feel. The red is bright and eye"
+            },
+            {
+              "rank": 79,
+              "w": 0.2502,
+              "mos": 0.1595,
+              "gen": "Janus",
+              "prompt": "a photo of word \"WARNING\"."
+            },
+            {
+              "rank": 109,
+              "w": 0.25,
+              "mos": 0.2314,
+              "gen": "ELLA",
+              "prompt": "a photo of word \"PEACE\"."
+            }
+          ]
+        },
+        {
+          "cluster_id": 0,
+          "size": 15,
+          "mean_w": 0.249,
+          "mean_mos": 0.2517,
+          "mean_words": 7.7,
+          "keywords": [
+            "computer mouse",
+            "mouse",
+            "computer",
+            "photo computer",
+            "image computer",
+            "orange computer",
+            "photo",
+            "green computer"
+          ],
+          "examples": [
+            {
+              "rank": 66,
+              "w": 0.2503,
+              "mos": 0.2125,
+              "gen": "LlamaGen_256",
+              "prompt": "a photo of a computer mouse."
+            },
+            {
+              "rank": 73,
+              "w": 0.2503,
+              "mos": 0.2315,
+              "gen": "vila-u",
+              "prompt": "a photo of a computer mouse."
+            },
+            {
+              "rank": 170,
+              "w": 0.2498,
+              "mos": 0.2424,
+              "gen": "vila-u",
+              "prompt": "a photo of a green computer mouse."
+            }
+          ]
+        }
+      ],
+      "top15": [
+        {
+          "rank": 1,
+          "image_name": "LWM/1099.png",
+          "w_vec": [
+            0.2862,
+            0.2197,
+            0.2429,
+            0.2513
+          ],
+          "mos": 0.17,
+          "prompt": "a photo capturing five perfectly spherical balls scattered across a smooth wooden floor, with three neatly stacked rectangular books beside them. The balls, varying in bright colors\u2014red, blue, yellow, green, and orange\u2014glow under the soft, natural light filtering through a nearby window. Each ball has a glossy surface, reflecting the light in subtle highlights that emphasize their smooth, spherical form. They are casually positioned across the floor, with a sense of playful randomness, their vibrant colors adding a lively contrast against the rich, dark wood beneath them. Nearby, three rectangular books are stacked neatly, their edges sharp and clean. The covers of the books are made of soft, textured fabric, with one in deep maroon, another in navy blue, and the last in a muted beige, creating a calm and sophisticated color palette. The books' spines face outward, their titles embossed in gold lettering that catches the light just enough to make them stand out. The overall scene feels balanced yet dynamic, the rounded, colorful balls creating movement and energy, while the orderly stack of books adds a sense of structure and calm to the composition. The lighting casts gentle shadows, enhancing the tactile quality of the materials and giving depth to the simple, yet vibrant, arrangement of objects."
+        },
+        {
+          "rank": 2,
+          "image_name": "LLMGA/1099.png",
+          "w_vec": [
+            0.2796,
+            0.2253,
+            0.2439,
+            0.2512
+          ],
+          "mos": 0.2397,
+          "prompt": "a photo capturing five perfectly spherical balls scattered across a smooth wooden floor, with three neatly stacked rectangular books beside them. The balls, varying in bright colors\u2014red, blue, yellow, green, and orange\u2014glow under the soft, natural light filtering through a nearby window. Each ball has a glossy surface, reflecting the light in subtle highlights that emphasize their smooth, spherical form. They are casually positioned across the floor, with a sense of playful randomness, their vibrant colors adding a lively contrast against the rich, dark wood beneath them. Nearby, three rectangular books are stacked neatly, their edges sharp and clean. The covers of the books are made of soft, textured fabric, with one in deep maroon, another in navy blue, and the last in a muted beige, creating a calm and sophisticated color palette. The books' spines face outward, their titles embossed in gold lettering that catches the light just enough to make them stand out. The overall scene feels balanced yet dynamic, the rounded, colorful balls creating movement and energy, while the orderly stack of books adds a sense of structure and calm to the composition. The lighting casts gentle shadows, enhancing the tactile quality of the materials and giving depth to the simple, yet vibrant, arrangement of objects."
+        },
+        {
+          "rank": 3,
+          "image_name": "LLMGA/1048.png",
+          "w_vec": [
+            0.2796,
+            0.2251,
+            0.2442,
+            0.2512
+          ],
+          "mos": 0.1798,
+          "prompt": "The watercolor painting beautifully captures the delicate balance of colors and natural elements. On the left side of the composition, a soft, pink flower stands proudly, its petals painted in varying shades of blush and rose. The brushstrokes delicately blend, creating a gentle, almost ethereal texture that gives the flower a sense of softness and fragility. The center of the flower holds a gentle hint of white, where the petals meet, adding dimension and life to the blossom. To the right of the flower, a yellow bird perches gracefully, its feathers painted in warm, golden tones. The bird's wings are slightly raised as if caught in mid-flight, and its beak is pointed forward, giving it an inquisitive, alert emotion. The contrast between the warm yellow of the bird and the soft pink of the flower adds an enchanting vibrancy to the scene. The watercolor technique enhances this contrast, with the paint bleeding slightly at the edges, creating a dreamy, fluid feel. The bird, positioned to the right, seems to be moving towards the flower, drawing the viewer's eye across the canvas and adding a sense of motion and harmony to the overall composition."
+        },
+        {
+          "rank": 4,
+          "image_name": "LlamaGen_256/053.png",
+          "w_vec": [
+            0.2776,
+            0.2269,
+            0.2444,
+            0.2512
+          ],
+          "mos": 0.2056,
+          "prompt": "a photo of a banana."
+        },
+        {
+          "rank": 5,
+          "image_name": "LLMGA/1091.png",
+          "w_vec": [
+            0.2797,
+            0.2247,
+            0.2444,
+            0.2511
+          ],
+          "mos": 0.1796,
+          "prompt": "In this photo, three circular clocks with clean, white faces and bold black numerals are evenly spaced. Their smooth glass covers reflect light subtly. Around them, four spherical balls, each a different bright color, are arranged on the floor. The balls have a glossy, almost shiny texture, with smooth surfaces that seem to capture the light. The contrast between the crisp edges of the clocks and the soft curves of the balls creates a balanced and visually appealing scene."
+        },
+        {
+          "rank": 6,
+          "image_name": "LLMGA/1113.png",
+          "w_vec": [
+            0.2774,
+            0.2274,
+            0.2442,
+            0.251
+          ],
+          "mos": 0.1788,
+          "prompt": "a photo of three green ceramic cups and two white porcelain plates arranged on a light wooden dining table. The cups, each a soft, muted shade of green with smooth, glossy finishes, are placed upright, two of them positioned side by side while the third sits slightly apart. The cups have a classic rounded shape with small handles, their surfaces catching the light and reflecting subtle shadows. Nearby, two white plates, with simple, elegant designs, rest beside the cups. The plates, slightly larger than the cups, have delicate edges and smooth, glossy finishes, contrasting beautifully with the vibrant green of the cups. The overall scene is serene and neat, with natural light gently illuminating the objects, creating soft highlights and shadows on the smooth surfaces. A few faint marks from the table's grain are visible under the plates, adding a touch of texture to the otherwise polished setting."
+        },
+        {
+          "rank": 7,
+          "image_name": "LWM/1091.png",
+          "w_vec": [
+            0.2692,
+            0.2339,
+            0.2459,
+            0.251
+          ],
+          "mos": 0.2256,
+          "prompt": "In this photo, three circular clocks with clean, white faces and bold black numerals are evenly spaced. Their smooth glass covers reflect light subtly. Around them, four spherical balls, each a different bright color, are arranged on the floor. The balls have a glossy, almost shiny texture, with smooth surfaces that seem to capture the light. The contrast between the crisp edges of the clocks and the soft curves of the balls creates a balanced and visually appealing scene."
+        },
+        {
+          "rank": 8,
+          "image_name": "LlamaGen_256/046.png",
+          "w_vec": [
+            0.2787,
+            0.2255,
+            0.2448,
+            0.251
+          ],
+          "mos": 0.2026,
+          "prompt": "a photo of an elephant."
+        },
+        {
+          "rank": 9,
+          "image_name": "LLMGA/1024.png",
+          "w_vec": [
+            0.2793,
+            0.2254,
+            0.2443,
+            0.251
+          ],
+          "mos": 0.1904,
+          "prompt": "a striking photo of people lying on a unique black metallic irregular bench, designed in an unconventional cone shape. The surface of thee bench is sleek and reflective, showcasing the cool, industrial quality of its metallic texture. The matte black finish contrasts with the yellow accents or pillows that add a touch of warmth and comfort. The irregular shape of the bench creates a sculptural effect, with smooth curves and edges that invite relaxation despite its avant-garde design. The people are comfortably reclining, their bodies resting naturally against the smooth, metallic surface, with emotions of calm or ease, as they bask in the unusual yet stylish atmosphere created."
+        },
+        {
+          "rank": 10,
+          "image_name": "LWM/1066.png",
+          "w_vec": [
+            0.2749,
+            0.2298,
+            0.2444,
+            0.251
+          ],
+          "mos": 0.2106,
+          "prompt": "a realistic image of the phrase \"A red dog is playing in the kitchen\" in blue text, with each letter meticulously designed in a natural, three-dimensional font. The words appear to be slightly raised, casting subtle shadows on a softly textured background. The blue color gives the text a calm, serene tone, contrasting with the energetic image of a playful red dog in the background. The kitchen setting includes gleaming countertops and wooden cabinets, subtly hinting at the warmth of the scene."
+        },
+        {
+          "rank": 11,
+          "image_name": "LLMGA/1066.png",
+          "w_vec": [
+            0.2653,
+            0.2377,
+            0.2461,
+            0.251
+          ],
+          "mos": 0.2099,
+          "prompt": "a realistic image of the phrase \"A red dog is playing in the kitchen\" in blue text, with each letter meticulously designed in a natural, three-dimensional font. The words appear to be slightly raised, casting subtle shadows on a softly textured background. The blue color gives the text a calm, serene tone, contrasting with the energetic image of a playful red dog in the background. The kitchen setting includes gleaming countertops and wooden cabinets, subtly hinting at the warmth of the scene."
+        },
+        {
+          "rank": 12,
+          "image_name": "LlamaGen_256/838.png",
+          "w_vec": [
+            0.2752,
+            0.229,
+            0.2448,
+            0.251
+          ],
+          "mos": 0.2005,
+          "prompt": "a realistic image of a bottle."
+        },
+        {
+          "rank": 13,
+          "image_name": "LLMGA/1018.png",
+          "w_vec": [
+            0.2697,
+            0.2338,
+            0.2456,
+            0.2509
+          ],
+          "mos": 0.292,
+          "prompt": "a vibrant photo of people sitting comfortably on a series of playful pink plastic chairs. The chairs, with their smooth, glossy surfaces, reflect the light, making them appear even more striking against a minimalistic backdrop. The bold pink color stands out, adding a fun, whimsical touch to the scene. The plastic texture is shiny and sleek, almost sculptural in appearance, with slight creases and contours that suggest ergonomic design. The people, relaxed and content, enjoy the comfortable seating, their emotions conveying a sense of ease and enjoyment in this cheerful, modern setting."
+        },
+        {
+          "rank": 14,
+          "image_name": "LlamaGen_256/1099.png",
+          "w_vec": [
+            0.2826,
+            0.2227,
+            0.2438,
+            0.2509
+          ],
+          "mos": 0.1796,
+          "prompt": "a photo capturing five perfectly spherical balls scattered across a smooth wooden floor, with three neatly stacked rectangular books beside them. The balls, varying in bright colors\u2014red, blue, yellow, green, and orange\u2014glow under the soft, natural light filtering through a nearby window. Each ball has a glossy surface, reflecting the light in subtle highlights that emphasize their smooth, spherical form. They are casually positioned across the floor, with a sense of playful randomness, their vibrant colors adding a lively contrast against the rich, dark wood beneath them. Nearby, three rectangular books are stacked neatly, their edges sharp and clean. The covers of the books are made of soft, textured fabric, with one in deep maroon, another in navy blue, and the last in a muted beige, creating a calm and sophisticated color palette. The books' spines face outward, their titles embossed in gold lettering that catches the light just enough to make them stand out. The overall scene feels balanced yet dynamic, the rounded, colorful balls creating movement and energy, while the orderly stack of books adds a sense of structure and calm to the composition. The lighting casts gentle shadows, enhancing the tactile quality of the materials and giving depth to the simple, yet vibrant, arrangement of objects."
+        },
+        {
+          "rank": 15,
+          "image_name": "i-Code-V3/692.png",
+          "w_vec": [
+            0.2759,
+            0.2277,
+            0.2455,
+            0.2509
+          ],
+          "mos": 0.2182,
+          "prompt": "a photo of a metallic skateboard."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+dataset,condition,pure_metric,gain_vs_zs
+EvalMI-Val (400) [In-Domain],F2_OffManifold_RandomGaussian_Desc50,0.8708,-0.0038
+EvalMI-Val (400) [In-Domain],F3_Shuffled_4Desc_BS16,0.8034,-0.0711
+AGIQA-3K (800),F2_OffManifold_RandomGaussian_Desc50,0.8306,0.0013
+AGIQA-3K (800),F3_Shuffled_4Desc_BS16,0.7901,-0.0392
+HPDv2 (800) [Prompt-Coherent],F2_OffManifold_RandomGaussian_Desc50,78.95,-0.24
+HPDv2 (800) [Prompt-Coherent],F3_Shuffled_4Desc_BS16,78.59,-0.59
+AGHI-QA (800),F2_OffManifold_RandomGaussian_Desc50,0.5317,0.0064
+AGHI-QA (800),F3_Shuffled_4Desc_BS16,0.4513,-0.074
+Q-Eval-Sub (500),F2_OffManifold_RandomGaussian_Desc50,0.4213,0.024
+Q-Eval-Sub (500),F3_Shuffled_4Desc_BS16,0.3364,-0.0609
+AGIQA-20K (1320),F2_OffManifold_RandomGaussian_Desc50,0.7626,0.0017
+AGIQA-20K (1320),F3_Shuffled_4Desc_BS16,0.761,0.0002

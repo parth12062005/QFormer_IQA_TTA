@@ -1,0 +1,7 @@
+dataset,layer,H_total_step0,H_total_step5,H_total_step20,delta_H_total_step5,H_patch_step0,H_patch_step5,delta_H_patch_step5,patch_weight_step0,patch_weight_step5,gini_step0,gini_step5,cos_sim_step5_vs_0,tv_dist_step5_vs_0
+AGHI-QA (Human OOD),Layer_5_Intermediate,3.5578,3.5689,3.6725,0.0111,3.7315,3.7434,0.0119,0.8333,0.8338,0.8506,0.8491,0.987,0.0749
+AGHI-QA (Human OOD),Layer_9_Deep,3.6304,3.6339,3.677,0.0035,3.6185,3.6222,0.0037,0.9735,0.9742,0.8664,0.8657,0.9601,0.1152
+Q-Eval (Artifact OOD),Layer_5_Intermediate,3.6175,3.6273,3.7256,0.0098,3.8249,3.8383,0.0134,0.8277,0.8275,0.8362,0.8339,0.9836,0.0801
+Q-Eval (Artifact OOD),Layer_9_Deep,3.7696,3.7692,3.7989,-0.0004,3.7761,3.7752,-0.0009,0.9593,0.9602,0.8429,0.8425,0.9579,0.1154
+EvalMI-Val (In-Dist),Layer_5_Intermediate,3.6566,3.6408,3.6566,-0.0158,3.8564,3.8404,-0.016,0.8332,0.8323,0.8307,0.8333,0.9841,0.0835
+EvalMI-Val (In-Dist),Layer_9_Deep,3.768,3.7546,3.7595,-0.0134,3.7776,3.7638,-0.0138,0.9586,0.9577,0.8414,0.8436,0.9617,0.118

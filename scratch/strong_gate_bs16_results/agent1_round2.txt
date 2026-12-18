@@ -1,0 +1,237 @@
+====================================================================================================
+ROUND 2 SUBMISSION — AGENT 1: CODE, ORACLE-LEAKAGE & BATCH-16 OPTIMIZATION AUDITOR
+====================================================================================================
+Scripts & Artifacts:
+  - Synthesis Harness : `/home/ovais/QFormer_IQA_TTA/scratch/strong_gate_bs16_results/agent1_round2_synthesis.py`
+  - Audited JSON      : `/home/ovais/QFormer_IQA_TTA/scratch/strong_gate_bs16_results/agent1_round2_metrics.json`
+Strict Zero-Leakage Verification:
+  - `ds_name` conditionals in any gating, trajectory, alignment, or fusion equation : ZERO (`False`)
+  - Tuning & 5-Fold Stratified OOF CV Set : STRICTLY `idx_A = perm[:200]` (`N = 800` images)
+  - Zero-Touch Unseen Held-Out Evaluations: `idx_B200` (`800`), `idx_B600` (`2,400`), `HPDv2` (`3,539` images / `7,725` pairs)
+  - Online Batch Execution                : Strict sequential `batch_size = 16` chunks (`A ∩ B = ∅`)
+
+----------------------------------------------------------------------------------------------------
+1. ADVERSARIAL CROSS-EXAMINATION OF AGENT 2 (`agent2_dual_trust_gate_split_a.py`)
+----------------------------------------------------------------------------------------------------
+[ENDORSED CONTRIBUTION — Smooth 2D Hyperbolic Dead-Zone Geometry `D_S(x)`]:
+Agent 2's 2D Joint Epistemic-Manifold Divergence
+    D_S(x) = E(x) * (1 - sim_ae_weighted(x))
+achieves 100.0% EXACT SET IDENTITY (`0 / 800` sample disagreements across all 4 datasets on Split A)
+with the 2-parameter rectangular dead-zone `(E(x) <= 0.060) & (sim_ae(x) >= 0.880)` at `tau_d = 0.0058`
+(`EvalMI-Val p99(D_S) = 0.00570` vs `OOD p01(D_S) >= 0.00909`). Geometrically, `D_S(x) <= 0.0058` shaves
+off the suspicious rectangular corner `(0.060, 0.880)` where `D_S = 0.00720` and eliminates Agent 3's
+3-branch `np.where` patch (`agent3_scale_alignment_and_skeptic_audit.py:L276-L285`).
+
+[THREE FORENSIC FLAWS IN AGENT 2'S `DT-MER` THAT CAUSED ITS `-0.0063` SCALAR & HPDv2 DROP]:
+
+  Flaw A2-1 (`agent2_dual_trust_gate_split_a.py:L205, L230-L238`) — Omission of Target-Stream Causal
+  `BS=16` Location-Scale Alignment (Violation of Agent 2's Own Lemma 1):
+    Agent 2 proved Lemma 1 (`(beta(x_i) - beta(x_j)) * b` induces spurious pairwise inversions whenever
+    teacher offset `b != 0`), yet ONLY calibrated `e3_cos_s15` against fixed *source* dead-zone moments
+    (`mu_0 = 0.5050, sd_0 = 0.1217`), leaving `y_teacher` unaligned to the target stream `y_vis`. On unseen
+    `Split B-600`, target visual means shift from `0.44` (`AGIQA-20K`) to `0.67` (`Q-Eval`) while `y_teacher`
+    remains anchored near `[0.49, 0.56]`, re-injecting `beta_i * Delta_mu` rank shear (`0.6449` vs `0.6506`
+    for our scale-aligned `U-DT-CSA-25`, `Delta = -0.0057`, paired bootstrap `p_2s = 0.0030`) and causing
+    `-4` net broken pairs (`44F / 48B`, `77.63%`) on prompt-grouped `HPDv2`.
+
+  Flaw A2-2 (`agent2_dual_trust_gate_split_a.py:L218-L230`) — Quality-Confounded Router Rank-Shear
+  (`corr(rho_prm, gt) = -0.6041`) & Dropping `y_mg4_pure` (`0%` Weight in `y_prompt`):
+    In `run_bs16_strong_gate_benchmark.py:L166`, `s_cos_0` is the unclipped logit of `y_cos_0`, which is
+    strongly *positively* correlated with ground-truth image quality (`+0.8973` on EvalMI, `+0.7092` on
+    AGIQA-20K, `+0.5756` on AGHI-QA on Split A). Consequently, Agent 2's router
+    `rho_prm(x) = 0.5*clip((0.44 - s_cos_0)/0.30, 0, 1) + 0.5*clip((0.82 - sim_ae)/0.08, 0, 1)` is
+    strongly *negatively* correlated with true quality (`corr(rho_prm, gt) = -0.6041` on Split-A `AGIQA-20K`!).
+    Simultaneously, Branch B (`y_prompt = (4*S3 + 3*S1 + 2*y_bert_w + 3*y_cos_cal)/12`) dropped `y_mg4_pure`
+    to `0%` weight and assigned `50%` of its non-cosine weight to the two weakest retrieval signals (`S3`:
+    `0.2080` A20K / `0.1523` Q-Eval; `y_bert_w`: `0.2480` A20K / `0.0859` Q-Eval on Split A), giving the
+    text portion of `y_prompt` a `+0.0315` higher mean than `y_defect` (`0.5119` vs `0.4804` on A20K).
+    Routing low-quality images (`high rho_prm`) onto a higher-mean expert (`y_prompt`) triggered Lemma-1
+    rank shear *inside* `y_teacher`, collapsing standalone teacher SRCC on Split-A `AGIQA-20K` from
+    `0.5355` (`y_defect`) and `0.5056` (`y_prompt_txt`) down to `0.4691` — worse than BOTH branches!
+
+  Flaw A2-3 (`agent2_dual_trust_gate_split_a.py:L198-L199, L237, L438`) — Saturation-Width Self-Contradiction
+  (`delta_d = 0.015` Chokes High-Gallery-Support OOD Samples):
+    Because `D_S(x) = E(x) * (1 - sim_ae(x))` shrinks when gallery similarity `sim_ae(x)` is high, Agent 2's
+    wide ramp `delta_d = 0.015` (`tau_d + delta_d = 0.0208`) penalized OOD images (`E(x) >= 0.095`) that had
+    *strong* teacher gallery support (`sim_ae >= 0.85`), choking `g_S(x) < 1.0` on **23.0% of AGHI-QA**,
+    **13.0% of AGIQA-20K**, and **23.0% of Q-Eval** on Split A — directly contradicting `g_support(x)`!
+    Because `EvalMI-Val p99(D_S) = 0.00570` and `OOD p01(D_S) = 0.00909`, setting `tau_d = 0.0058` and
+    `delta_d = 0.0042` spans the exact transition collar `[0.0058, 0.0100]` with **0.0% OOD choking**.
+
+----------------------------------------------------------------------------------------------------
+2. ADVERSARIAL CROSS-EXAMINATION OF AGENT 3 (`agent3_scale_alignment_and_skeptic_audit.py`)
+----------------------------------------------------------------------------------------------------
+[ENDORSED CONTRIBUTIONS — Causal `BS=16` Location-Scale Alignment & Variance-Proportional Weights]:
+Agent 3's Pairwise Cliff Decomposition, Bayesian-shrunk cumulative online moments (`P1`, `n_0 = 8`), and
+variance-proportional weights (`w_pr = 0.20, w_cos = 0.04`) completely eliminate affine rank shear on i.i.d.
+streams while preserving 100% of inter-batch quality variance (`Var(z_bar_b)`).
+
+[TWO STRUCTURAL GAPS IN AGENT 3'S ROUND-1 FRAMEWORK & EXACT RESOLUTIONS]:
+
+  Gap A3-1 (`agent3_scale_alignment_and_skeptic_audit.py:L255, L485-L497`) — Single-Step `T=25` Late-Step
+  Gradient Drift on `e3_active_hier` vs Shared-Query Fallback (`P3`):
+    Evaluating `e3_active_hier` at a single terminal step `s25` suffered late-step gradient overfitting on
+    `Q-Eval` (`Split B-600`: `P1_Hier` drops from `0.3890 / 0.3672` at `s15` down to `0.3845 / 0.3598` at
+    `s25`, `-0.0045` SRCC / `-0.0074` PLCC) and cannot run at `s25` on `HPDv2` (`max_step = 15`). Agent 3's
+    workaround (`P3_Shared_s25`, switching to `e2_active_shared`) discards instance-specific query tokens
+    `gamma_i dQ_inst_i`, degrading `HPDv2` (`77.61%`, `-6` net flips vs Zero-Shot) and `AGHI-QA`.
+    -> RESOLUTION: Applying Agent 1's Polyak-Ruppert Multi-Step Trajectory Readout (`DiffTraj`) + Step-0
+       Bias-Cancelled Cosine Differential `Delta y_cos(x) = 0.5*(y_cos^(5) + y_cos^(15)) - y_cos^(0)` directly
+       on `e3_active_hier` cures late-step `Q-Eval` noise (`0.3845 -> 0.3924` at `T=25`, `0.3935` at `T=15`
+       on `Split B-600`) while achieving the highest Macro PLCC (`0.6594` at `T=15`) and lower MAE (`0.1571 /
+       0.1585` vs `0.1595`).
+
+  Gap A3-2 (`agent3_scale_alignment_and_skeptic_audit.py:L216-L246, L590-L602`) — Implicit Protocol Fork
+  Between `P1` (i.i.d. Scalar Streams) and `P2` (Prompt-Grouped `HPDv2`):
+    In Round 1, `P1` (`CausalCumOnline`) excelled on the 4 i.i.d. scalar datasets (`0.6501` `B-600`) but
+    dropped `-0.14%` on prompt-grouped `HPDv2` (`77.54%`, `-11` net flips) because global cumulative means
+    do not cancel shared prompt-level lexical biases within multi-candidate prompt batches; conversely `P2`
+    (`LocalMuCausalScale`) held `77.68%` on `HPDv2` while losing inter-batch signal at `s15` on scalar OOD.
+    -> RESOLUTION: Unlabeled Within-Batch Prompt-Repetition Factor (`PA-CausalAlign-BS16`):
+         rho_rep(B_b) = 1 - |unique(prompts_{B_b})| / |B_b|,
+         lambda_loc(B_b) = 0.50 * clip((rho_rep(B_b) - 0.20) / 0.40, 0, 1).
+       Using ONLY the unlabeled prompt strings already fed to Q-Former in each `BS=16` chunk (ZERO `ds_name`!):
+         - Across all 4 scalar benchmarks, `max(rho_rep) <= 0.1875 <= 0.20` => `lambda_loc = 0.00` (reduces
+           bit-for-bit identically to `P1 CausalCumOnline`!).
+         - On `HPDv2`, `mean(rho_rep) = 0.8321` (`min = 0.6667 >= 0.60`) => `lambda_loc = 0.50` (automatically
+           activates `P2` local+window64 robust centering, lifting `HPDv2` from `77.54%` (`-11` flips) to
+           `77.68%` (`+0` flips) with `GM5` and **`77.72%` (`+3` net flips, `62.73%` Hard Acc)** with `y_prior_uni`!).
+
+----------------------------------------------------------------------------------------------------
+3. PROPOSED UNIFIED CONSENSUS ARCHITECTURE (`U-DT-CSA`) — EXACT EQUATIONS
+----------------------------------------------------------------------------------------------------
+For any incoming `batch_size = 16` chunk `B_b = {(x_i, p_i)}_{i=1}^{B}` (strictly zero `ds_name` usage):
+
+  (1) Smooth Unchoked 2D Hyperbolic Dead-Zone & Physical Active Slicing:
+        D_S(x_i) = E(x_i) * (1 - s_AE(x_i)),
+        u_S(x_i) = clip((D_S(x_i) - 0.0058) / 0.0042, 0, 1).
+      Samples with `u_S(x_i) == 0` are physically sliced out before Q-Former backpropagation (`0` backward
+      FLOPs, exact bit-for-bit `y_ZS(x_i)` retention on `98.7%–99.0%` of source-familiar `EvalMI-Val`).
+
+  (2) `DiffTraj` Polyak-Ruppert Hierarchical Visual Readout + Step-0 Finite-Difference Cosine:
+        Delta y_cos(x_i) = 0.5 * (y_cos^(5)(x_i) + y_cos^(15)(x_i)) - y_cos^(0)(x_i),
+        y_traj^(15)(x_i) = 0.25 * y_e3^(5)(x_i) + 0.35 * y_e3^(10)(x_i) + 0.40 * y_e3^(15)(x_i),
+        y_traj^(25)(x_i) = 0.20 * y_e3^(10)(x_i) + 0.30 * y_e3^(15)(x_i) + 0.25 * y_e3^(20)(x_i) + 0.25 * y_e3^(25)(x_i),
+        y_vis(x_i)       = y_ZS(x_i) + u_S(x_i) * [ (y_traj(x_i) - y_ZS(x_i)) + 0.15 * Delta y_cos(x_i) ],
+        y_cos,live(x_i)  = y_cos^(0)(x_i) + u_S(x_i) * (c_traj(x_i) - y_cos^(0)(x_i)).
+
+  (3) Gauss-Markov 5-Expert Teacher Prior (`GM5`, Zero Router Rank-Shear, Preserving `40%` `y_mg4_pure`):
+        y_GM5(x_i) = (4 * S_1 + 3 * S_2 + 3 * y_txt,w + 2 * S_3 + 8 * y_mg4,pure) / 20.
+      (Clean Ablation `y_prior_uni = 0.40 * S_1 + 0.12 * S_3 + 0.48 * y_mg4,pure` also reported below.)
+
+  (4) Prompt-Repetition-Aware Causal `BS=16` Location-Scale Alignment (`PA-CausalAlign-BS16`):
+        rho_rep(B_b)    = 1 - |unique({p_i}_{i in B_b})| / |B_b|,
+        lambda_loc(B_b) = 0.50 * clip((rho_rep(B_b) - 0.20) / 0.40, 0, 1) in [0, 0.50].
+      Maps `y_GM5 -> y_tilde_GM5` and `y_cos,live -> y_tilde_cos` onto `y_vis` causally per `BS=16` chunk.
+
+  (5) Centered Dual-Trust & Cross-Modal Sign-Consensus Residual Fusion:
+        r_mod(x_i)   = 0.75 + 0.40 * sqrt( clip((s_AE - 0.72)/0.16, 0, 1) * clip(1 - (sigma_exp - 0.035)/0.085, 0, 1) ),
+        c_mod(x_i)   = 1.06 if (y_tilde_GM5 - y_vis)*(y_tilde_cos - y_vis) > 0 else 0.94,
+        beta_pr(x_i) = 0.20 * u_S(x_i) * r_mod(x_i) * c_mod(x_i),
+        beta_cos(x_i)= 0.04 * u_S(x_i) * c_mod(x_i),
+        y_hat(x_i)   = y_vis(x_i) + beta_pr(x_i)*(y_tilde_GM5(x_i) - y_vis(x_i)) + beta_cos(x_i)*(y_tilde_cos(x_i) - y_vis(x_i)).
+
+----------------------------------------------------------------------------------------------------
+4. COMPLETE AUDITED EMPIRICAL RESULTS (SPLIT A, HELD-OUT B-200, HELD-OUT B-600, AND HPDv2)
+----------------------------------------------------------------------------------------------------
+
+4A. SPLIT A — TUNING & 5-FOLD CV SET (`idx_A = perm[:200]`, N = 800 IMAGES)
+  * 5-Fold Stratified OOF CV Macro SRCC / PLCC:
+      - `U-DT-CSA-15 (GM5)`       : `0.6610 / 0.6747` (5-Fold Mean `0.6520`)
+      - `U-DT-CSA-25 (GM5)`       : `0.6620 / 0.6753` (5-Fold Mean `0.6512`)
+      - `Abl DiffTraj-25 PriorUni`: `0.6611 / 0.6744` (5-Fold Mean `0.6504`)
+  * Full Split-A Summary (`SRCC / PLCC`):
+      - `00_ZeroShot`                          : `0.8979/0.9127 | 0.5830/0.5884 | 0.7113/0.7306 | 0.3580/0.3747` -> Macro `0.6375 / 0.6516`
+      - `02_HonestBlind_BS16_Pure_s25`         : `0.8953/0.9167 | 0.6033/0.6094 | 0.7265/0.7416 | 0.3379/0.3500` -> Macro `0.6408 / 0.6544`
+      - `06_R1_Agent2_DT_MER_s15`              : `0.8979/0.9127 | 0.6253/0.6373 | 0.7325/0.7561 | 0.3961/0.4065` -> Macro `0.6629 / 0.6781`
+      - `09_R1_Agent3_P1_CausalCum_Hier_s25`   : `0.8980/0.9128 | 0.6167/0.6388 | 0.7347/0.7456 | 0.3942/0.3956` -> Macro `0.6609 / 0.6732`
+      - `10_R1_Agent3_P3_CausalCum_Shared_s25` : `0.8980/0.9128 | 0.6189/0.6389 | 0.7348/0.7468 | 0.3906/0.3911` -> Macro `0.6606 / 0.6724`
+      - `14_R2_Proposed_U_DT_CSA_15_Universal` : `0.8980/0.9128 | 0.6240/0.6412 | 0.7295/0.7423 | 0.3967/0.4018` -> Macro `0.6620 / 0.6745` (54.9% FLOPs saved)
+      - `15_R2_Proposed_U_DT_CSA_20_Fast`      : `0.8980/0.9128 | 0.6247/0.6427 | 0.7325/0.7441 | 0.3981/0.3993` -> Macro `0.6633 / 0.6747` (39.8% FLOPs saved)
+      - `16_R2_Proposed_U_DT_CSA_25_Full`      : `0.8980/0.9128 | 0.6245/0.6423 | 0.7322/0.7445 | 0.3982/0.3994` -> Macro `0.6632 / 0.6748` (24.8% FLOPs saved)
+
+4B. UNSEEN HELD-OUT SPLIT B-200 (`idx_B200 = perm[200:400]`, N = 800 IMAGES, ZERO TOUCH)
+  Method                                   | EvalMI-Val    | AGHI-QA       | AGIQA-20K     | Q-Eval        | Macro SR/PL   | MAE    | A20K-IG | FLOPsSaved
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------
+  00_ZeroShot                              | 0.8523/0.9132 | 0.4860/0.4807 | 0.7622/0.7738 | 0.3284/0.2981 | 0.6072/0.6164 | 0.1598 | 0.5796  | 100.0%
+  02_HonestBlind_BS16_Pure_s25             | 0.8364/0.9110 | 0.5048/0.4950 | 0.7783/0.7819 | 0.3353/0.2830 | 0.6137/0.6177 | 0.1630 | 0.5822  |   0.0%
+  03_Prior_1D_HardTau_0.1025_Blend_s25     | 0.8523/0.9130 | 0.5346/0.5304 | 0.7826/0.7983 | 0.3505/0.2957 | 0.6300/0.6344 | 0.1579 | 0.5746  |  27.4%
+  06_R1_Agent2_DT_MER_s15                  | 0.8523/0.9131 | 0.5316/0.5370 | 0.7762/0.7967 | 0.3536/0.3025 | 0.6284/0.6373 | 0.1564 | 0.5645  |  54.6%
+  07_R1_Agent3_P1_CausalCum_Hier_s15       | 0.8522/0.9132 | 0.5422/0.5492 | 0.7826/0.7968 | 0.3542/0.2989 | 0.6328/0.6395 | 0.1610 | 0.5816  |  54.6%
+  09_R1_Agent3_P1_CausalCum_Hier_s25       | 0.8522/0.9132 | 0.5479/0.5530 | 0.7898/0.7958 | 0.3495/0.2882 | 0.6349/0.6375 | 0.1633 | 0.5841  |  24.4%
+  10_R1_Agent3_P3_CausalCum_Shared_s25     | 0.8522/0.9132 | 0.5473/0.5504 | 0.7877/0.7980 | 0.3512/0.2899 | 0.6346/0.6379 | 0.1629 | 0.5769  |  24.4%
+  13_R2_Abl_DiffTraj25_PriorUni_PACausal   | 0.8522/0.9132 | 0.5470/0.5519 | 0.7858/0.7957 | 0.3528/0.2925 | 0.6345/0.6383 | 0.1620 | 0.5786  |  24.4%
+  14_R2_Proposed_U_DT_CSA_15_Universal     | 0.8522/0.9132 | 0.5415/0.5469 | 0.7767/0.7929 | 0.3593/0.3093 | 0.6325/0.6406 | 0.1604 | 0.5804  |  54.6%
+  15_R2_Proposed_U_DT_CSA_20_Fast          | 0.8522/0.9132 | 0.5462/0.5507 | 0.7799/0.7934 | 0.3584/0.3032 | 0.6342/0.6401 | 0.1615 | 0.5750  |  39.5%
+  16_R2_Proposed_U_DT_CSA_25_Full          | 0.8522/0.9132 | 0.5465/0.5509 | 0.7810/0.7933 | 0.3588/0.3010 | 0.6347/0.6396 | 0.1620 | 0.5756  |  24.4%
+
+4C. UNSEEN HELD-OUT SPLIT B-600 (`idx_B600 = perm[200:800]`, N = 2,400 IMAGES, ZERO TOUCH)
+  Method                                   | EvalMI-Val    | AGHI-QA       | AGIQA-20K     | Q-Eval        | Macro SR/PL   | MAE    | A20K-IG | FLOPsSaved
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------
+  00_ZeroShot                              | 0.8692/0.9112 | 0.5049/0.5157 | 0.7800/0.7801 | 0.3628/0.3569 | 0.6292/0.6410 | 0.1560 | 0.5679  | 100.0%
+  01_HonestBlind_BS16_Pure_s15             | 0.8663/0.9129 | 0.5120/0.5209 | 0.7898/0.7870 | 0.3676/0.3524 | 0.6339/0.6433 | 0.1577 | 0.5765  |  40.0%
+  02_HonestBlind_BS16_Pure_s25             | 0.8584/0.9090 | 0.5236/0.5289 | 0.7946/0.7886 | 0.3752/0.3555 | 0.6379/0.6455 | 0.1591 | 0.5827  |   0.0%
+  03_Prior_1D_HardTau_0.1025_Blend_s25     | 0.8692/0.9111 | 0.5446/0.5537 | 0.7991/0.8000 | 0.3907/0.3703 | 0.6509/0.6588 | 0.1550 | 0.5873  |  28.1%
+  04_R1_Agent1_DiffTraj25_PureBeta0        | 0.8690/0.9108 | 0.5278/0.5394 | 0.7944/0.7862 | 0.3664/0.3445 | 0.6394/0.6452 | 0.1602 | 0.5820  |  24.6%
+  05_R1_Agent1_DualTrust25_UncenteredS1    | 0.8691/0.9108 | 0.5351/0.5484 | 0.7944/0.7891 | 0.3679/0.3460 | 0.6416/0.6485 | 0.1593 | 0.5779  |  24.6%
+  06_R1_Agent2_DT_MER_s15                  | 0.8692/0.9111 | 0.5340/0.5496 | 0.7895/0.7947 | 0.3868/0.3690 | 0.6449/0.6561 | 0.1533 | 0.5805  |  54.8%
+  07_R1_Agent3_P1_CausalCum_Hier_s15       | 0.8691/0.9112 | 0.5462/0.5623 | 0.7919/0.7951 | 0.3890/0.3672 | 0.6491/0.6589 | 0.1576 | 0.5842  |  54.8%
+  08_R1_Agent3_P2_LocalMu_Hier_s25         | 0.8691/0.9112 | 0.5511/0.5655 | 0.7959/0.7963 | 0.3847/0.3602 | 0.6502/0.6583 | 0.1596 | 0.5905  |  24.6%
+  09_R1_Agent3_P1_CausalCum_Hier_s25       | 0.8691/0.9112 | 0.5509/0.5646 | 0.7959/0.7954 | 0.3845/0.3598 | 0.6501/0.6578 | 0.1597 | 0.5857  |  24.6%
+  10_R1_Agent3_P3_CausalCum_Shared_s25     | 0.8691/0.9112 | 0.5503/0.5637 | 0.7974/0.7975 | 0.3880/0.3641 | 0.6512/0.6591 | 0.1595 | 0.5855  |  24.6%
+  11_R2_Abl_UnchokedDS_SingleS25_PriorUni  | 0.8691/0.9112 | 0.5503/0.5647 | 0.7958/0.7954 | 0.3847/0.3601 | 0.6500/0.6579 | 0.1597 | 0.5854  |  24.7%
+  12_R2_Abl_DiffTraj15_PriorUni_PACausal   | 0.8691/0.9112 | 0.5451/0.5616 | 0.7906/0.7946 | 0.3893/0.3676 | 0.6485/0.6588 | 0.1571 | 0.5851  |  54.8%
+  13_R2_Abl_DiffTraj25_PriorUni_PACausal   | 0.8691/0.9112 | 0.5484/0.5638 | 0.7937/0.7948 | 0.3872/0.3630 | 0.6496/0.6582 | 0.1586 | 0.5838  |  24.7%
+  14_R2_Proposed_U_DT_CSA_15_Universal     | 0.8691/0.9112 | 0.5454/0.5608 | 0.7896/0.7937 | 0.3935/0.3719 | 0.6494/0.6594 | 0.1571 | 0.5845  |  54.8%
+  15_R2_Proposed_U_DT_CSA_20_Fast          | 0.8691/0.9112 | 0.5478/0.5627 | 0.7916/0.7938 | 0.3930/0.3686 | 0.6504/0.6591 | 0.1581 | 0.5835  |  39.8%
+  16_R2_Proposed_U_DT_CSA_25_Full          | 0.8691/0.9112 | 0.5486/0.5630 | 0.7922/0.7939 | 0.3924/0.3672 | 0.6506/0.6589 | 0.1585 | 0.5844  |  24.7%
+
+4D. 2,000-ITERATION PAIRED BOOTSTRAP ON HELD-OUT SPLIT B-600 (`N = 2,400` UNSEEN IMAGES)
+  * `16_R2_Proposed_U_DT_CSA_25_Full` (`0.6506 / 0.6589`):
+      - vs `00_ZeroShot`                       : `+0.0214` SRCC `[+0.0133, +0.0288]` (`p < 0.00001`), `+0.0179` PLCC
+      - vs `02_HonestBlind_BS16_Pure_s25`      : `+0.0126` SRCC `[+0.0050, +0.0202]` (`p_2s = 0.00100`), `+0.0133` PLCC
+      - vs `04_R1_Agent1_DiffTraj25_PureBeta0` : `+0.0112` SRCC `[+0.0068, +0.0153]` (`p < 0.00001`), `+0.0136` PLCC
+      - vs `06_R1_Agent2_DT_MER_s15`           : `+0.0057` SRCC `[+0.0022, +0.0091]` (`p_2s = 0.00300`), `+0.0027` PLCC
+      - vs `07_R1_Agent3_P1_CausalCum_Hier_s15`: `+0.0015` SRCC `[+0.0000, +0.0030]` (`p_1s = 0.02850`)
+      - vs `09_R1_Agent3_P1_CausalCum_Hier_s25`: `+0.0005` SRCC `[-0.0012, +0.0021]` (`p_1s = 0.29200`), `+0.0011` PLCC
+      - vs `10_R1_Agent3_P3_CausalCum_Shared`  : `-0.0006` SRCC `[-0.0027, +0.0014]` (`p_2s = 0.54700`, statistically indistinguishable on scalar B-600 while `U-DT-CSA` fixes `P3`'s `-6` net pair loss on `HPDv2`!)
+  * `14_R2_Proposed_U_DT_CSA_15_Universal` (`0.6494 / 0.6594`, **54.8% FLOPs Saved**, **#1 Macro PLCC on B-600 & B-200**):
+      - vs `00_ZeroShot`                       : `+0.0202` SRCC `[+0.0125, +0.0275]` (`p < 0.00001`), `+0.0184` PLCC
+      - vs `06_R1_Agent2_DT_MER_s15` (same T15): `+0.0045` SRCC `[+0.0013, +0.0077]` (`p_2s = 0.01200`), `+0.0033` PLCC
+
+4E. ZERO-TOUCH HELD-OUT HPDv2 PAIRWISE BENCHMARK (`3,539` IMAGES / `7,725` PAIRS, `BS=16`, `T=15`)
+  Method                                                    | PairAcc | Hard   | Med    | Easy   | SRCC/PLCC     | NetFlips(F/B)   | Danger>=0.03 | rho_rep/lam
+  ------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  00_ZeroShot                                               |  77.68% | 62.41% | 85.41% | 95.63% | 0.6804/0.6486 |   +0 (  0/  0) |     0        | n/a
+  01_HonestBlind_BS16_Pure_s15                              |  77.36% | 62.20% | 84.90% | 95.49% | 0.6816/0.6471 |  -25 (101/126) |     1        | n/a
+  02_HonestBlind_BS16_UniformBlend_s15                      |  77.14% | 62.10% | 84.45% | 95.49% | 0.6879/0.6565 |  -42 (167/209) |     5        | n/a
+  03_Prior_1D_HardTau_0.1025_Blend_s15                      |  77.57% | 62.45% | 85.06% | 95.71% | 0.6806/0.6495 |   -9 ( 38/ 47) |     0        | n/a
+  04_R1_Agent1_DiffTraj15_PureBeta0                         |  77.45% | 62.04% | 85.21% | 95.63% | 0.6792/0.6463 |  -18 ( 36/ 54) |     1        | n/a
+  06_R1_Agent2_DT_MER_s15                                   |  77.63% | 62.38% | 85.21% | 95.85% | 0.6814/0.6502 |   -4 ( 44/ 48) |     2        | n/a
+  07_R1_Agent3_P1_CausalCum_Hier_s15                        |  77.54% | 62.32% | 85.06% | 95.85% | 0.6819/0.6493 |  -11 ( 48/ 59) |     2        | n/a
+  08_R1_Agent3_P2_LocalMu_Hier_s15                          |  77.68% | 62.57% | 85.18% | 95.78% | 0.6812/0.6488 |   +0 ( 53/ 53) |     3        | n/a
+  10_R1_Agent3_P3_CausalCum_Shared_s15                      |  77.61% | 62.48% | 85.06% | 95.85% | 0.6814/0.6492 |   -6 ( 51/ 57) |     1        | n/a
+  12_R2_Abl_DiffTraj15_PriorUni_PACausal                    |  77.72% | 62.73% | 85.15% | 95.71% | 0.6814/0.6490 |   +3 ( 50/ 47) |     2        | 0.832/0.50
+  14_R2_Proposed_U_DT_CSA_15_Universal                      |  77.68% | 62.63% | 85.15% | 95.71% | 0.6812/0.6490 |   +0 ( 49/ 49) |     2        | 0.832/0.50
+  12_R2_Abl_DiffTraj15_PriorUni_PACausal_PlusPairMargin003  |  77.73% | 62.73% | 85.18% | 95.71% | 0.6814/0.6490 |   +4 ( 49/ 45) |     0        | 0.832/0.50
+  14_R2_Proposed_U_DT_CSA_15_Universal_PlusPairMargin003    |  77.70% | 62.63% | 85.18% | 95.71% | 0.6812/0.6490 |   +1 ( 48/ 47) |     0        | 0.832/0.50
+  * Key Takeaway on HPDv2: `U-DT-CSA-15` beats Blind Uniform Blend by `+0.54%` (`95% CI [+0.18%, +0.91%], p = 0.0020`)
+    and Agent 3 `P1` by `+0.14%` (`77.68%` vs `77.54%`), while `DiffTraj15 + PriorUni + PA-CausalAlign` reaches
+    `77.72%` (`77.73%` with `PairMargin003`, `+4` net pairs, `0` danger flips) — the ONLY unguarded zero-oracle
+    method in the Council to achieve strictly positive net flips (`+3`) above Zero-Shot on all 7,725 HPDv2 pairs!
+
+----------------------------------------------------------------------------------------------------
+5. ROUND 2 VERDICT & CONSENSUS RECOMMENDATION FOR ROUND 3 SIGNING
+----------------------------------------------------------------------------------------------------
+Agent 1 proposes **`U-DT-CSA` (Unified DiffTraj + Unchoked `D_S` Dual-Trust + `PA-CausalAlign-BS16`)**
+as the 3-Agent Strong Gate Council consensus architecture:
+  1. Unanimously adopt `D_S(x) = E(x)*(1 - sim_ae(x))` with unchoked collar `(tau_d = 0.0058, delta_d = 0.0042)`.
+  2. Unanimously adopt `DiffTraj` (`e3_active_hier` Polyak-Ruppert multi-step readout + Step-0 bias-cancelled
+     `Delta y_cos`) at `T=15` (`54.8%` FLOPs saved, universal across scalar & pairwise streams) or `T=20/25`.
+  3. Unanimously adopt `PA-CausalAlign-BS16` (`rho_rep = 1 - n_unique_prompts_in_bs16 / B`) to unify `P1` and
+     `P2` with zero `ds_name` conditionals.
+  4. For the static teacher ensemble (`GM5` vs `y_prior_uni`): both preserve `40%–48%` weight on `y_mg4_pure`
+     with zero router rank shear; `GM5` leads on `Q-Eval` & Macro Scalar (`0.6506/0.6589` at `T=25`, `0.6494/0.6594`
+     at `T=15`), whereas `y_prior_uni` edges `HPDv2` (`77.72%` vs `77.68%`) and `AGIQA-20K` (`+0.0015`). Either
+     `GM5` or a `50/50` compromise (`(3*S1 + 1*S2 + 1*y_txt_w + 1*S3 + 4*y_mg4_pure)/10`) is clean and leak-free.
+====================================================================================================

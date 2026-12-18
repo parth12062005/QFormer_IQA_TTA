@@ -1,0 +1,60 @@
+{
+  "metadata": {
+    "timestamp": "2026-11-04 03:41:30",
+    "id_dev_dataset": "EvalMI Train-800 (disjoint from Val-800 test set)",
+    "ood_dev_dataset": "PKU-AIGIQA-4K (800) (disjoint from 6 test benchmarks)",
+    "zero_test_peeking": true
+  },
+  "gate_thresholds": {
+    "tau_ID": 0.0173,
+    "tau_OOD": 0.0372,
+    "alpha_ema": 0.2,
+    "id_batch_D_stats": {
+      "mean": 0.01574757623557861,
+      "std": 0.0007960959063426912,
+      "p95": 0.0169273130595684,
+      "p975": 0.017310508526861668
+    },
+    "ood_batch_D_stats": {
+      "mean": 0.03904490860608908,
+      "std": 0.0023232285117938864,
+      "p25": 0.03718368709087372,
+      "median": 0.03845127299427986
+    }
+  },
+  "tri_prior_moments": {
+    "mu_ps_src": 0.5052173733711243,
+    "sig_ps_src": 0.0874316394329071,
+    "mu_cos_src": 0.5554885268211365,
+    "sig_cos_src": 0.3550925552845001,
+    "w_pseudo": 0.75,
+    "w_cos": 0.25
+  },
+  "readout_parameters": {
+    "tau_src_sq": 7.7428,
+    "tau_src_sq_minus_1": 6.7428,
+    "beta_max": 0.3,
+    "gamma_pair_scale": 0.7,
+    "eta_wp_margin": 0.1
+  },
+  "robust_loss_parameters": {
+    "delta_mu": 0.0464,
+    "delta_z": 1.35,
+    "dom_margin_center": 0.65,
+    "dom_margin_scale": 0.2,
+    "dom_ratio_mult": 1.1,
+    "dom_ratio_scale": 0.25,
+    "max_margin_clamp": 1.5
+  },
+  "optimizer_parameters": {
+    "lr": 0.001,
+    "S_steps": 20,
+    "lambda_q0": 0.05,
+    "rho_sem": 0.55,
+    "tau_floor": 0.1,
+    "w_task_omd": 1.0,
+    "w_task_dma": 0.35,
+    "w_sem_desc10": 1.0,
+    "w_sem_q0_cos": 0.15
+  }
+}

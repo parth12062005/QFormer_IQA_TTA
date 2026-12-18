@@ -1,0 +1,22 @@
+dataset,subspace,pure_srcc,pure_plcc,gain_vs_zs
+EvalMI-Val (400),0_ZeroShot,0.8745,0.9156,0.0
+EvalMI-Val (400),1_1D_BinarySign_MOS_Axis_Only,0.8745,0.9137,-0.0001
+EvalMI-Val (400),2_1D_Continuous_MOS_Axis_Only,0.8733,0.9152,-0.0013
+EvalMI-Val (400),3_49D_MOS_Orthogonal_Semantics_Only,0.8733,0.9123,-0.0012
+EvalMI-Val (400),4_Full_50D_SAE50 (1D + 49D Synergy),0.8726,0.914,-0.0019
+AGHI-QA (800),0_ZeroShot,0.5253,0.5355,0.0
+AGHI-QA (800),1_1D_BinarySign_MOS_Axis_Only,0.5221,0.5299,-0.0032
+AGHI-QA (800),2_1D_Continuous_MOS_Axis_Only,0.5402,0.5488,0.0149
+AGHI-QA (800),3_49D_MOS_Orthogonal_Semantics_Only,0.5437,0.5537,0.0184
+AGHI-QA (800),4_Full_50D_SAE50 (1D + 49D Synergy),0.5421,0.5524,0.0168
+AGIQA-20K (1320),0_ZeroShot,0.7609,0.7719,0.0
+AGIQA-20K (1320),1_1D_BinarySign_MOS_Axis_Only,0.7652,0.7753,0.0043
+AGIQA-20K (1320),2_1D_Continuous_MOS_Axis_Only,0.7673,0.776,0.0064
+AGIQA-20K (1320),3_49D_MOS_Orthogonal_Semantics_Only,0.7674,0.7753,0.0065
+AGIQA-20K (1320),4_Full_50D_SAE50 (1D + 49D Synergy),0.7673,0.7756,0.0065
+Q-Eval (1000),0_ZeroShot,0.3385,0.351,0.0
+Q-Eval (1000),1_1D_BinarySign_MOS_Axis_Only,0.3292,0.3372,-0.0093
+Q-Eval (1000),2_1D_Continuous_MOS_Axis_Only,0.3417,0.3535,0.0033
+Q-Eval (1000),3_49D_MOS_Orthogonal_Semantics_Only,0.3419,0.3559,0.0035
+Q-Eval (1000),4_Full_50D_SAE50 (1D + 49D Synergy),0.3423,0.3543,0.0038
+EvalMI-Val (400),5_Raw_1024D_EVACLIP_Checkpoint,0.8637,0.9068,0.002

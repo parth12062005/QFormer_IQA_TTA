@@ -1,0 +1,26 @@
+{
+    "Linear AE 50 (Layer 4)": {
+        "overall_mean": -0.000459576171124354,
+        "overall_variance": 0.0008523580618202686,
+        "mean_dim_variance_across_tokens": 0.0006249406724236906,
+        "token_mean_activation_variance": 1.8321011907573848e-07,
+        "mean_l2_norm": 0.8081603050231934,
+        "l2_norm_variance": 0.001650193240493536
+    },
+    "VAE 50 (Layer 4)": {
+        "overall_mean": -0.0004295353719498962,
+        "overall_variance": 0.000803898845333606,
+        "mean_dim_variance_across_tokens": 0.000570553878787905,
+        "token_mean_activation_variance": 1.927008099755767e-07,
+        "mean_l2_norm": 0.7844717502593994,
+        "l2_norm_variance": 0.0021401001140475273
+    },
+    "Raw 1024 (Layer 4)": {
+        "overall_mean": -0.000436045927926898,
+        "overall_variance": 0.0008524437434971333,
+        "mean_dim_variance_across_tokens": 0.0006256861961446702,
+        "token_mean_activation_variance": 1.928796393713128e-07,
+        "mean_l2_norm": 0.808018147945404,
+        "l2_norm_variance": 0.0019294429803267121
+    }
+}

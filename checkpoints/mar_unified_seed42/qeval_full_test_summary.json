@@ -1,0 +1,79 @@
+{
+  "dataset": "Q-Eval Full Test",
+  "total_images": 8566,
+  "runtime_minutes": 6.05,
+  "overall": {
+    "zero_shot": {
+      "srcc": 0.3474,
+      "plcc": 0.351,
+      "mse": 0.01605,
+      "mae": 0.101
+    },
+    "pure_tta": {
+      "srcc": 0.3441,
+      "plcc": 0.3477,
+      "mse": 0.01592,
+      "mae": 0.1006
+    },
+    "mar_tta": {
+      "srcc": 0.3479,
+      "plcc": 0.3515,
+      "mse": 0.01605,
+      "mae": 0.101
+    },
+    "delta_mar": {
+      "srcc": 0.0005,
+      "plcc": 0.0005
+    }
+  },
+  "generator_breakdown": [
+    {
+      "generator": "Other",
+      "count": 6163,
+      "zs_srcc": 0.3453,
+      "zs_plcc": 0.3405,
+      "pure_srcc": 0.344,
+      "pure_plcc": 0.3393,
+      "mar_srcc": 0.346,
+      "mar_plcc": 0.3412,
+      "delta_mar_srcc": 0.0007,
+      "delta_mar_plcc": 0.0007
+    },
+    {
+      "generator": "Stable Diffusion",
+      "count": 1723,
+      "zs_srcc": 0.284,
+      "zs_plcc": 0.2995,
+      "pure_srcc": 0.2772,
+      "pure_plcc": 0.2932,
+      "mar_srcc": 0.2845,
+      "mar_plcc": 0.2998,
+      "delta_mar_srcc": 0.0006,
+      "delta_mar_plcc": 0.0004
+    },
+    {
+      "generator": "Midjourney",
+      "count": 351,
+      "zs_srcc": 0.2789,
+      "zs_plcc": 0.2685,
+      "pure_srcc": 0.2794,
+      "pure_plcc": 0.264,
+      "mar_srcc": 0.2799,
+      "mar_plcc": 0.2683,
+      "delta_mar_srcc": 0.001,
+      "delta_mar_plcc": -0.0002
+    },
+    {
+      "generator": "DALL-E",
+      "count": 329,
+      "zs_srcc": 0.2789,
+      "zs_plcc": 0.2471,
+      "pure_srcc": 0.2759,
+      "pure_plcc": 0.2471,
+      "mar_srcc": 0.2783,
+      "mar_plcc": 0.2458,
+      "delta_mar_srcc": -0.0006,
+      "delta_mar_plcc": -0.0014
+    }
+  ]
+}

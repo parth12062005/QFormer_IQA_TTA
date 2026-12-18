@@ -1,0 +1,381 @@
+dataset,method,param_mode,step,srcc,plcc,pair_acc,hard_acc
+EvalMI-Test (800),00_Zero_Shot,both,0,0.8784,0.9118,,
+EvalMI-Test (800),00_Zero_Shot,both,1,0.8784,0.9118,,
+EvalMI-Test (800),00_Zero_Shot,both,2,0.8784,0.9118,,
+EvalMI-Test (800),00_Zero_Shot,both,3,0.8784,0.9118,,
+EvalMI-Test (800),00_Zero_Shot,both,4,0.8784,0.9118,,
+EvalMI-Test (800),00_Zero_Shot,both,5,0.8784,0.9118,,
+EvalMI-Test (800),00_Zero_Shot,both,10,0.8784,0.9118,,
+EvalMI-Test (800),00_Zero_Shot,both,15,0.8784,0.9118,,
+EvalMI-Test (800),00_Zero_Shot,both,20,0.8784,0.9118,,
+EvalMI-Test (800),00_Zero_Shot,both,25,0.8784,0.9118,,
+"AGIQA-20K (1,320)",00_Zero_Shot,both,0,0.7609,0.7719,,
+"AGIQA-20K (1,320)",00_Zero_Shot,both,1,0.7609,0.7719,,
+"AGIQA-20K (1,320)",00_Zero_Shot,both,2,0.7609,0.7719,,
+"AGIQA-20K (1,320)",00_Zero_Shot,both,3,0.7609,0.7719,,
+"AGIQA-20K (1,320)",00_Zero_Shot,both,4,0.7609,0.7719,,
+"AGIQA-20K (1,320)",00_Zero_Shot,both,5,0.7609,0.7719,,
+"AGIQA-20K (1,320)",00_Zero_Shot,both,10,0.7609,0.7719,,
+"AGIQA-20K (1,320)",00_Zero_Shot,both,15,0.7609,0.7719,,
+"AGIQA-20K (1,320)",00_Zero_Shot,both,20,0.7609,0.7719,,
+"AGIQA-20K (1,320)",00_Zero_Shot,both,25,0.7609,0.7719,,
+AGHI-QA (800),00_Zero_Shot,both,0,0.5253,0.5355,,
+AGHI-QA (800),00_Zero_Shot,both,1,0.5253,0.5355,,
+AGHI-QA (800),00_Zero_Shot,both,2,0.5253,0.5355,,
+AGHI-QA (800),00_Zero_Shot,both,3,0.5253,0.5355,,
+AGHI-QA (800),00_Zero_Shot,both,4,0.5253,0.5355,,
+AGHI-QA (800),00_Zero_Shot,both,5,0.5253,0.5355,,
+AGHI-QA (800),00_Zero_Shot,both,10,0.5253,0.5355,,
+AGHI-QA (800),00_Zero_Shot,both,15,0.5253,0.5355,,
+AGHI-QA (800),00_Zero_Shot,both,20,0.5253,0.5355,,
+AGHI-QA (800),00_Zero_Shot,both,25,0.5253,0.5355,,
+"Q-Eval Full (8,566)",00_Zero_Shot,both,0,0.3546,0.3627,,
+"Q-Eval Full (8,566)",00_Zero_Shot,both,1,0.3546,0.3627,,
+"Q-Eval Full (8,566)",00_Zero_Shot,both,2,0.3546,0.3627,,
+"Q-Eval Full (8,566)",00_Zero_Shot,both,3,0.3546,0.3627,,
+"Q-Eval Full (8,566)",00_Zero_Shot,both,4,0.3546,0.3627,,
+"Q-Eval Full (8,566)",00_Zero_Shot,both,5,0.3546,0.3627,,
+"Q-Eval Full (8,566)",00_Zero_Shot,both,10,0.3546,0.3627,,
+"Q-Eval Full (8,566)",00_Zero_Shot,both,15,0.3546,0.3627,,
+"Q-Eval Full (8,566)",00_Zero_Shot,both,20,0.3546,0.3627,,
+"Q-Eval Full (8,566)",00_Zero_Shot,both,25,0.3546,0.3627,,
+AGIQA-3K (800),00_Zero_Shot,both,0,0.8293,0.8382,,
+AGIQA-3K (800),00_Zero_Shot,both,1,0.8293,0.8382,,
+AGIQA-3K (800),00_Zero_Shot,both,2,0.8293,0.8382,,
+AGIQA-3K (800),00_Zero_Shot,both,3,0.8293,0.8382,,
+AGIQA-3K (800),00_Zero_Shot,both,4,0.8293,0.8382,,
+AGIQA-3K (800),00_Zero_Shot,both,5,0.8293,0.8382,,
+AGIQA-3K (800),00_Zero_Shot,both,10,0.8293,0.8382,,
+AGIQA-3K (800),00_Zero_Shot,both,15,0.8293,0.8382,,
+AGIQA-3K (800),00_Zero_Shot,both,20,0.8293,0.8382,,
+AGIQA-3K (800),00_Zero_Shot,both,25,0.8293,0.8382,,
+"HPDv2 (7,725 pairs)",00_Zero_Shot,both,0,,,77.41,62.16
+"HPDv2 (7,725 pairs)",00_Zero_Shot,both,1,,,77.41,62.16
+"HPDv2 (7,725 pairs)",00_Zero_Shot,both,2,,,77.41,62.16
+"HPDv2 (7,725 pairs)",00_Zero_Shot,both,3,,,77.41,62.16
+"HPDv2 (7,725 pairs)",00_Zero_Shot,both,4,,,77.41,62.16
+"HPDv2 (7,725 pairs)",00_Zero_Shot,both,5,,,77.41,62.16
+"HPDv2 (7,725 pairs)",00_Zero_Shot,both,10,,,77.41,62.16
+"HPDv2 (7,725 pairs)",00_Zero_Shot,both,15,,,77.41,62.16
+"HPDv2 (7,725 pairs)",00_Zero_Shot,both,20,,,77.41,62.16
+"HPDv2 (7,725 pairs)",00_Zero_Shot,both,25,,,77.41,62.16
+"HPDv3 (14,400 pairs)",00_Zero_Shot,both,0,,,73.57,73.57
+"HPDv3 (14,400 pairs)",00_Zero_Shot,both,1,,,73.57,73.57
+"HPDv3 (14,400 pairs)",00_Zero_Shot,both,2,,,73.57,73.57
+"HPDv3 (14,400 pairs)",00_Zero_Shot,both,3,,,73.57,73.57
+"HPDv3 (14,400 pairs)",00_Zero_Shot,both,4,,,73.57,73.57
+"HPDv3 (14,400 pairs)",00_Zero_Shot,both,5,,,73.57,73.57
+"HPDv3 (14,400 pairs)",00_Zero_Shot,both,10,,,73.57,73.57
+"HPDv3 (14,400 pairs)",00_Zero_Shot,both,15,,,73.57,73.57
+"HPDv3 (14,400 pairs)",00_Zero_Shot,both,20,,,73.57,73.57
+"HPDv3 (14,400 pairs)",00_Zero_Shot,both,25,,,73.57,73.57
+EvalMI-Test (800),01_TTA_IQA,both,0,0.8784,0.9118,,
+EvalMI-Test (800),01_TTA_IQA,both,1,0.8782,0.9117,,
+EvalMI-Test (800),01_TTA_IQA,both,2,0.8782,0.9113,,
+EvalMI-Test (800),01_TTA_IQA,both,3,0.878,0.9106,,
+EvalMI-Test (800),01_TTA_IQA,both,4,0.8776,0.9097,,
+EvalMI-Test (800),01_TTA_IQA,both,5,0.877,0.9086,,
+EvalMI-Test (800),01_TTA_IQA,both,10,0.8735,0.8993,,
+EvalMI-Test (800),01_TTA_IQA,both,15,0.8658,0.8803,,
+EvalMI-Test (800),01_TTA_IQA,both,20,0.8559,0.8591,,
+EvalMI-Test (800),01_TTA_IQA,both,25,0.8451,0.8458,,
+"AGIQA-20K (1,320)",01_TTA_IQA,both,0,0.7609,0.7719,,
+"AGIQA-20K (1,320)",01_TTA_IQA,both,1,0.7586,0.7684,,
+"AGIQA-20K (1,320)",01_TTA_IQA,both,2,0.757,0.7641,,
+"AGIQA-20K (1,320)",01_TTA_IQA,both,3,0.7558,0.759,,
+"AGIQA-20K (1,320)",01_TTA_IQA,both,4,0.7548,0.7533,,
+"AGIQA-20K (1,320)",01_TTA_IQA,both,5,0.754,0.7469,,
+"AGIQA-20K (1,320)",01_TTA_IQA,both,10,0.7383,0.7028,,
+"AGIQA-20K (1,320)",01_TTA_IQA,both,15,0.6842,0.6358,,
+"AGIQA-20K (1,320)",01_TTA_IQA,both,20,0.6064,0.5597,,
+"AGIQA-20K (1,320)",01_TTA_IQA,both,25,0.5568,0.5172,,
+AGHI-QA (800),01_TTA_IQA,both,0,0.5253,0.5355,,
+AGHI-QA (800),01_TTA_IQA,both,1,0.53,0.5424,,
+AGHI-QA (800),01_TTA_IQA,both,2,0.5337,0.5483,,
+AGHI-QA (800),01_TTA_IQA,both,3,0.5378,0.5535,,
+AGHI-QA (800),01_TTA_IQA,both,4,0.5414,0.558,,
+AGHI-QA (800),01_TTA_IQA,both,5,0.5447,0.5622,,
+AGHI-QA (800),01_TTA_IQA,both,10,0.5592,0.5746,,
+AGHI-QA (800),01_TTA_IQA,both,15,0.5664,0.5676,,
+AGHI-QA (800),01_TTA_IQA,both,20,0.5589,0.5528,,
+AGHI-QA (800),01_TTA_IQA,both,25,0.5387,0.5402,,
+"Q-Eval Full (8,566)",01_TTA_IQA,both,0,0.3546,0.3627,,
+"Q-Eval Full (8,566)",01_TTA_IQA,both,1,0.3484,0.3565,,
+"Q-Eval Full (8,566)",01_TTA_IQA,both,2,0.3423,0.3502,,
+"Q-Eval Full (8,566)",01_TTA_IQA,both,3,0.3364,0.3439,,
+"Q-Eval Full (8,566)",01_TTA_IQA,both,4,0.3308,0.3375,,
+"Q-Eval Full (8,566)",01_TTA_IQA,both,5,0.3251,0.3311,,
+"Q-Eval Full (8,566)",01_TTA_IQA,both,10,0.2972,0.2999,,
+"Q-Eval Full (8,566)",01_TTA_IQA,both,15,0.28,0.2818,,
+"Q-Eval Full (8,566)",01_TTA_IQA,both,20,0.2692,0.2747,,
+"Q-Eval Full (8,566)",01_TTA_IQA,both,25,0.2506,0.2614,,
+AGIQA-3K (800),01_TTA_IQA,both,0,0.8293,0.8382,,
+AGIQA-3K (800),01_TTA_IQA,both,1,0.8299,0.8383,,
+AGIQA-3K (800),01_TTA_IQA,both,2,0.8303,0.8366,,
+AGIQA-3K (800),01_TTA_IQA,both,3,0.8305,0.833,,
+AGIQA-3K (800),01_TTA_IQA,both,4,0.8308,0.8282,,
+AGIQA-3K (800),01_TTA_IQA,both,5,0.8306,0.8224,,
+AGIQA-3K (800),01_TTA_IQA,both,10,0.8247,0.7917,,
+AGIQA-3K (800),01_TTA_IQA,both,15,0.8201,0.783,,
+AGIQA-3K (800),01_TTA_IQA,both,20,0.8203,0.7958,,
+AGIQA-3K (800),01_TTA_IQA,both,25,0.8211,0.8133,,
+"HPDv2 (7,725 pairs)",01_TTA_IQA,both,0,,,77.41,62.16
+"HPDv2 (7,725 pairs)",01_TTA_IQA,both,1,,,77.44,62.2
+"HPDv2 (7,725 pairs)",01_TTA_IQA,both,2,,,77.49,62.38
+"HPDv2 (7,725 pairs)",01_TTA_IQA,both,3,,,77.46,62.13
+"HPDv2 (7,725 pairs)",01_TTA_IQA,both,4,,,77.39,61.88
+"HPDv2 (7,725 pairs)",01_TTA_IQA,both,5,,,77.45,62.07
+"HPDv2 (7,725 pairs)",01_TTA_IQA,both,10,,,76.66,60.85
+"HPDv2 (7,725 pairs)",01_TTA_IQA,both,15,,,76.19,60.17
+"HPDv2 (7,725 pairs)",01_TTA_IQA,both,20,,,76.04,60.29
+"HPDv2 (7,725 pairs)",01_TTA_IQA,both,25,,,76.04,60.23
+"HPDv3 (14,400 pairs)",01_TTA_IQA,both,0,,,73.57,73.57
+"HPDv3 (14,400 pairs)",01_TTA_IQA,both,1,,,73.64,73.64
+"HPDv3 (14,400 pairs)",01_TTA_IQA,both,2,,,73.53,73.53
+"HPDv3 (14,400 pairs)",01_TTA_IQA,both,3,,,73.51,73.51
+"HPDv3 (14,400 pairs)",01_TTA_IQA,both,4,,,73.49,73.49
+"HPDv3 (14,400 pairs)",01_TTA_IQA,both,5,,,73.35,73.35
+"HPDv3 (14,400 pairs)",01_TTA_IQA,both,10,,,73.06,73.06
+"HPDv3 (14,400 pairs)",01_TTA_IQA,both,15,,,72.4,72.4
+"HPDv3 (14,400 pairs)",01_TTA_IQA,both,20,,,70.64,70.64
+"HPDv3 (14,400 pairs)",01_TTA_IQA,both,25,,,68.96,68.96
+EvalMI-Test (800),01_TTA_IQA,query,0,0.8784,0.9118,,
+EvalMI-Test (800),01_TTA_IQA,query,1,0.8782,0.9119,,
+EvalMI-Test (800),01_TTA_IQA,query,2,0.8785,0.9119,,
+EvalMI-Test (800),01_TTA_IQA,query,3,0.8785,0.9118,,
+EvalMI-Test (800),01_TTA_IQA,query,4,0.8788,0.9118,,
+EvalMI-Test (800),01_TTA_IQA,query,5,0.8787,0.9116,,
+EvalMI-Test (800),01_TTA_IQA,query,10,0.8778,0.9104,,
+EvalMI-Test (800),01_TTA_IQA,query,15,0.8762,0.9088,,
+EvalMI-Test (800),01_TTA_IQA,query,20,0.8742,0.906,,
+EvalMI-Test (800),01_TTA_IQA,query,25,0.8721,0.9022,,
+"AGIQA-20K (1,320)",01_TTA_IQA,query,0,0.7609,0.7719,,
+"AGIQA-20K (1,320)",01_TTA_IQA,query,1,0.759,0.7702,,
+"AGIQA-20K (1,320)",01_TTA_IQA,query,2,0.7574,0.7685,,
+"AGIQA-20K (1,320)",01_TTA_IQA,query,3,0.7558,0.7668,,
+"AGIQA-20K (1,320)",01_TTA_IQA,query,4,0.7544,0.7651,,
+"AGIQA-20K (1,320)",01_TTA_IQA,query,5,0.7529,0.7635,,
+"AGIQA-20K (1,320)",01_TTA_IQA,query,10,0.7476,0.7558,,
+"AGIQA-20K (1,320)",01_TTA_IQA,query,15,0.7429,0.7472,,
+"AGIQA-20K (1,320)",01_TTA_IQA,query,20,0.7373,0.7361,,
+"AGIQA-20K (1,320)",01_TTA_IQA,query,25,0.7281,0.721,,
+AGHI-QA (800),01_TTA_IQA,query,0,0.5253,0.5355,,
+AGHI-QA (800),01_TTA_IQA,query,1,0.5276,0.5385,,
+AGHI-QA (800),01_TTA_IQA,query,2,0.5289,0.541,,
+AGHI-QA (800),01_TTA_IQA,query,3,0.5301,0.5435,,
+AGHI-QA (800),01_TTA_IQA,query,4,0.5318,0.5459,,
+AGHI-QA (800),01_TTA_IQA,query,5,0.5336,0.5484,,
+AGHI-QA (800),01_TTA_IQA,query,10,0.5439,0.5607,,
+AGHI-QA (800),01_TTA_IQA,query,15,0.5509,0.5687,,
+AGHI-QA (800),01_TTA_IQA,query,20,0.5568,0.5725,,
+AGHI-QA (800),01_TTA_IQA,query,25,0.5592,0.5734,,
+"Q-Eval Full (8,566)",01_TTA_IQA,query,0,0.3546,0.3627,,
+"Q-Eval Full (8,566)",01_TTA_IQA,query,1,0.3518,0.36,,
+"Q-Eval Full (8,566)",01_TTA_IQA,query,2,0.3492,0.3575,,
+"Q-Eval Full (8,566)",01_TTA_IQA,query,3,0.3467,0.355,,
+"Q-Eval Full (8,566)",01_TTA_IQA,query,4,0.3442,0.3526,,
+"Q-Eval Full (8,566)",01_TTA_IQA,query,5,0.3419,0.3502,,
+"Q-Eval Full (8,566)",01_TTA_IQA,query,10,0.331,0.3387,,
+"Q-Eval Full (8,566)",01_TTA_IQA,query,15,0.3192,0.326,,
+"Q-Eval Full (8,566)",01_TTA_IQA,query,20,0.3072,0.3131,,
+"Q-Eval Full (8,566)",01_TTA_IQA,query,25,0.2965,0.3023,,
+AGIQA-3K (800),01_TTA_IQA,query,0,0.8293,0.8382,,
+AGIQA-3K (800),01_TTA_IQA,query,1,0.8294,0.8385,,
+AGIQA-3K (800),01_TTA_IQA,query,2,0.8297,0.8388,,
+AGIQA-3K (800),01_TTA_IQA,query,3,0.8297,0.839,,
+AGIQA-3K (800),01_TTA_IQA,query,4,0.8301,0.8389,,
+AGIQA-3K (800),01_TTA_IQA,query,5,0.8303,0.8388,,
+AGIQA-3K (800),01_TTA_IQA,query,10,0.8306,0.8359,,
+AGIQA-3K (800),01_TTA_IQA,query,15,0.8299,0.8296,,
+AGIQA-3K (800),01_TTA_IQA,query,20,0.8284,0.8213,,
+AGIQA-3K (800),01_TTA_IQA,query,25,0.8263,0.8144,,
+"HPDv2 (7,725 pairs)",01_TTA_IQA,query,0,,,77.41,62.16
+"HPDv2 (7,725 pairs)",01_TTA_IQA,query,1,,,77.42,62.2
+"HPDv2 (7,725 pairs)",01_TTA_IQA,query,2,,,77.41,62.07
+"HPDv2 (7,725 pairs)",01_TTA_IQA,query,3,,,77.44,62.2
+"HPDv2 (7,725 pairs)",01_TTA_IQA,query,4,,,77.4,62.04
+"HPDv2 (7,725 pairs)",01_TTA_IQA,query,5,,,77.45,62.13
+"HPDv2 (7,725 pairs)",01_TTA_IQA,query,10,,,77.27,61.73
+"HPDv2 (7,725 pairs)",01_TTA_IQA,query,15,,,77.17,61.63
+"HPDv2 (7,725 pairs)",01_TTA_IQA,query,20,,,77.06,61.51
+"HPDv2 (7,725 pairs)",01_TTA_IQA,query,25,,,76.83,61.29
+"HPDv3 (14,400 pairs)",01_TTA_IQA,query,0,,,73.57,73.57
+"HPDv3 (14,400 pairs)",01_TTA_IQA,query,1,,,73.63,73.63
+"HPDv3 (14,400 pairs)",01_TTA_IQA,query,2,,,73.62,73.62
+"HPDv3 (14,400 pairs)",01_TTA_IQA,query,3,,,73.61,73.61
+"HPDv3 (14,400 pairs)",01_TTA_IQA,query,4,,,73.53,73.53
+"HPDv3 (14,400 pairs)",01_TTA_IQA,query,5,,,73.6,73.6
+"HPDv3 (14,400 pairs)",01_TTA_IQA,query,10,,,73.5,73.5
+"HPDv3 (14,400 pairs)",01_TTA_IQA,query,15,,,73.36,73.36
+"HPDv3 (14,400 pairs)",01_TTA_IQA,query,20,,,73.3,73.3
+"HPDv3 (14,400 pairs)",01_TTA_IQA,query,25,,,73.08,73.08
+EvalMI-Test (800),01_TTA_IQA,layernorm,0,0.8784,0.9118,,
+EvalMI-Test (800),01_TTA_IQA,layernorm,1,0.8784,0.9117,,
+EvalMI-Test (800),01_TTA_IQA,layernorm,2,0.8783,0.9115,,
+EvalMI-Test (800),01_TTA_IQA,layernorm,3,0.8782,0.9111,,
+EvalMI-Test (800),01_TTA_IQA,layernorm,4,0.8779,0.9107,,
+EvalMI-Test (800),01_TTA_IQA,layernorm,5,0.8774,0.9101,,
+EvalMI-Test (800),01_TTA_IQA,layernorm,10,0.8761,0.905,,
+EvalMI-Test (800),01_TTA_IQA,layernorm,15,0.8723,0.8944,,
+EvalMI-Test (800),01_TTA_IQA,layernorm,20,0.8647,0.8775,,
+EvalMI-Test (800),01_TTA_IQA,layernorm,25,0.8544,0.8629,,
+"AGIQA-20K (1,320)",01_TTA_IQA,layernorm,0,0.7609,0.7719,,
+"AGIQA-20K (1,320)",01_TTA_IQA,layernorm,1,0.7605,0.7702,,
+"AGIQA-20K (1,320)",01_TTA_IQA,layernorm,2,0.7601,0.768,,
+"AGIQA-20K (1,320)",01_TTA_IQA,layernorm,3,0.7602,0.7652,,
+"AGIQA-20K (1,320)",01_TTA_IQA,layernorm,4,0.7602,0.7619,,
+"AGIQA-20K (1,320)",01_TTA_IQA,layernorm,5,0.7604,0.758,,
+"AGIQA-20K (1,320)",01_TTA_IQA,layernorm,10,0.7566,0.7302,,
+"AGIQA-20K (1,320)",01_TTA_IQA,layernorm,15,0.7312,0.6886,,
+"AGIQA-20K (1,320)",01_TTA_IQA,layernorm,20,0.6795,0.6367,,
+"AGIQA-20K (1,320)",01_TTA_IQA,layernorm,25,0.6265,0.5927,,
+AGHI-QA (800),01_TTA_IQA,layernorm,0,0.5253,0.5355,,
+AGHI-QA (800),01_TTA_IQA,layernorm,1,0.5284,0.5396,,
+AGHI-QA (800),01_TTA_IQA,layernorm,2,0.5308,0.5435,,
+AGHI-QA (800),01_TTA_IQA,layernorm,3,0.5332,0.5471,,
+AGHI-QA (800),01_TTA_IQA,layernorm,4,0.5359,0.5504,,
+AGHI-QA (800),01_TTA_IQA,layernorm,5,0.5381,0.5534,,
+AGHI-QA (800),01_TTA_IQA,layernorm,10,0.5479,0.5646,,
+AGHI-QA (800),01_TTA_IQA,layernorm,15,0.5552,0.5696,,
+AGHI-QA (800),01_TTA_IQA,layernorm,20,0.5648,0.5657,,
+AGHI-QA (800),01_TTA_IQA,layernorm,25,0.5555,0.5543,,
+"Q-Eval Full (8,566)",01_TTA_IQA,layernorm,0,0.3546,0.3627,,
+"Q-Eval Full (8,566)",01_TTA_IQA,layernorm,1,0.3511,0.3592,,
+"Q-Eval Full (8,566)",01_TTA_IQA,layernorm,2,0.3476,0.3555,,
+"Q-Eval Full (8,566)",01_TTA_IQA,layernorm,3,0.3441,0.3517,,
+"Q-Eval Full (8,566)",01_TTA_IQA,layernorm,4,0.3405,0.3477,,
+"Q-Eval Full (8,566)",01_TTA_IQA,layernorm,5,0.3369,0.3435,,
+"Q-Eval Full (8,566)",01_TTA_IQA,layernorm,10,0.3165,0.32,,
+"Q-Eval Full (8,566)",01_TTA_IQA,layernorm,15,0.2983,0.3002,,
+"Q-Eval Full (8,566)",01_TTA_IQA,layernorm,20,0.2874,0.2886,,
+"Q-Eval Full (8,566)",01_TTA_IQA,layernorm,25,0.2696,0.28,,
+AGIQA-3K (800),01_TTA_IQA,layernorm,0,0.8293,0.8382,,
+AGIQA-3K (800),01_TTA_IQA,layernorm,1,0.8296,0.8382,,
+AGIQA-3K (800),01_TTA_IQA,layernorm,2,0.83,0.8371,,
+AGIQA-3K (800),01_TTA_IQA,layernorm,3,0.8302,0.8349,,
+AGIQA-3K (800),01_TTA_IQA,layernorm,4,0.8303,0.8317,,
+AGIQA-3K (800),01_TTA_IQA,layernorm,5,0.8302,0.8276,,
+AGIQA-3K (800),01_TTA_IQA,layernorm,10,0.8274,0.8018,,
+AGIQA-3K (800),01_TTA_IQA,layernorm,15,0.8228,0.789,,
+AGIQA-3K (800),01_TTA_IQA,layernorm,20,0.8219,0.797,,
+AGIQA-3K (800),01_TTA_IQA,layernorm,25,0.8231,0.8142,,
+"HPDv2 (7,725 pairs)",01_TTA_IQA,layernorm,0,,,77.41,62.16
+"HPDv2 (7,725 pairs)",01_TTA_IQA,layernorm,1,,,77.41,62.13
+"HPDv2 (7,725 pairs)",01_TTA_IQA,layernorm,2,,,77.44,62.26
+"HPDv2 (7,725 pairs)",01_TTA_IQA,layernorm,3,,,77.36,62.01
+"HPDv2 (7,725 pairs)",01_TTA_IQA,layernorm,4,,,77.42,62.01
+"HPDv2 (7,725 pairs)",01_TTA_IQA,layernorm,5,,,77.35,61.88
+"HPDv2 (7,725 pairs)",01_TTA_IQA,layernorm,10,,,76.94,61.29
+"HPDv2 (7,725 pairs)",01_TTA_IQA,layernorm,15,,,76.78,60.98
+"HPDv2 (7,725 pairs)",01_TTA_IQA,layernorm,20,,,76.69,61.1
+"HPDv2 (7,725 pairs)",01_TTA_IQA,layernorm,25,,,76.76,61.07
+"HPDv3 (14,400 pairs)",01_TTA_IQA,layernorm,0,,,73.57,73.57
+"HPDv3 (14,400 pairs)",01_TTA_IQA,layernorm,1,,,73.62,73.62
+"HPDv3 (14,400 pairs)",01_TTA_IQA,layernorm,2,,,73.64,73.64
+"HPDv3 (14,400 pairs)",01_TTA_IQA,layernorm,3,,,73.53,73.53
+"HPDv3 (14,400 pairs)",01_TTA_IQA,layernorm,4,,,73.46,73.46
+"HPDv3 (14,400 pairs)",01_TTA_IQA,layernorm,5,,,73.42,73.42
+"HPDv3 (14,400 pairs)",01_TTA_IQA,layernorm,10,,,73.19,73.19
+"HPDv3 (14,400 pairs)",01_TTA_IQA,layernorm,15,,,72.99,72.99
+"HPDv3 (14,400 pairs)",01_TTA_IQA,layernorm,20,,,71.62,71.62
+"HPDv3 (14,400 pairs)",01_TTA_IQA,layernorm,25,,,70.4,70.4
+EvalMI-Test (800),02_LLM_TTA,both,0,0.8784,0.9118,,
+EvalMI-Test (800),02_LLM_TTA,both,1,0.8783,0.912,,
+EvalMI-Test (800),02_LLM_TTA,both,2,0.8775,0.9117,,
+EvalMI-Test (800),02_LLM_TTA,both,3,0.8762,0.911,,
+EvalMI-Test (800),02_LLM_TTA,both,4,0.8746,0.9098,,
+EvalMI-Test (800),02_LLM_TTA,both,5,0.8725,0.9082,,
+EvalMI-Test (800),02_LLM_TTA,both,10,0.8585,0.8945,,
+EvalMI-Test (800),02_LLM_TTA,both,15,0.8368,0.8647,,
+EvalMI-Test (800),02_LLM_TTA,both,20,0.8055,0.8192,,
+EvalMI-Test (800),02_LLM_TTA,both,25,0.7637,0.769,,
+"AGIQA-20K (1,320)",02_LLM_TTA,both,0,0.7609,0.7719,,
+"AGIQA-20K (1,320)",02_LLM_TTA,both,1,0.7619,0.7735,,
+"AGIQA-20K (1,320)",02_LLM_TTA,both,2,0.7626,0.7735,,
+"AGIQA-20K (1,320)",02_LLM_TTA,both,3,0.7623,0.7721,,
+"AGIQA-20K (1,320)",02_LLM_TTA,both,4,0.7617,0.7693,,
+"AGIQA-20K (1,320)",02_LLM_TTA,both,5,0.7604,0.7654,,
+"AGIQA-20K (1,320)",02_LLM_TTA,both,10,0.7468,0.7316,,
+"AGIQA-20K (1,320)",02_LLM_TTA,both,15,0.6997,0.6754,,
+"AGIQA-20K (1,320)",02_LLM_TTA,both,20,0.6404,0.6126,,
+"AGIQA-20K (1,320)",02_LLM_TTA,both,25,0.6145,0.5826,,
+AGHI-QA (800),02_LLM_TTA,both,0,0.5253,0.5355,,
+AGHI-QA (800),02_LLM_TTA,both,1,0.5163,0.5256,,
+AGHI-QA (800),02_LLM_TTA,both,2,0.506,0.5143,,
+AGHI-QA (800),02_LLM_TTA,both,3,0.4938,0.5018,,
+AGHI-QA (800),02_LLM_TTA,both,4,0.4797,0.4887,,
+AGHI-QA (800),02_LLM_TTA,both,5,0.4655,0.4756,,
+AGHI-QA (800),02_LLM_TTA,both,10,0.4006,0.4188,,
+AGHI-QA (800),02_LLM_TTA,both,15,0.3446,0.3809,,
+AGHI-QA (800),02_LLM_TTA,both,20,0.2953,0.3497,,
+AGHI-QA (800),02_LLM_TTA,both,25,0.2491,0.3072,,
+"Q-Eval Full (8,566)",02_LLM_TTA,both,0,0.3546,0.3627,,
+"Q-Eval Full (8,566)",02_LLM_TTA,both,1,0.3508,0.3582,,
+"Q-Eval Full (8,566)",02_LLM_TTA,both,2,0.3454,0.352,,
+"Q-Eval Full (8,566)",02_LLM_TTA,both,3,0.3388,0.3447,,
+"Q-Eval Full (8,566)",02_LLM_TTA,both,4,0.3312,0.3363,,
+"Q-Eval Full (8,566)",02_LLM_TTA,both,5,0.3227,0.3271,,
+"Q-Eval Full (8,566)",02_LLM_TTA,both,10,0.2753,0.2782,,
+"Q-Eval Full (8,566)",02_LLM_TTA,both,15,0.2257,0.2309,,
+"Q-Eval Full (8,566)",02_LLM_TTA,both,20,0.1799,0.1877,,
+"Q-Eval Full (8,566)",02_LLM_TTA,both,25,0.1472,0.1488,,
+AGIQA-3K (800),02_LLM_TTA,both,0,0.8293,0.8382,,
+AGIQA-3K (800),02_LLM_TTA,both,1,0.8323,0.8402,,
+AGIQA-3K (800),02_LLM_TTA,both,2,0.835,0.8404,,
+AGIQA-3K (800),02_LLM_TTA,both,3,0.8372,0.8388,,
+AGIQA-3K (800),02_LLM_TTA,both,4,0.8389,0.8357,,
+AGIQA-3K (800),02_LLM_TTA,both,5,0.8403,0.8313,,
+AGIQA-3K (800),02_LLM_TTA,both,10,0.84,0.7932,,
+AGIQA-3K (800),02_LLM_TTA,both,15,0.8312,0.7727,,
+AGIQA-3K (800),02_LLM_TTA,both,20,0.8242,0.7795,,
+AGIQA-3K (800),02_LLM_TTA,both,25,0.814,0.7868,,
+"HPDv2 (7,725 pairs)",02_LLM_TTA,both,0,,,77.41,62.16
+"HPDv2 (7,725 pairs)",02_LLM_TTA,both,1,,,77.49,62.16
+"HPDv2 (7,725 pairs)",02_LLM_TTA,both,2,,,77.72,62.57
+"HPDv2 (7,725 pairs)",02_LLM_TTA,both,3,,,77.71,62.35
+"HPDv2 (7,725 pairs)",02_LLM_TTA,both,4,,,77.85,62.66
+"HPDv2 (7,725 pairs)",02_LLM_TTA,both,5,,,77.76,62.48
+"HPDv2 (7,725 pairs)",02_LLM_TTA,both,10,,,76.7,61.01
+"HPDv2 (7,725 pairs)",02_LLM_TTA,both,15,,,76.21,59.98
+"HPDv2 (7,725 pairs)",02_LLM_TTA,both,20,,,75.46,59.42
+"HPDv2 (7,725 pairs)",02_LLM_TTA,both,25,,,74.81,58.73
+"HPDv3 (14,400 pairs)",02_LLM_TTA,both,0,,,73.57,73.57
+"HPDv3 (14,400 pairs)",02_LLM_TTA,both,1,,,73.83,73.83
+"HPDv3 (14,400 pairs)",02_LLM_TTA,both,2,,,73.84,73.84
+"HPDv3 (14,400 pairs)",02_LLM_TTA,both,3,,,73.72,73.72
+"HPDv3 (14,400 pairs)",02_LLM_TTA,both,4,,,73.64,73.64
+"HPDv3 (14,400 pairs)",02_LLM_TTA,both,5,,,73.52,73.52
+"HPDv3 (14,400 pairs)",02_LLM_TTA,both,10,,,72.39,72.39
+"HPDv3 (14,400 pairs)",02_LLM_TTA,both,15,,,71.35,71.35
+"HPDv3 (14,400 pairs)",02_LLM_TTA,both,20,,,69.79,69.79
+"HPDv3 (14,400 pairs)",02_LLM_TTA,both,25,,,66.89,66.89
+EvalMI-Test (800),02_LLM_TTA,query,0,0.8784,0.9118,,
+EvalMI-Test (800),02_LLM_TTA,query,1,0.8786,0.9119,,
+EvalMI-Test (800),02_LLM_TTA,query,2,0.8784,0.9119,,
+EvalMI-Test (800),02_LLM_TTA,query,3,0.878,0.9118,,
+EvalMI-Test (800),02_LLM_TTA,query,4,0.8774,0.9116,,
+EvalMI-Test (800),02_LLM_TTA,query,5,0.8768,0.9113,,
+EvalMI-Test (800),02_LLM_TTA,query,10,0.8737,0.9091,,
+EvalMI-Test (800),02_LLM_TTA,query,15,0.8695,0.9059,,
+EvalMI-Test (800),02_LLM_TTA,query,20,0.8638,0.9012,,
+EvalMI-Test (800),02_LLM_TTA,query,25,0.856,0.8945,,
+"AGIQA-20K (1,320)",02_LLM_TTA,query,0,0.7609,0.7719,,
+"AGIQA-20K (1,320)",02_LLM_TTA,query,1,0.761,0.7723,,
+"AGIQA-20K (1,320)",02_LLM_TTA,query,2,0.7608,0.7727,,
+"AGIQA-20K (1,320)",02_LLM_TTA,query,3,0.7604,0.7728,,
+"AGIQA-20K (1,320)",02_LLM_TTA,query,4,0.7599,0.7726,,
+"AGIQA-20K (1,320)",02_LLM_TTA,query,5,0.7595,0.7723,,
+"AGIQA-20K (1,320)",02_LLM_TTA,query,10,0.7562,0.7693,,
+"AGIQA-20K (1,320)",02_LLM_TTA,query,15,0.7518,0.7642,,
+"AGIQA-20K (1,320)",02_LLM_TTA,query,20,0.7477,0.7577,,
+"AGIQA-20K (1,320)",02_LLM_TTA,query,25,0.743,0.7486,,
+AGHI-QA (800),02_LLM_TTA,query,0,0.5253,0.5355,,
+AGHI-QA (800),02_LLM_TTA,query,1,0.5216,0.5321,,
+AGHI-QA (800),02_LLM_TTA,query,2,0.5185,0.5285,,
+AGHI-QA (800),02_LLM_TTA,query,3,0.515,0.5249,,
+AGHI-QA (800),02_LLM_TTA,query,4,0.5114,0.5213,,
+AGHI-QA (800),02_LLM_TTA,query,5,0.5083,0.5178,,
+AGHI-QA (800),02_LLM_TTA,query,10,0.4903,0.5015,,
+AGHI-QA (800),02_LLM_TTA,query,15,0.4706,0.4863,,
+AGHI-QA (800),02_LLM_TTA,query,20,0.4506,0.471,,
+AGHI-QA (800),02_LLM_TTA,query,25,0.4289,0.4552,,

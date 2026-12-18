@@ -1,0 +1,289 @@
+condition,description,dataset,tta_mode,step,srcc,plcc,gain
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs16_adamw,0,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs16_adamw,1,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs16_adamw,3,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs16_adamw,5,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs16_adamw,10,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs16_adamw,15,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs1_adamw,0,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs1_adamw,1,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs1_adamw,3,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs1_adamw,5,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs1_adamw,10,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,ID-ZeroCoT-Val (1000),bs1_adamw,15,0.8673,0.889,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs16_adamw,0,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs16_adamw,1,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs16_adamw,3,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs16_adamw,5,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs16_adamw,10,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs16_adamw,15,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs1_adamw,0,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs1_adamw,1,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs1_adamw,3,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs1_adamw,5,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs1_adamw,10,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGHI-QA (800),bs1_adamw,15,0.491,0.4899,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs16_adamw,0,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs16_adamw,1,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs16_adamw,3,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs16_adamw,5,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs16_adamw,10,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs16_adamw,15,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs1_adamw,0,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs1_adamw,1,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs1_adamw,3,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs1_adamw,5,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs1_adamw,10,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,AGIQA-20K (800),bs1_adamw,15,0.737,0.7357,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs16_adamw,0,0.3969,0.3922,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs16_adamw,1,0.3969,0.3922,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs16_adamw,3,0.3969,0.3922,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs16_adamw,5,0.3969,0.3922,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs16_adamw,10,0.3969,0.3922,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs16_adamw,15,0.3969,0.3922,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs1_adamw,0,0.3969,0.3922,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs1_adamw,1,0.3969,0.3922,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs1_adamw,3,0.3969,0.3922,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs1_adamw,5,0.3969,0.3922,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs1_adamw,10,0.3969,0.3922,0.0
+C0_ZeroShot,Baseline Zero-Shot M3,Q-Eval (800),bs1_adamw,15,0.3969,0.3922,0.0
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs16_adamw,0,0.8672,0.8889,-0.0001
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs16_adamw,1,0.8673,0.8891,-0.0
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs16_adamw,3,0.8676,0.8893,0.0003
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs16_adamw,5,0.8676,0.8894,0.0003
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs16_adamw,10,0.8677,0.8895,0.0005
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs16_adamw,15,0.8677,0.8895,0.0005
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs1_adamw,0,0.8673,0.889,0.0
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs1_adamw,1,0.8676,0.8895,0.0003
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs1_adamw,3,0.8679,0.8901,0.0007
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs1_adamw,5,0.8681,0.8904,0.0008
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs1_adamw,10,0.8677,0.8902,0.0004
+C1_Pure_L10_Desc,Pure L10 Description TTA,ID-ZeroCoT-Val (1000),bs1_adamw,15,0.867,0.8894,-0.0003
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs16_adamw,0,0.491,0.4898,-0.0
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs16_adamw,1,0.491,0.4901,-0.0001
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs16_adamw,3,0.4912,0.4904,0.0002
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs16_adamw,5,0.4911,0.4906,0.0001
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs16_adamw,10,0.4917,0.4914,0.0007
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs16_adamw,15,0.4918,0.4915,0.0008
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs1_adamw,0,0.491,0.4899,0.0
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs1_adamw,1,0.4903,0.4897,-0.0007
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs1_adamw,3,0.4896,0.4898,-0.0014
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs1_adamw,5,0.4883,0.4897,-0.0027
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs1_adamw,10,0.4858,0.4892,-0.0052
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGHI-QA (800),bs1_adamw,15,0.4834,0.4883,-0.0077
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs16_adamw,0,0.7369,0.7356,-0.0
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs16_adamw,1,0.7372,0.736,0.0002
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs16_adamw,3,0.7378,0.7366,0.0008
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs16_adamw,5,0.7382,0.737,0.0012
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs16_adamw,10,0.7382,0.7376,0.0012
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs16_adamw,15,0.7382,0.7378,0.0012
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs1_adamw,0,0.737,0.7357,0.0
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs1_adamw,1,0.7377,0.7364,0.0008
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs1_adamw,3,0.7385,0.7375,0.0016
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs1_adamw,5,0.7388,0.738,0.0018
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs1_adamw,10,0.739,0.7385,0.002
+C1_Pure_L10_Desc,Pure L10 Description TTA,AGIQA-20K (800),bs1_adamw,15,0.7376,0.738,0.0006
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs16_adamw,0,0.3969,0.3921,-0.0
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs16_adamw,1,0.3964,0.3919,-0.0004
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs16_adamw,3,0.3962,0.3917,-0.0007
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs16_adamw,5,0.3955,0.3916,-0.0013
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs16_adamw,10,0.3948,0.391,-0.0021
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs16_adamw,15,0.3945,0.391,-0.0024
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs1_adamw,0,0.3969,0.3922,0.0
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs1_adamw,1,0.3962,0.3922,-0.0006
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs1_adamw,3,0.3944,0.3919,-0.0025
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs1_adamw,5,0.393,0.3913,-0.0039
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs1_adamw,10,0.3896,0.3904,-0.0072
+C1_Pure_L10_Desc,Pure L10 Description TTA,Q-Eval (800),bs1_adamw,15,0.3869,0.3891,-0.01
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs16_adamw,0,0.8672,0.8889,-0.0001
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs16_adamw,1,0.8671,0.8889,-0.0001
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs16_adamw,3,0.867,0.8889,-0.0003
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs16_adamw,5,0.8664,0.8883,-0.0009
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs16_adamw,10,0.8647,0.8871,-0.0025
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs16_adamw,15,0.8627,0.8858,-0.0045
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs1_adamw,0,0.8673,0.889,0.0
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs1_adamw,1,0.8669,0.8888,-0.0003
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs1_adamw,3,0.8663,0.8881,-0.001
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs1_adamw,5,0.865,0.8871,-0.0023
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs1_adamw,10,0.8612,0.8836,-0.0061
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),ID-ZeroCoT-Val (1000),bs1_adamw,15,0.8566,0.8789,-0.0107
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs16_adamw,0,0.491,0.4898,-0.0
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs16_adamw,1,0.4911,0.4899,0.0001
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs16_adamw,3,0.4917,0.4904,0.0007
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs16_adamw,5,0.4916,0.4905,0.0006
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs16_adamw,10,0.49,0.4906,-0.001
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs16_adamw,15,0.4875,0.4893,-0.0035
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs1_adamw,0,0.491,0.4899,0.0
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs1_adamw,1,0.4913,0.49,0.0003
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs1_adamw,3,0.4917,0.4904,0.0006
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs1_adamw,5,0.4909,0.4905,-0.0001
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs1_adamw,10,0.4894,0.49,-0.0017
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGHI-QA (800),bs1_adamw,15,0.4857,0.4873,-0.0053
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs16_adamw,0,0.7369,0.7356,-0.0
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs16_adamw,1,0.7371,0.7361,0.0001
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs16_adamw,3,0.7363,0.7366,-0.0007
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs16_adamw,5,0.7357,0.7373,-0.0012
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs16_adamw,10,0.732,0.7366,-0.005
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs16_adamw,15,0.7212,0.7302,-0.0158
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs1_adamw,0,0.737,0.7357,0.0
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs1_adamw,1,0.7366,0.7363,-0.0003
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs1_adamw,3,0.7359,0.7375,-0.001
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs1_adamw,5,0.7345,0.7381,-0.0025
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs1_adamw,10,0.7267,0.7359,-0.0102
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),AGIQA-20K (800),bs1_adamw,15,0.714,0.7288,-0.023
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs16_adamw,0,0.3969,0.3921,-0.0
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs16_adamw,1,0.3967,0.3928,-0.0002
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs16_adamw,3,0.3979,0.3945,0.001
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs16_adamw,5,0.3985,0.3951,0.0017
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs16_adamw,10,0.3997,0.3965,0.0028
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs16_adamw,15,0.4012,0.3963,0.0044
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs1_adamw,0,0.3969,0.3922,0.0
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs1_adamw,1,0.3977,0.3941,0.0008
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs1_adamw,3,0.3995,0.397,0.0027
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs1_adamw,5,0.4015,0.3997,0.0046
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs1_adamw,10,0.4068,0.4048,0.01
+C2_Pure_AlignHead128_Baseline,Pure AlignHead128 Arithmetic Mean (Baseline),Q-Eval (800),bs1_adamw,15,0.4101,0.4074,0.0132
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs16_adamw,0,0.8672,0.8889,-0.0001
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs16_adamw,1,0.8672,0.8889,-0.0001
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs16_adamw,3,0.8669,0.8888,-0.0003
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs16_adamw,5,0.8665,0.8886,-0.0008
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs16_adamw,10,0.8652,0.8878,-0.0021
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs16_adamw,15,0.8634,0.8867,-0.0038
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs1_adamw,0,0.8673,0.889,0.0
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs1_adamw,1,0.867,0.8889,-0.0003
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs1_adamw,3,0.8662,0.8883,-0.0011
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs1_adamw,5,0.8651,0.8874,-0.0022
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs1_adamw,10,0.8616,0.8841,-0.0056
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),ID-ZeroCoT-Val (1000),bs1_adamw,15,0.857,0.8794,-0.0103
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs16_adamw,0,0.491,0.4898,-0.0
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs16_adamw,1,0.4912,0.49,0.0001
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs16_adamw,3,0.4918,0.4905,0.0007
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs16_adamw,5,0.4912,0.4904,0.0002
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs16_adamw,10,0.4901,0.4905,-0.0009
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs16_adamw,15,0.4877,0.4891,-0.0034
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs1_adamw,0,0.491,0.4899,0.0
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs1_adamw,1,0.4915,0.49,0.0004
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs1_adamw,3,0.4916,0.4903,0.0006
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs1_adamw,5,0.4909,0.4904,-0.0001
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs1_adamw,10,0.489,0.4897,-0.002
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGHI-QA (800),bs1_adamw,15,0.4853,0.487,-0.0057
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs16_adamw,0,0.7369,0.7356,-0.0
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs16_adamw,1,0.7369,0.7361,-0.0001
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs16_adamw,3,0.7364,0.7368,-0.0005
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs16_adamw,5,0.7364,0.7374,-0.0006
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs16_adamw,10,0.735,0.7381,-0.002
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs16_adamw,15,0.7314,0.7372,-0.0056
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs1_adamw,0,0.737,0.7357,0.0
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs1_adamw,1,0.7365,0.7362,-0.0005
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs1_adamw,3,0.7356,0.7372,-0.0014
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs1_adamw,5,0.734,0.7377,-0.0029
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs1_adamw,10,0.7246,0.7342,-0.0124
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),AGIQA-20K (800),bs1_adamw,15,0.7128,0.7281,-0.0242
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs16_adamw,0,0.3969,0.3921,-0.0
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs16_adamw,1,0.3965,0.3928,-0.0004
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs16_adamw,3,0.3968,0.3929,-0.0001
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs16_adamw,5,0.3971,0.3931,0.0003
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs16_adamw,10,0.3988,0.3946,0.002
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs16_adamw,15,0.4,0.3954,0.0031
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs1_adamw,0,0.3969,0.3922,0.0
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs1_adamw,1,0.398,0.3942,0.0011
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs1_adamw,3,0.4001,0.3977,0.0032
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs1_adamw,5,0.4025,0.4007,0.0056
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs1_adamw,10,0.4076,0.4055,0.0107
+C3_Pure_PromptAttn128_Direct,Pure PromptAttn128 Residual Cross-Attn (Direct Cos),Q-Eval (800),bs1_adamw,15,0.4094,0.4071,0.0125
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs16_adamw,0,0.8672,0.8889,-0.0001
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs16_adamw,1,0.8673,0.8892,0.0001
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs16_adamw,3,0.8676,0.8894,0.0004
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs16_adamw,5,0.8677,0.8896,0.0004
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs16_adamw,10,0.8678,0.8899,0.0006
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs16_adamw,15,0.8677,0.8898,0.0004
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs1_adamw,0,0.8673,0.889,0.0
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs1_adamw,1,0.8676,0.8895,0.0003
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs1_adamw,3,0.868,0.8901,0.0007
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs1_adamw,5,0.8679,0.8902,0.0006
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs1_adamw,10,0.8667,0.8895,-0.0005
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),ID-ZeroCoT-Val (1000),bs1_adamw,15,0.8647,0.8879,-0.0026
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs16_adamw,0,0.491,0.4898,-0.0
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs16_adamw,1,0.4909,0.4898,-0.0001
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs16_adamw,3,0.4909,0.4902,-0.0002
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs16_adamw,5,0.4911,0.4903,0.0
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs16_adamw,10,0.4913,0.4908,0.0002
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs16_adamw,15,0.4911,0.4911,0.0001
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs1_adamw,0,0.491,0.4899,0.0
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs1_adamw,1,0.4909,0.4901,-0.0001
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs1_adamw,3,0.4905,0.4909,-0.0005
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs1_adamw,5,0.4903,0.4915,-0.0007
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs1_adamw,10,0.4887,0.4922,-0.0024
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGHI-QA (800),bs1_adamw,15,0.4873,0.4919,-0.0037
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs16_adamw,0,0.7369,0.7356,-0.0
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs16_adamw,1,0.7373,0.7362,0.0003
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs16_adamw,3,0.7377,0.7369,0.0007
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs16_adamw,5,0.7377,0.7376,0.0007
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs16_adamw,10,0.7383,0.7388,0.0013
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs16_adamw,15,0.737,0.7387,0.0
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs1_adamw,0,0.737,0.7357,0.0
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs1_adamw,1,0.7379,0.7365,0.0009
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs1_adamw,3,0.7389,0.7378,0.0019
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs1_adamw,5,0.7399,0.7389,0.0029
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs1_adamw,10,0.7408,0.7405,0.0038
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),AGIQA-20K (800),bs1_adamw,15,0.7403,0.7407,0.0033
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs16_adamw,0,0.3969,0.3921,-0.0
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs16_adamw,1,0.3967,0.3922,-0.0002
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs16_adamw,3,0.3965,0.3923,-0.0004
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs16_adamw,5,0.3966,0.3924,-0.0003
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs16_adamw,10,0.3958,0.392,-0.0011
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs16_adamw,15,0.3953,0.392,-0.0016
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs1_adamw,0,0.3969,0.3922,0.0
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs1_adamw,1,0.396,0.3921,-0.0009
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs1_adamw,3,0.3951,0.3921,-0.0017
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs1_adamw,5,0.3944,0.3922,-0.0024
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs1_adamw,10,0.3916,0.3926,-0.0052
+C4_Integrated_PromptAttn128_Direct,Integrated M3 L10 + PromptAttn128 (Static 0.15),Q-Eval (800),bs1_adamw,15,0.3917,0.3935,-0.0052
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs16_adamw,0,0.8672,0.8889,-0.0001
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs16_adamw,1,0.8672,0.8891,-0.0
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs16_adamw,3,0.8668,0.8889,-0.0005
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs16_adamw,5,0.8663,0.8886,-0.001
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs16_adamw,10,0.8644,0.8873,-0.0029
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs16_adamw,15,0.8619,0.8854,-0.0054
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs1_adamw,0,0.8673,0.889,0.0
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs1_adamw,1,0.8671,0.8889,-0.0002
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs1_adamw,3,0.8663,0.8884,-0.001
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs1_adamw,5,0.8652,0.8876,-0.002
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs1_adamw,10,0.8622,0.8848,-0.0051
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),ID-ZeroCoT-Val (1000),bs1_adamw,15,0.8582,0.8805,-0.0091
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs16_adamw,0,0.491,0.4898,-0.0
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs16_adamw,1,0.4909,0.4899,-0.0001
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs16_adamw,3,0.4916,0.4904,0.0005
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs16_adamw,5,0.4914,0.4907,0.0003
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs16_adamw,10,0.4905,0.4912,-0.0005
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs16_adamw,15,0.4876,0.4897,-0.0034
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs1_adamw,0,0.491,0.4899,0.0
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs1_adamw,1,0.4914,0.4902,0.0004
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs1_adamw,3,0.4919,0.4909,0.0009
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs1_adamw,5,0.492,0.4917,0.001
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs1_adamw,10,0.4902,0.4916,-0.0008
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGHI-QA (800),bs1_adamw,15,0.4871,0.49,-0.0039
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs16_adamw,0,0.7369,0.7356,-0.0
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs16_adamw,1,0.7373,0.7364,0.0003
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs16_adamw,3,0.7372,0.7373,0.0002
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs16_adamw,5,0.7369,0.7379,-0.0
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs16_adamw,10,0.7349,0.7389,-0.0021
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs16_adamw,15,0.7332,0.7392,-0.0038
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs1_adamw,0,0.737,0.7357,0.0
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs1_adamw,1,0.7368,0.7367,-0.0002
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs1_adamw,3,0.7365,0.7384,-0.0005
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs1_adamw,5,0.735,0.7392,-0.002
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs1_adamw,10,0.7261,0.7367,-0.0108
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),AGIQA-20K (800),bs1_adamw,15,0.7164,0.7325,-0.0206
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs16_adamw,0,0.3969,0.3921,-0.0
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs16_adamw,1,0.3965,0.3923,-0.0004
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs16_adamw,3,0.3969,0.3927,0.0
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs16_adamw,5,0.3969,0.3932,0.0001
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs16_adamw,10,0.3999,0.3966,0.003
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs16_adamw,15,0.4012,0.3974,0.0043
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs1_adamw,0,0.3969,0.3922,0.0
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs1_adamw,1,0.3978,0.3942,0.0009
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs1_adamw,3,0.4003,0.3977,0.0034
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs1_adamw,5,0.402,0.4,0.0051
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs1_adamw,10,0.4057,0.4049,0.0088
+C5_Integrated_PromptAttn128_DynBalance,Integrated M3 L10 + PromptAttn128 (DynBalance-TTA),Q-Eval (800),bs1_adamw,15,0.4086,0.4082,0.0117

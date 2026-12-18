@@ -1,0 +1,109 @@
+regime,dataset,step,param_group,param_count,radial_scaling,radial_drift_pct,cos_sim_vs_0,angle_deg,rel_update_norm,rad_grad_frac,tan_grad_frac
+query_only,EvalMI-Val (In-Dist),1,query_tokens,24576,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),1,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),1,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),2,query_tokens,24576,1.000532,0.0532,0.999375,2.0261,0.035376,0.0,1.0
+query_only,EvalMI-Val (In-Dist),2,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),2,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),5,query_tokens,24576,1.004676,0.4676,0.99211,7.1962,0.125901,0.0,1.0
+query_only,EvalMI-Val (In-Dist),5,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),5,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),10,query_tokens,24576,1.016893,1.6893,0.968081,14.4977,0.255054,0.0,1.0
+query_only,EvalMI-Val (In-Dist),10,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),10,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),15,query_tokens,24576,1.03289,3.289,0.935537,20.6554,0.365902,0.0,1.0
+query_only,EvalMI-Val (In-Dist),15,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),15,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),20,query_tokens,24576,1.050939,5.0939,0.897928,26.0719,0.465283,0.0,1.0
+query_only,EvalMI-Val (In-Dist),20,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,EvalMI-Val (In-Dist),20,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),1,query_tokens,24576,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),1,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),1,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),2,query_tokens,24576,1.00058,0.058,0.999375,2.0266,0.035385,0.0,1.0
+query_only,AGHI-QA (Human OOD),2,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),2,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),5,query_tokens,24576,1.004831,0.4831,0.992244,7.13,0.124761,0.0,1.0
+query_only,AGHI-QA (Human OOD),5,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),5,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),10,query_tokens,24576,1.017024,1.7024,0.968402,14.4078,0.253519,0.0,1.0
+query_only,AGHI-QA (Human OOD),10,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),10,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),15,query_tokens,24576,1.032855,3.2855,0.935076,20.7031,0.366742,0.0,1.0
+query_only,AGHI-QA (Human OOD),15,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),15,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),20,query_tokens,24576,1.050758,5.0758,0.896097,26.2746,0.468778,0.0,1.0
+query_only,AGHI-QA (Human OOD),20,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,AGHI-QA (Human OOD),20,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),1,query_tokens,24576,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),1,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),1,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),2,query_tokens,24576,1.000615,0.0615,0.999375,2.0265,0.035384,0.0,1.0
+query_only,Q-Eval (Artifact OOD),2,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),2,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),5,query_tokens,24576,1.005055,0.5055,0.992053,7.2234,0.126412,0.0,1.0
+query_only,Q-Eval (Artifact OOD),5,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),5,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),10,query_tokens,24576,1.017926,1.7926,0.967016,14.741,0.259487,0.0,1.0
+query_only,Q-Eval (Artifact OOD),10,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),10,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),15,query_tokens,24576,1.034704,3.4704,0.931858,21.2483,0.376693,0.0,1.0
+query_only,Q-Eval (Artifact OOD),15,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),15,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),20,query_tokens,24576,1.053595,5.3595,0.890706,27.0044,0.482326,0.0,1.0
+query_only,Q-Eval (Artifact OOD),20,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_only,Q-Eval (Artifact OOD),20,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_plus_ln,EvalMI-Val (In-Dist),1,query_tokens,24576,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_plus_ln,EvalMI-Val (In-Dist),1,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0035,1.0
+query_plus_ln,EvalMI-Val (In-Dist),1,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0149,0.9999
+query_plus_ln,EvalMI-Val (In-Dist),2,query_tokens,24576,1.000532,0.0532,0.999375,2.0261,0.035376,0.0,1.0
+query_plus_ln,EvalMI-Val (In-Dist),2,ln_weights,33792,0.999991,-0.0009,0.999999,0.0637,0.001112,0.0046,1.0
+query_plus_ln,EvalMI-Val (In-Dist),2,ln_biases,33792,1.000215,0.0215,0.999965,0.4785,0.008356,0.0207,0.9998
+query_plus_ln,EvalMI-Val (In-Dist),5,query_tokens,24576,1.004371,0.4371,0.992875,6.8363,0.119591,0.0,1.0
+query_plus_ln,EvalMI-Val (In-Dist),5,ln_weights,33792,0.999982,-0.0018,0.999992,0.2266,0.003956,0.006,1.0
+query_plus_ln,EvalMI-Val (In-Dist),5,ln_biases,33792,1.001195,0.1195,0.999544,1.7287,0.030214,0.0408,0.9991
+query_plus_ln,EvalMI-Val (In-Dist),10,query_tokens,24576,1.015199,1.5199,0.973595,13.1705,0.231609,0.0,1.0
+query_plus_ln,EvalMI-Val (In-Dist),10,ln_weights,33792,0.999977,-0.0023,0.999968,0.4612,0.00805,0.0082,1.0
+query_plus_ln,EvalMI-Val (In-Dist),10,ln_biases,33792,1.003797,0.3797,0.998051,3.5738,0.062604,0.0693,0.9975
+query_plus_ln,EvalMI-Val (In-Dist),15,query_tokens,24576,1.029363,2.9363,0.948393,18.4493,0.326618,0.0,1.0
+query_plus_ln,EvalMI-Val (In-Dist),15,ln_weights,33792,0.999955,-0.0045,0.999931,0.6705,0.011702,0.0071,1.0
+query_plus_ln,EvalMI-Val (In-Dist),15,ln_biases,33792,1.007311,0.7311,0.995766,5.2685,0.092554,0.068,0.9974
+query_plus_ln,EvalMI-Val (In-Dist),20,query_tokens,24576,1.045721,4.5721,0.92219,22.7035,0.405163,0.0,1.0
+query_plus_ln,EvalMI-Val (In-Dist),20,ln_weights,33792,0.999933,-0.0067,0.99989,0.8485,0.01481,0.0037,1.0
+query_plus_ln,EvalMI-Val (In-Dist),20,ln_biases,33792,1.010965,1.0965,0.993096,6.7277,0.118517,0.0431,0.9988
+query_plus_ln,AGHI-QA (Human OOD),1,query_tokens,24576,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_plus_ln,AGHI-QA (Human OOD),1,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0035,1.0
+query_plus_ln,AGHI-QA (Human OOD),1,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0068,1.0
+query_plus_ln,AGHI-QA (Human OOD),2,query_tokens,24576,1.00058,0.058,0.999375,2.0266,0.035385,0.0,1.0
+query_plus_ln,AGHI-QA (Human OOD),2,ln_weights,33792,0.999994,-0.0006,0.999999,0.0637,0.001112,0.0048,1.0
+query_plus_ln,AGHI-QA (Human OOD),2,ln_biases,33792,1.000102,0.0102,0.999965,0.4788,0.008358,0.0105,0.9999
+query_plus_ln,AGHI-QA (Human OOD),5,query_tokens,24576,1.004672,0.4672,0.992658,6.9395,0.121421,0.0,1.0
+query_plus_ln,AGHI-QA (Human OOD),5,ln_weights,33792,0.999991,-0.0009,0.999992,0.2322,0.004053,0.0066,1.0
+query_plus_ln,AGHI-QA (Human OOD),5,ln_biases,33792,1.000754,0.0754,0.99952,1.7756,0.031011,0.029,0.9995
+query_plus_ln,AGHI-QA (Human OOD),10,query_tokens,24576,1.016086,1.6086,0.972091,13.5409,0.23823,0.0,1.0
+query_plus_ln,AGHI-QA (Human OOD),10,ln_weights,33792,1.000022,0.0022,0.999965,0.4781,0.008345,0.0091,1.0
+query_plus_ln,AGHI-QA (Human OOD),10,ln_biases,33792,1.002837,0.2837,0.99791,3.7026,0.064769,0.0584,0.9982
+query_plus_ln,AGHI-QA (Human OOD),15,query_tokens,24576,1.030689,3.0689,0.946012,18.8723,0.334323,0.0,1.0
+query_plus_ln,AGHI-QA (Human OOD),15,ln_weights,33792,1.00007,0.007,0.999927,0.692,0.012079,0.0102,0.9999
+query_plus_ln,AGHI-QA (Human OOD),15,ln_biases,33792,1.005951,0.5951,0.995559,5.3983,0.094655,0.0737,0.9971
+query_plus_ln,AGHI-QA (Human OOD),20,query_tokens,24576,1.047102,4.7102,0.919458,23.1092,0.412659,0.0,1.0
+query_plus_ln,AGHI-QA (Human OOD),20,ln_weights,33792,1.000113,0.0113,0.999883,0.8755,0.015283,0.0094,0.9999
+query_plus_ln,AGHI-QA (Human OOD),20,ln_biases,33792,1.009675,0.9675,0.99286,6.8468,0.1204,0.0707,0.9972
+query_plus_ln,Q-Eval (Artifact OOD),1,query_tokens,24576,1.0,0.0,1.0,0.0,0.0,0.0,1.0
+query_plus_ln,Q-Eval (Artifact OOD),1,ln_weights,33792,1.0,0.0,1.0,0.0,0.0,0.0043,1.0
+query_plus_ln,Q-Eval (Artifact OOD),1,ln_biases,33792,1.0,0.0,1.0,0.0,0.0,0.0071,1.0
+query_plus_ln,Q-Eval (Artifact OOD),2,query_tokens,24576,1.000615,0.0615,0.999375,2.0265,0.035384,0.0,1.0
+query_plus_ln,Q-Eval (Artifact OOD),2,ln_weights,33792,0.999993,-0.0007,0.999999,0.0637,0.001112,0.0056,1.0
+query_plus_ln,Q-Eval (Artifact OOD),2,ln_biases,33792,1.000116,0.0116,0.999965,0.4788,0.008358,0.0116,0.9999
+query_plus_ln,Q-Eval (Artifact OOD),5,query_tokens,24576,1.004924,0.4924,0.992446,7.0419,0.12323,0.0,1.0
+query_plus_ln,Q-Eval (Artifact OOD),5,ln_weights,33792,0.999993,-0.0007,0.999992,0.2337,0.00408,0.0076,1.0
+query_plus_ln,Q-Eval (Artifact OOD),5,ln_biases,33792,1.000786,0.0786,0.999513,1.7876,0.031223,0.0295,0.9995
+query_plus_ln,Q-Eval (Artifact OOD),10,query_tokens,24576,1.017083,1.7083,0.970875,13.8425,0.243669,0.0,1.0
+query_plus_ln,Q-Eval (Artifact OOD),10,ln_weights,33792,1.000025,0.0025,0.999965,0.4815,0.008404,0.0093,1.0
+query_plus_ln,Q-Eval (Artifact OOD),10,ln_biases,33792,1.002909,0.2909,0.997876,3.7329,0.065303,0.0586,0.9982
+query_plus_ln,Q-Eval (Artifact OOD),15,query_tokens,24576,1.032633,3.2633,0.943929,19.2363,0.341149,0.0,1.0
+query_plus_ln,Q-Eval (Artifact OOD),15,ln_weights,33792,1.000064,0.0064,0.999926,0.6936,0.012108,0.0095,0.9999
+query_plus_ln,Q-Eval (Artifact OOD),15,ln_biases,33792,1.006043,0.6043,0.995511,5.4239,0.095114,0.0691,0.9974
+query_plus_ln,Q-Eval (Artifact OOD),20,query_tokens,24576,1.049805,4.9805,0.916494,23.5233,0.420688,0.0,1.0
+query_plus_ln,Q-Eval (Artifact OOD),20,ln_weights,33792,1.000101,0.0101,0.999883,0.8737,0.015252,0.0094,0.9999
+query_plus_ln,Q-Eval (Artifact OOD),20,ln_biases,33792,1.009675,0.9675,0.992822,6.858,0.120599,0.0643,0.9975

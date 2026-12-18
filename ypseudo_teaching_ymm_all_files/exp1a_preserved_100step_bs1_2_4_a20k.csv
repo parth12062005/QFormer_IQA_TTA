@@ -1,0 +1,4 @@
+config,dataset,order_mode,batch_size,bs_label,zs_srcc,ypseudo_srcc,mse_yp_s0,mse_yp_s25,mse_yp_s100,within_mse_yp_s100,srcc_yp_s0,srcc_yp_s25,srcc_yp_s100,srcc_gt_s5,srcc_gt_s15,srcc_gt_s25,plcc_gt_s25,srcc_gt_s100
+AGIQA-20K (1320) [Shuffled-IID],AGIQA-20K (1320),shuffled,1,BS=1,0.7609,0.6675,0.0049,0.0000,0.00000,0.00000,0.7768,0.9954,1.0000,0.7467,0.6886,0.6667,0.7055,0.6675
+AGIQA-20K (1320) [Shuffled-IID],AGIQA-20K (1320),shuffled,2,BS=2,0.7609,0.6675,0.0049,0.0001,0.00000,0.00000,0.7768,0.9939,1.0000,0.7556,0.7022,0.6708,0.7091,0.6675
+AGIQA-20K (1320) [Shuffled-IID],AGIQA-20K (1320),shuffled,4,BS=4,0.7609,0.6675,0.0049,0.0001,0.00000,0.00000,0.7768,0.9893,1.0000,0.7653,0.7257,0.6833,0.7189,0.6675

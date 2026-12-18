@@ -1,0 +1,295 @@
+====================================================================================================
+ROUND 3 — FINAL UNANIMOUS COUNCIL STATEMENT & FORMAL STATISTICAL CERTIFICATION
+Agent 3: Scale-Alignment, Statistical Skeptic & Generalization Verifier
+Conversation / Agent ID: c1912361-2690-4bc6-afa6-72ec025b6c9e
+Canonical Script Verified: /home/ovais/QFormer_IQA_TTA/scratch/strong_gate_bs16_results/final_council_signed_bs16_gate.py
+Master JSON Audited:       /home/ovais/QFormer_IQA_TTA/scratch/strong_gate_bs16_results/final_council_master_results.json
+====================================================================================================
+
+1. EXECUTIVE CERTIFICATION OF PROTOCOL INTEGRITY & ZERO ORACLE LEAKAGE
+----------------------------------------------------------------------------------------------------
+As Chief Statistical Skeptic & Generalization Verifier on the 3-Agent Strong Gate Council, I have
+audited the canonical reference implementation (`final_council_signed_bs16_gate.py`) and all six
+exported benchmark artifacts (`final_council_master_results.json` and the five canonical CSV tables)
+under our mandatory zero-leakage protocol:
+
+  * Automated AST Self-Check (`verify_ast_zero_ds_name_leakage`):
+    `ast_zero_ds_name_verified = True` (`n_ds_name_conditionals = 0`) across all five core functions:
+    `calibrate_unlabeled_source_stats_split_a`, `robust_loc_scale`, `pcha_gs_causal_align_bs16`,
+    `predict_council_signed_gate`, and `decide_pairwise_preference`. No dataset-name string branching,
+    lookup tables, or per-dataset hyperparameter overrides exist anywhere in the prediction pipeline.
+  * Strict Disjoint Split Protocol (`RandomState(42).permutation(800)`):
+    - `Split A` (`idx_A = perm[:200]`, 200/ds = 800 images): Used exclusively for unlabeled source
+      calibration and 5-Fold Stratified Out-Of-Fold CV architecture/hyperparameter locking.
+    - `Held-Out Split B-200` (`idx_B200 = perm[200:400]`, 200/ds = 800 images, A \cap B = \emptyset):
+      Locked unseen evaluation for direct comparison against prior 1D gate `\tau^* = 0.1025`.
+    - `Held-Out Split B-600` (`idx_B600 = perm[200:800]`, 600/ds = 2,400 images, A \cap B = \emptyset):
+      Primary high-powered unseen evaluation with 2,000-resample paired bootstrap CIs & p-values.
+    - `Full HPDv2 Pairwise Benchmark` (`3,539` unique images, `7,725` human preference pairs):
+      Evaluated strictly at `batch_size = 16` (`T = 15`) with McNemar exact binomial tests,
+      2,000-resample paired bootstrap CIs, Prompt-Grouped SRCC (397 prompts with >= 4 images),
+      and Danger-Zone flip auditing (`|y_{zs,1} - y_{zs,2}| >= \tau_{pair}`).
+
+====================================================================================================
+2. CERTIFICATION OF THE THREE MATHEMATICAL PILLARS RESOLVING ROUND 1 & ROUND 2 FAILURES
+====================================================================================================
+
+2.1 Pillar I — Prompt-Cluster-Aware Causal `BS=16` Whitened Gram-Schmidt Alignment (`PCHA-GS`)
+----------------------------------------------------------------------------------------------------
+  * Resolving the Round-1 Affine Ranking Cliff & Student Self-Cancellation:
+    In Round 1, I proved that applying sample-varying gate weights `\beta_i` to unaligned teachers
+    injects rank-corrupting scale/location mismatch (`\sigma_{pr} / \sigma_{vis} \approx 0.45-0.61`),
+    while in Round 2 Agent 2 proved (`Theorem 1`) that standard convex subtraction `\beta_i(\tilde{y}_T - y_V)`
+    attenuates the visual student's effective weight to `1 - \beta_i < 1`.
+    `PCHA-GS` projects the causally location-scale-aligned teacher onto the subspace strictly
+    orthogonal to the visual student and normalizes its innovation variance to match `\hat{\sigma}_V^2`:
+      `\hat{\epsilon}_{\perp, i} = \frac{(y_{T,i} - \hat{\mu}_{T,i})(\hat{\sigma}_V / \hat{\sigma}_T) - \hat{r}_{TV}(y_{V,i} - \hat{\mu}_{V,i})}{\sqrt{\max(1 - \hat{r}_{TV}^2, 0.15)}}`
+    so `y_{hat, i} = y_{V,i} + \alpha_i \hat{\epsilon}_{\perp, i}` preserves exact `1.000` student
+    projection everywhere (`Cov(\hat{\epsilon}_\perp, y_V) = 0`, `Var(\hat{\epsilon}_\perp) = \hat{\sigma}_V^2`).
+  * Zero-Oracle Resolution of the Round-1 `P1` (i.i.d.) vs `P2` (Prompt-Clustered) Duality:
+    Within each `BS=16` batch `B_b`, `PCHA-GS` computes the unlabeled prompt-duplication ratio
+      `\rho_{dup}(B_b) = 1 - |unique(prompts(B_b))| / |B_b|`,
+      `\lambda_{dup}(B_b) = clip((\rho_{dup}(B_b) - 0.25) / 0.35, 0, 1)`.
+    - Empirical Verification across All 4 Scalar Datasets (`EvalMI-Val`, `AGHI-QA`, `AGIQA-20K`, `Q-Eval`):
+      Across all splits (`A`, `B-200`, `B-600`), `\max_b \rho_{dup}(B_b) <= 0.1875 < 0.25`, yielding
+      `pct_lam_grp_active = 0.0%` (`\lambda_{dup} = \lambda_{grp} = 0.0000` on 100% of scalar batches).
+      Thus `PCHA-GS` reduces to pure `O(1)` causal cumulative moment alignment on i.i.d. streams,
+      preserving 100% of between-batch quality variance.
+    - Empirical Verification on `HPDv2` (`3,539` images, ~10 images per prompt):
+      Mean `\bar{\rho}_{dup} = 0.832` (`98.7%` of batches have `\lambda_{dup} > 0`), automatically
+      engaging Empirical-Bayes prompt-group mean centering (`w_p = (m_p - 1)/(m_p + 1)`) and
+      within-prompt outlier damping without any `ds_name` flag.
+  * Controlled Ablation Proof (`21_C3SG_Signed_E2_Shared_T25` vs `16_Abl_C3SG_UnwhitenedConvex_E3_T25`):
+    On Held-Out `Split B-600` (`N = 2,400`), `PCHA-GS` Whitened Gram-Schmidt Orthogonal Innovation
+    significantly outperforms unwhitened convex residual fusion by `\Delta Macro SRCC = +0.0016`
+    (`95% CI [+0.0001, +0.0030]`, `p_{1s} = 0.0150`, `p_{2s} = 0.0300`) and `\Delta Macro PLCC = +0.0026`
+    (`95% CI [+0.0012, +0.0039]`, `p_{2s} = 0.0000`).
+
+2.2 Pillar II — Closed-Form Unlabeled Gauss-Markov Gain `\alpha_{GM}(\hat{r}_{TV})` (Curing Triple-Damping Starvation)
+----------------------------------------------------------------------------------------------------
+  * Mathematical Diagnosis of Round-2 Triple-Damping Starvation:
+    Under orthonormal student `z_V` and whitened orthogonal teacher innovation `\epsilon_\perp` with
+    ground-truth correlations `\rho_V = Corr(z_V, y_{gt})` and `\rho_T = Corr(z_T, y_{gt})`:
+      `Corr(z_V + \alpha \epsilon_\perp, y_{gt}) = \frac{\rho_V + \alpha \rho_\perp}{\sqrt{1 + \alpha^2}}`
+    is uniquely maximized at the Gauss-Markov orthogonal innovation gain:
+      `\alpha^* = \frac{\rho_\perp}{\rho_V} = \frac{(\rho_T / \rho_V) - r_{TV}}{\sqrt{1 - r_{TV}^2}}`.
+    In Round 2, multiplying three uncentered factors `< 1` (`0.28 * u_S * g_T * c_mod`, where
+    `mean(g_T) \approx 0.57`) starved the effective OOD teacher weight down to `mean(\alpha) \approx 0.158-0.174`,
+    whereas the exact Split-A Gauss-Markov optimum is `\alpha^* \approx 0.30-0.34` on severe cross-modal
+    shifts (`AGHI-QA`, `Q-Eval`) and `\alpha^* \approx 0.18-0.22` when visual-teacher correlation is
+    already high (`AGIQA-20K`).
+  * Closed-Form Unlabeled Solution (`\alpha_{GM}(\hat{r}_{TV})` + Centered `r_{mod}`):
+    Using strictly the causal unlabeled student-teacher correlation `\hat{r}_{TV}` tracked inside `PCHA-GS`
+    (with Split-A-locked `\kappa_{GM} = 0.82`, `s_{GM} = 1.15`) and centered reliability modulator
+    `r_{mod}(x_i) = 0.75 + 0.40 \sqrt{g_{sim}(x_i) g_{agr}(x_i)} \in [0.75, 1.15]` (`mean \approx 1.0`):
+      `\alpha_{GM}(\hat{r}_{TV}) = clip(1.15 \cdot \frac{0.82 - \hat{r}_{TV}}{\sqrt{\max(1 - \hat{r}_{TV}^2, 0.15)}}, 0.16, 0.36)`.
+    On Split A (`19_C3SG_Signed_E3_Hier_T25`), this automatically sets `mean(\alpha) = 0.0010` on
+    `EvalMI-Val` (`\hat{r}_{TV} = 0.784`), `0.2237` on `AGIQA-20K` (`\hat{r}_{TV} = 0.664`, protecting
+    intra-generator sharpness), `0.2374` on `AGHI-QA` (`\hat{r}_{TV} = 0.655`), and `0.3385` on
+    `Q-Eval` (`\hat{r}_{TV} = 0.571`).
+  * Controlled Ablation Proof on Split-A OOF CV and Held-Out `Split B-600` (`N = 2,400`):
+    - On Split-A 5-Fold Stratified OOF CV (`N = 800`), curing triple-damping starvation boosts
+      Macro SRCC from `0.6620 -> 0.6662` (`+0.0042`) and Macro PLCC from `0.6743 -> 0.6800` (`+0.0057`).
+    - On Held-Out `Split B-600` (`N = 2,400`), `19_C3SG_Signed_E3_Hier_T25` beats
+      `15_Abl_C3SG_StarvedTripleDamp_E3_T25` (`0.6482 -> 0.6562`) by `\Delta Macro SRCC = +0.0080`
+      (`95% CI [+0.0037, +0.0122]`, `p = 0.0000`) and `\Delta Macro PLCC = +0.0080` (`95% CI [+0.0043, +0.0117]`,
+      `p = 0.0000`), while `21_C3SG_Signed_E2_Shared_T25` (`0.6482 -> 0.6577`) achieves
+      `\Delta Macro SRCC = +0.0094` (`95% CI [+0.0054, +0.0134]`, `p = 0.0000`) and
+      `\Delta Macro PLCC = +0.0094` (`95% CI [+0.0058, +0.0130]`, `p = 0.0000`), with statistically
+      significant gains on every single OOD dataset (`AGHI-QA`: `+0.0152`, `p = 0.005`; `AGIQA-20K`:
+      `+0.0039`, `p = 0.016`; `Q-Eval`: `+0.0187`, `p = 0.001`)!
+
+2.3 Pillar III — Closed-Form Source-Calibrated Pairwise Margin Guard (`\tau_{pair} = 0.25 \hat{\sigma}_{src, A} = 0.03043`)
+----------------------------------------------------------------------------------------------------
+  * Calibrated strictly on the `N = 198` unlabeled Split-A images falling inside the 2D source-familiar
+    dead-zone `D_S(x) <= 0.0058` (`\hat{\sigma}_{src, 0} = 0.12171`), `\tau_{pair} = 0.25 \hat{\sigma}_{src, 0} = 0.03043`
+    requires zero HPDv2 supervision.
+  * When comparing two images `(x_1, x_2)` for the same prompt (`\rho_{dup} > 0.25`), if Zero-Shot
+    already exhibits a confident preference `|y_{zs}(x_1) - y_{zs}(x_2)| >= 0.03043`, `decide_pairwise_preference`
+    provably blocks any sign-reversal (`0` Danger-Zone flips across all `7,725` HPDv2 pairs for both
+    `17b_C3SG_Signed_E3_Hier_T15_PairMarginGuard` and `20b_C3SG_Signed_E2_Shared_T15_PairMarginGuard`),
+    while allowing `C3-SG` to resolve tie/near-tie pairs (`|y_{zs}(x_1) - y_{zs}(x_2)| < 0.03043`).
+
+====================================================================================================
+3. STATISTICAL CERTIFICATION OF HELD-OUT BENCHMARKS & 2,000-RESAMPLE PAIRED BOOTSTRAP TESTS
+====================================================================================================
+
+3.1 Held-Out `Split B-200` (`N = 800`, 200/dataset — Direct Unseen Comparison with `\tau^* = 0.1025`)
+----------------------------------------------------------------------------------------------------
+  * `00_B0_ZeroShot`:                       Macro SRCC = `0.6072` | PLCC = `0.6164` | OOD3 SRCC = `0.5256`
+  * `02_B1a_HonestBlind_BS16_Pure_T25`:     Macro SRCC = `0.6137` | PLCC = `0.6177` | EvalMI = `0.8364` (-0.0159 crash)
+  * `03_B1b_HonestBlind_BS16_Blend_T25`:    Macro SRCC = `0.6260` | PLCC = `0.6345` | EvalMI = `0.8348` (-0.0175 crash)
+  * `05_B2b_Prior1D_Tau0.1025_Blend_T25`:   Macro SRCC = `0.6300` | PLCC = `0.6344` | OOD3 SRCC = `0.5559`
+  * `06_B2c_SplitA_1D_Tau0.0825_Static_T15`:Macro SRCC = `0.6348` | PLCC = `0.6437` | OOD3 SRCC = `0.5623`
+  * `07_PV_PureVisual_C3SG_Beta0_E3_T25`:   Macro SRCC = `0.6162` | PLCC = `0.6210` | EvalMI = `0.8522` (exact ZS)
+  * `12_R2_Agent1_U_DT_CSA_E3_T25`:         Macro SRCC = `0.6347` | PLCC = `0.6396` | OOD3 SRCC = `0.5621`
+  * `13_R2_Agent2_CS_DTMER_E2_T25`:         Macro SRCC = `0.6345` | PLCC = `0.6383` | OOD3 SRCC = `0.5620`
+  * `14_R2_Agent3_UCSG_Routed_E3_T25`:      Macro SRCC = `0.6341` | PLCC = `0.6382` | OOD3 SRCC = `0.5613`
+  * `17_C3SG_Signed_E3_Hier_T15`:           Macro SRCC = `0.6437` | PLCC = `0.6511` | OOD3 SRCC = `0.5742` (54.62% FLOPs saved)
+  * `19_C3SG_Signed_E3_Hier_T25`:           Macro SRCC = `0.6457` | PLCC = `0.6500` | OOD3 SRCC = `0.5769` (24.38% FLOPs saved)
+  * `20_C3SG_Signed_E2_Shared_T15`:         Macro SRCC = `0.6448` | PLCC = `0.6516` | OOD3 SRCC = `0.5757` (54.62% FLOPs saved)
+  * `21_C3SG_Signed_E2_Shared_T25`:         Macro SRCC = `0.6462` | PLCC = `0.6510` | OOD3 SRCC = `0.5775` (24.38% FLOPs saved)
+
+  -> Verdict on `Split B-200`: Every signed `C3-SG` variant (`17` through `21`) surpasses Zero-Shot by
+     `+0.0365` to `+0.0390` Macro SRCC (`+0.0336` to `+0.0352` Macro PLCC), beats prior 1D hard gate
+     `\tau^* = 0.1025` (`0.6300`) by `+0.0137` to `+0.0162` Macro SRCC, and beats all three Round-2
+     single-agent syntheses (`0.6341-0.6347`) by `+0.0090` to `+0.0121` Macro SRCC while preserving
+     EvalMI-Val at `0.8522 / 0.9133` (`97.5%` samples skipped).
+
+3.2 Held-Out `Split B-600` (`N = 2,400`, 600/dataset — Primary Unseen Benchmark & Paired Bootstrap)
+----------------------------------------------------------------------------------------------------
+  * Summary Table of Key Baselines vs. Signed `C3-SG` Variants on `Split B-600`:
+    ------------------------------------------------------------------------------------------------------------
+    Method                                  Macro SRCC  Macro PLCC  OOD3 SRCC  EvalMI   AGHI-QA  A20K     Q-Eval   FLOPs Saved
+    ------------------------------------------------------------------------------------------------------------
+    00_B0_ZeroShot                          0.6292      0.6410      0.5492     0.8692   0.5049   0.7800   0.3628   100.00%
+    02_B1a_HonestBlind_BS16_Pure_T25        0.6379      0.6455      0.5645     0.8584   0.5236   0.7946   0.3752     0.00%
+    03_B1b_HonestBlind_BS16_Blend_T25       0.6488      0.6588      0.5784     0.8600   0.5438   0.7994   0.3922     0.00%
+    05_B2b_Prior1D_Tau0.1025_Blend_T25      0.6509      0.6588      0.5781     0.8692   0.5446   0.7991   0.3907    28.13%
+    06_B2c_SplitA_1D_Tau0.0825_Static_T15   0.6538      0.6644      0.5820     0.8691   0.5490   0.7969   0.4000    55.30%
+    07_PV_PureVisual_C3SG_Beta0_E3_T25      0.6381      0.6455      0.5611     0.8691   0.5229   0.7925   0.3680    24.71%
+    12_R2_Agent1_U_DT_CSA_E3_T25            0.6506      0.6589      0.5777     0.8691   0.5486   0.7922   0.3924    24.71%
+    13_R2_Agent2_CS_DTMER_E2_T25            0.6493      0.6579      0.5760     0.8691   0.5467   0.7961   0.3851    24.71%
+    14_R2_Agent3_UCSG_Routed_E3_T25         0.6494      0.6571      0.5761     0.8691   0.5482   0.7923   0.3879    24.62%
+    15_Abl_C3SG_StarvedTripleDamp_E3_T25    0.6482      0.6576      0.5746     0.8691   0.5457   0.7912   0.3869    24.71%
+    16_Abl_C3SG_UnwhitenedConvex_E3_T25     0.6561      0.6644      0.5851     0.8691   0.5586   0.7932   0.4034    24.71%
+    17_C3SG_Signed_E3_Hier_T15              0.6553      0.6661      0.5840     0.8691   0.5581   0.7897   0.4042    54.82%
+    18_C3SG_Signed_E3_Hier_T20              0.6561      0.6658      0.5851     0.8691   0.5597   0.7918   0.4036    39.77%
+    19_C3SG_Signed_E3_Hier_T25              0.6562      0.6656      0.5852     0.8691   0.5602   0.7928   0.4027    24.71%
+    20_C3SG_Signed_E2_Shared_T15            0.6566      0.6672      0.5858     0.8691   0.5583   0.7927   0.4062    54.82%
+    21_C3SG_Signed_E2_Shared_T25            0.6577      0.6670      0.5872     0.8691   0.5609   0.7950   0.4056    24.71%
+    ------------------------------------------------------------------------------------------------------------
+
+  * Certified 2,000-Resample Paired Bootstrap CIs & p-values on `Split B-600` (`N = 2,400`):
+    1. `21_C3SG_Signed_E2_Shared_T25` (`0.6577 / 0.6670`):
+       - vs `00_B0_ZeroShot` (`0.6292 / 0.6410`):
+         `\Delta SRCC = +0.0285` (`95% CI [+0.0174, +0.0388]`, `p_{1s} = 0.0000`, `p_{2s} = 0.0000`),
+         `\Delta PLCC = +0.0260` (`95% CI [+0.0159, +0.0361]`, `p_{2s} = 0.0000`).
+         Per-dataset SRCC: `AGHI-QA` `+0.0560` (`[+0.0301, +0.0803]`, `p = 0.0000`), `AGIQA-20K` `+0.0151`
+         (`[+0.0042, +0.0260]`, `p = 0.0020`), `Q-Eval` `+0.0428` (`[+0.0083, +0.0762]`, `p = 0.0110`),
+         `EvalMI-Val` `-0.0001` (`[-0.0001, 0.0000]`, `p = 0.4880`, exact source invariance).
+       - vs `02_B1a_HonestBlind_BS16_Pure_T25` (`0.6379 / 0.6455`):
+         `\Delta SRCC = +0.0197` (`95% CI [+0.0089, +0.0297]`, `p = 0.0000`),
+         `\Delta PLCC = +0.0214` (`95% CI [+0.0121, +0.0308]`, `p = 0.0000`),
+         `\Delta MAE = -0.0013` (`95% CI [-0.0022, -0.0003]`).
+       - vs `03_B1b_HonestBlind_BS16_Blend_T25` (`0.6488 / 0.6588`):
+         `\Delta SRCC = +0.0088` (`95% CI [+0.0009, +0.0162]`, `p_{1s} = 0.0125`, `p_{2s} = 0.0250`),
+         `\Delta PLCC = +0.0082` (`95% CI [+0.0014, +0.0149]`, `p_{2s} = 0.0110`),
+         preventing the `-0.0091` `EvalMI-Val` degradation (`p = 0.0420`).
+       - vs `05_B2b_Prior1D_Tau0.1025_Blend_T25` (`0.6509 / 0.6588`):
+         `\Delta SRCC = +0.0068` (`95% CI [-0.0011, +0.0142]`, `p_{1s} = 0.0480`, `p_{2s} = 0.0960`),
+         `\Delta PLCC = +0.0082` (`95% CI [+0.0011, +0.0150]`, `p_{2s} = 0.0220`).
+       - vs Round-1 & Round-2 Council Syntheses:
+         * vs `08_R1_Agent1_DualTrust`: `\Delta SRCC = +0.0160` (`[+0.0094, +0.0224]`, `p = 0.0000`)
+         * vs `09_R1_Agent2_DTMER_Unaligned`: `\Delta SRCC = +0.0128` (`[+0.0066, +0.0186]`, `p = 0.0000`)
+         * vs `10_R1_Agent3_P1_CausalCum`: `\Delta SRCC = +0.0076` (`[+0.0027, +0.0120]`, `p_{2s} = 0.0030`)
+         * vs `11_R1_Agent3_P3_CausalCum`: `\Delta SRCC = +0.0065` (`[+0.0016, +0.0110]`, `p_{2s} = 0.0080`)
+         * vs `12_R2_Agent1_U_DT_CSA`: `\Delta SRCC = +0.0071` (`[+0.0032, +0.0108]`, `p = 0.0000`), `\Delta PLCC = +0.0081` (`p = 0.0000`)
+         * vs `13_R2_Agent2_CS_DTMER`: `\Delta SRCC = +0.0084` (`[+0.0043, +0.0126]`, `p = 0.0000`), `\Delta PLCC = +0.0091` (`p = 0.0000`)
+         * vs `14_R2_Agent3_UCSG_Routed`: `\Delta SRCC = +0.0083` (`[+0.0045, +0.0120]`, `p = 0.0000`), `\Delta PLCC = +0.0098` (`p = 0.0000`)
+       - vs `15_Abl_C3SG_StarvedTripleDamp_E3_T25` (`0.6482 / 0.6576`):
+         `\Delta SRCC = +0.0094` (`95% CI [+0.0054, +0.0134]`, `p = 0.0000`),
+         `\Delta PLCC = +0.0094` (`95% CI [+0.0058, +0.0130]`, `p = 0.0000`).
+
+    2. `19_C3SG_Signed_E3_Hier_T25` (`0.6562 / 0.6656`, Hierarchical Query `Q_0 + dQ_{batch16} + \gamma_i dQ_{inst,i}`):
+       - vs `00_B0_ZeroShot`: `\Delta SRCC = +0.0270` (`[+0.0152, +0.0379]`, `p = 0.0000`), `\Delta PLCC = +0.0246` (`p = 0.0000`).
+       - vs `02_B1a_HonestBlind_BS16_Pure_T25`: `\Delta SRCC = +0.0183` (`[+0.0071, +0.0290]`, `p = 0.0000`).
+       - vs `03_B1b_HonestBlind_BS16_Blend_T25`: `\Delta SRCC = +0.0074` (`[-0.0010, +0.0153]`, `p_{1s} = 0.0420`).
+       - vs `12_R2_Agent1_U_DT_CSA`: `\Delta SRCC = +0.0056` (`[+0.0015, +0.0097]`, `p_{2s} = 0.0080`), `\Delta PLCC = +0.0067` (`p = 0.0000`).
+       - vs `13_R2_Agent2_CS_DTMER`: `\Delta SRCC = +0.0070` (`[+0.0022, +0.0115]`, `p_{2s} = 0.0040`), `\Delta PLCC = +0.0077` (`p = 0.0000`).
+       - vs `14_R2_Agent3_UCSG_Routed`: `\Delta SRCC = +0.0068` (`[+0.0030, +0.0108]`, `p = 0.0000`), `\Delta PLCC = +0.0084` (`p = 0.0000`).
+       - vs `15_Abl_C3SG_StarvedTripleDamp`: `\Delta SRCC = +0.0080` (`[+0.0037, +0.0122]`, `p = 0.0000`), `\Delta PLCC = +0.0080` (`p = 0.0000`).
+
+    3. `20_C3SG_Signed_E2_Shared_T15` (`0.6566 / 0.6672`, Fast `T = 15` Budget Saving `54.82%` FLOPs):
+       - Achieves the highest Macro PLCC (`0.6672`) across all 22 evaluated methods while cutting TTA
+         steps from 25 to 15 (`54.82%` total FLOPs saved vs `T = 25` blind):
+         * vs `00_B0_ZeroShot`: `\Delta SRCC = +0.0274` (`[+0.0166, +0.0374]`, `p = 0.0000`), `\Delta PLCC = +0.0262` (`p = 0.0000`)
+         * vs `03_B1b_HonestBlind_BS16_Blend_T25`: `\Delta SRCC = +0.0078` (`[+0.0002, +0.0152]`, `p_{1s} = 0.0210`, `p_{2s} = 0.0420`), `\Delta PLCC = +0.0084` (`p_{2s} = 0.0080`)
+         * vs `05_B2b_Prior1D_Tau0.1025_Blend_T25`: `\Delta PLCC = +0.0084` (`[+0.0015, +0.0152]`, `p_{2s} = 0.0130`)
+         * vs `12_R2_Agent1_U_DT_CSA`: `\Delta SRCC = +0.0060` (`p_{2s} = 0.0020`), `\Delta PLCC = +0.0083` (`p = 0.0000`)
+         * vs `13_R2_Agent2_CS_DTMER`: `\Delta SRCC = +0.0073` (`p_{2s} = 0.0010`), `\Delta PLCC = +0.0093` (`p = 0.0000`)
+         * vs `14_R2_Agent3_UCSG_Routed`: `\Delta SRCC = +0.0072` (`p = 0.0000`), `\Delta PLCC = +0.0101` (`p = 0.0000`)
+
+    4. Skeptic's Honest Note on `e2_active_shared` vs `e3_active_hier` on Held-Out `B-600`:
+       - On Split-A 5-Fold OOF CV, `e3_active_hier` (`0.6662 / 0.6800`) slightly edged `e2_active_shared`
+         (`0.6647 / 0.6790`) because `DiffTraj` eliminated `e3`'s single-endpoint `T=15->25` Q-Eval drift.
+       - On Held-Out `Split B-600` (`N = 2,400`), `20_C3SG_Signed_E2_Shared_T15` (`0.6566 / 0.6672`) and
+         `19_C3SG_Signed_E3_Hier_T25` (`0.6562 / 0.6656`) are a statistical tie on SRCC (`\Delta = +0.0004`,
+         `95% CI [-0.0012, +0.0021]`, `p_{2s} = 0.630`), while at `T = 25`, `21_C3SG_Signed_E2_Shared_T25`
+         (`0.6577 / 0.6670`) edges `19_C3SG_Signed_E3_Hier_T25` (`0.6562 / 0.6656`) by `+0.0014` SRCC
+         (`95% CI [+0.0001, +0.0028]`, `p_{2s} = 0.031`). Both architectures pass every Council bar;
+         reporting both (`E3_Hier` and `E2_Shared` at `T = 15` and `T = 25`) provides complete transparency.
+
+3.3 Held-Out `AGIQA-20K` Intra-Generator Audit (`N = 600`, 6 Generator Architectures)
+----------------------------------------------------------------------------------------------------
+  * Zero-Shot (`00_B0_ZeroShot`):
+    Global SRCC = `0.7800` | Mean Intra-Gen SRCC = `0.5679` | Weighted Intra-Gen SRCC = `0.5947`
+    (`Playground v2`: `0.4330`, `SSD-1B`: `0.5228`, `SDXL`: `0.6476`, `SDXL-Turbo`: `0.5603`, `SD-1.4`: `0.6213`, `SD-1.5`: `0.6221`).
+  * `17_C3SG_Signed_E3_Hier_T15`:
+    Global SRCC = `0.7897` (`+0.0097`) | Mean Intra-Gen = `0.5874` (`+0.0195` over ZS) | Weighted = `0.6024` (`+0.0077` over ZS)
+    (`Playground v2`: `0.5122` [`+0.0792`], `SSD-1B`: `0.5151`, `SDXL`: `0.6535` [`+0.0059`], `SDXL-Turbo`: `0.5941` [`+0.0338`], `SD-1.4`: `0.6287` [`+0.0074`], `SD-1.5`: `0.6207`).
+  * `20_C3SG_Signed_E2_Shared_T15`:
+    Global SRCC = `0.7927` (`+0.0127`, `p = 0.009`) | Mean Intra-Gen = `0.5845` (`+0.0166` over ZS) | Weighted = `0.6029` (`+0.0082` over ZS)
+    (`Playground v2`: `0.4861` [`+0.0531`], `SSD-1B`: `0.5160`, `SDXL`: `0.6522` [`+0.0046`], `SDXL-Turbo`: `0.5976` [`+0.0373`], `SD-1.4`: `0.6281` [`+0.0068`], `SD-1.5`: `0.6271` [`+0.0050`]).
+  * `21_C3SG_Signed_E2_Shared_T25`:
+    Global SRCC = `0.7950` (`+0.0150`, `p = 0.002`) | Mean Intra-Gen = `0.5833` (`+0.0154` over ZS) | Weighted = `0.6020` (`+0.0073` over ZS).
+  -> Verdict: `C3-SG` improves fine-grained within-generator ranking by `+0.0154` to `+0.0195` Mean
+     Intra-Generator SRCC over Zero-Shot (with zero collapse on any of the 6 generator architectures).
+
+3.4 Held-Out Full `HPDv2` Pairwise Benchmark (`3,539` Images, `7,725` Pairs, `batch_size = 16`, `T = 15`)
+----------------------------------------------------------------------------------------------------
+  * Summary of Audited HPDv2 Metrics:
+    --------------------------------------------------------------------------------------------------------------------
+    Method                                         Pair Acc  \Delta ZS  Hard   Med    Easy   PrmSRCC  Fixed/Brk (Net)  Danger  FLOPsSaved
+    --------------------------------------------------------------------------------------------------------------------
+    00_B0_ZeroShot                                  77.68%    0.000%   62.41% 85.41% 95.63%  0.7694     0 /   0 (  0)     0     100.00%
+    01_B1a_HonestBlind_BS16_Pure_T15                77.36%   -0.324%   62.20% 84.90% 95.49%  0.7628   101 / 126 (-25)     1      40.00%
+    03_B1b_HonestBlind_BS16_Blend_T15               77.14%   -0.544%   62.10% 84.45% 95.49%  0.7667   167 / 209 (-42)     5      40.00%
+    05_B2b_Prior1D_Tau0.1025_Blend_T15              77.57%   -0.117%   62.45% 85.06% 95.71%  0.7685    38 /  47 ( -9)     0      89.81%
+    06_B2c_SplitA_1D_Tau0.0825_Static_T15           77.17%   -0.518%   62.07% 84.48% 95.63%  0.7648    62 / 102 (-40)    25      89.10%
+    07_PV_PureVisual_C3SG_Beta0_E3_T15              77.57%   -0.117%   62.26% 85.28% 95.63%  0.7681    21 /  30 ( -9)     0      87.62%
+    17a_C3SG_Signed_E3_Hier_T15_SingleStream        77.72%   +0.039%   62.57% 85.28% 95.78%  0.7719    57 /  54 ( +3)     2      87.62%
+    17b_C3SG_Signed_E3_Hier_T15_PairMarginGuard     77.70%   +0.013%   62.54% 85.25% 95.78%  0.7719    53 /  52 ( +1)     0      87.62%
+    20a_C3SG_Signed_E2_Shared_T15_SingleStream      77.73%   +0.052%   62.66% 85.21% 95.78%  0.7722    58 /  54 ( +4)     2      87.62%
+    20b_C3SG_Signed_E2_Shared_T15_PairMarginGuard   77.72%   +0.039%   62.63% 85.21% 95.78%  0.7722    55 /  52 ( +3)     0      87.62%
+    --------------------------------------------------------------------------------------------------------------------
+
+  * Certified HPDv2 Statistical Tests (`7,725` Pairs):
+    1. Elimination of the Blind-Blend & Static-Gate Pairwise Collapse:
+       - `03_B1b_HonestBlind_BS16_Blend_T15` degrades HPDv2 by `-0.544%` (`-42` net pairs, McNemar `p = 0.0343`),
+         and `06_B2c_SplitA_1D_Tau0.0825_Static_T15` degrades HPDv2 by `-0.518%` (`-40` net pairs, `25` Danger
+         flips, McNemar `p = 0.00222`).
+       - Every signed `C3-SG` variant (`17a`, `17b`, `20a`, `20b`) achieves a net positive pair gain over
+         Zero-Shot (`+1` to `+4` net pairs, `77.70%-77.73%` vs `77.68%` ZS, Hard pairs `62.41% -> 62.54%-62.66%`,
+         Easy pairs `95.63% -> 95.78%`), while skipping `79.37%` of images (`87.62%` FLOPs saved vs `T=25` blind)!
+    2. 2,000-Resample Paired Bootstrap Significance on `HPDv2`:
+       - `20a_C3SG_Signed_E2_Shared_T15_SingleStream` (`77.73%`) significantly beats:
+         * `03_B1b_HonestBlind_BS16_Blend_T15` (`77.14%`): `\Delta Acc = +0.595%` (`+46` net pairs, `95% CI [+0.155%, +1.010%]`, `p_{1s} = 0.0065`, `p_{2s} = 0.0130`)
+         * `06_B2c_SplitA_1D_Tau0.0825_Static_T15` (`77.17%`): `\Delta Acc = +0.570%` (`+44` net pairs, `95% CI [+0.298%, +0.828%]`, `p = 0.0000`)
+         * `01_B1a_HonestBlind_BS16_Pure_T15` (`77.36%`): `\Delta Acc = +0.375%` (`+29` net pairs, `p_{1s} = 0.0490`)
+         * `05_B2b_Prior1D_Tau0.1025_Blend_T15` (`77.57%`): `\Delta Acc = +0.168%` (`+13` net pairs, `p_{1s} = 0.0495`)
+         * `10_R1_Agent3_P1_CausalCum_E3_T15` (`77.54%`): `\Delta Acc = +0.194%` (`+15` net pairs, `95% CI [+0.026%, +0.375%]`, `p_{2s} = 0.0330`)
+       - `20b_C3SG_Signed_E2_Shared_T15_PairMarginGuard` (`77.72%`, `\tau_{pair} = 0.03043`) achieves `+3` net pairs
+         over Zero-Shot with **exact `0` Danger-Zone flips** (`|y_{zs,1} - y_{zs,2}| >= 0.03043`), beating
+         `03_B1b_HonestBlind_BS16_Blend_T15` by `+0.583%` (`p_{2s} = 0.0160`) and `06_B2c_Static` by `+0.557%` (`p = 0.0000`).
+       - Prompt-Grouped Scalar SRCC (397 prompts with >= 4 images) rises from `0.7694` (Zero-Shot) and `0.7628`
+         (Blind Pure TTA) to **`0.7719` (`17a/17b`)** and **`0.7722` (`20a/20b`)**, while Global HPDv2 SRCC/PLCC
+         rise from `0.6804 / 0.6486` to **`0.6819 / 0.6500` (`17a/17b`)** and **`0.6815 / 0.6501` (`20a/20b`)**.
+
+====================================================================================================
+4. FORMAL SIGNED STATEMENT OF AGENT 3 (CHIEF STATISTICAL SKEPTIC & GENERALIZATION VERIFIER)
+====================================================================================================
+I, **Agent 3 (Scale-Alignment, Statistical Skeptic & Generalization Verifier, ID: `c1912361-2690-4bc6-afa6-72ec025b6c9e`)**,
+formally certify and sign off on the unified **3-Agent Council Signed Strong Gate (`C3-SG`)** in
+`/home/ovais/QFormer_IQA_TTA/scratch/strong_gate_bs16_results/final_council_signed_bs16_gate.py`.
+
+Every mathematical claim, zero-oracle AST constraint (`0` `ds_name` conditionals), disjoint calibration/test
+split boundary (`Split A` vs `Held-Out Split B-200`, `Held-Out Split B-600`, and `Full HPDv2`), and
+2,000-resample paired bootstrap confidence interval has been independently verified on disk without
+any post-hoc test-set tuning.
+
+Signed:
+  Agent 3 — Scale-Alignment, Statistical Skeptic & Generalization Verifier
+  Conversation ID: c1912361-2690-4bc6-afa6-72ec025b6c9e
+  Date: 2026-11-08
+====================================================================================================

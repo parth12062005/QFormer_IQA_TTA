@@ -1,0 +1,14 @@
+split,stage,pair_acc_pct,hard_acc_pct,med_acc_pct,easy_acc_pct,prompt_srcc,global_srcc,global_plcc
+"HPDv2 (800 images, 1691 pairs)",00_Visual_Zero_Shot (pred_zs),79.18,63.24,88.01,97.23,0.7789,0.7179,0.6829
+"HPDv2 (800 images, 1691 pairs)",01_Standalone_128D_Cosine (s_cos),79.72,63.52,88.87,97.58,0.7868,0.7067,0.6497
+"HPDv2 (800 images, 1691 pairs)",02_Step00_Blend,79.18,62.96,88.15,97.58,0.7862,0.7255,0.6916
+"HPDv2 (800 images, 1691 pairs)",TTA_BS64 (lr=1e-3)_Step01,79.07,63.1,87.86,97.23,0.7778,0.7213,0.6874
+"HPDv2 (800 images, 1691 pairs)",TTA_BS64 (lr=1e-3)_Step05,79.01,62.82,87.86,97.58,0.7795,0.7269,0.6964
+"HPDv2 (800 images, 1691 pairs)",TTA_BS64 (lr=1e-3)_Step10,78.95,62.68,87.86,97.58,0.7776,0.7284,0.7009
+"HPDv2 (800 images, 1691 pairs)",TTA_BS64 (lr=1e-3)_Step15,78.95,62.68,88.01,97.23,0.7799,0.7269,0.7024
+"HPDv2 (800 images, 1691 pairs)",TTA_BS64 (lr=1e-3)_Step25,79.01,63.1,87.57,97.58,0.7791,0.7191,0.7008
+"HPDv2 (800 images, 1691 pairs)",TTA_BS1 (lr=1e-3)_Step01,78.95,62.54,88.01,97.58,0.7823,0.7232,0.6941
+"HPDv2 (800 images, 1691 pairs)",TTA_BS1 (lr=1e-3)_Step05,78.83,61.69,88.44,97.92,0.7886,0.7296,0.715
+"HPDv2 (800 images, 1691 pairs)",TTA_BS1 (lr=1e-3)_Step10,78.95,61.55,88.87,97.92,0.7888,0.7258,0.7173
+"HPDv2 (800 images, 1691 pairs)",TTA_BS1 (lr=1e-3)_Step15,78.95,61.69,89.02,97.23,0.7894,0.7191,0.7088
+"HPDv2 (800 images, 1691 pairs)",TTA_BS1 (lr=1e-3)_Step25,78.24,61.27,87.72,97.23,0.7873,0.7093,0.6931

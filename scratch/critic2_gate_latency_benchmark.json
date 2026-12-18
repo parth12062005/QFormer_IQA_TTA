@@ -1,0 +1,154 @@
+{
+  "B_1": {
+    "batch_size": 1,
+    "T_ZS_ms": 28.47376826684922,
+    "T_ZS_ms_per_img": 28.47376826684922,
+    "T_TTA_1step_ms": 67.35424123704433,
+    "T_TTA_1step_ms_per_img": 67.35424123704433,
+    "T_TTA_5step_ms": 365.8239870642622,
+    "T_TTA_5step_ms_per_img": 365.8239870642622,
+    "5pct_budget_ms": 18.291199353213113,
+    "gates": {
+      "SVD_Spectral_Entropy_Naive": {
+        "ms": 1.448879037052393,
+        "ms_per_img": 1.448879037052393,
+        "pct": 0.3960590579856855,
+        "verdict": "PASS",
+        "peak_vram_mb": 839.17578125,
+        "delta_vram_mb": 1.03662109375
+      },
+      "SVD_Spectral_Entropy_Fast": {
+        "ms": 0.7454897789284587,
+        "ms_per_img": 0.7454897789284587,
+        "pct": 0.20378373351376292,
+        "verdict": "PASS",
+        "peak_vram_mb": 838.16015625,
+        "delta_vram_mb": 0.02099609375
+      },
+      "Query_Dispersion_Variance": {
+        "ms": 0.05289875902235508,
+        "ms_per_img": 0.05289875902235508,
+        "pct": 0.014460166881583589,
+        "verdict": "PASS",
+        "peak_vram_mb": 838.3271484375,
+        "delta_vram_mb": 0.18798828125
+      },
+      "ZScore_Discrepancy": {
+        "ms": 0.015459377318620682,
+        "ms_per_img": 0.015459377318620682,
+        "pct": 0.004225905863276543,
+        "verdict": "PASS",
+        "peak_vram_mb": 838.1396484375,
+        "delta_vram_mb": 0.00048828125
+      },
+      "Relative_Rank_Inversion": {
+        "ms": 0.012873122468590736,
+        "ms_per_img": 0.012873122468590736,
+        "pct": 0.0035189388678138777,
+        "verdict": "PASS",
+        "peak_vram_mb": 838.1396484375,
+        "delta_vram_mb": 0.00048828125
+      },
+      "Mahalanobis_AE50": {
+        "ms": 0.09657170157879591,
+        "ms_per_img": 0.09657170157879591,
+        "pct": 0.026398406062375486,
+        "verdict": "PASS",
+        "peak_vram_mb": 838.1416015625,
+        "delta_vram_mb": 0.00244140625
+      },
+      "Step0_Aspect_Recon_Pure": {
+        "ms": 0.13761651702225208,
+        "ms_per_img": 0.13761651702225208,
+        "pct": 0.03761823223420223,
+        "verdict": "PASS",
+        "peak_vram_mb": 838.142578125,
+        "delta_vram_mb": 0.00341796875
+      },
+      "Step0_Aspect_Recon_HeadFwd": {
+        "ms": 1.0510211996734142,
+        "ms_per_img": 1.0510211996734142,
+        "pct": 0.287302428719303,
+        "verdict": "PASS",
+        "peak_vram_mb": 839.37744140625,
+        "delta_vram_mb": 1.23828125
+      }
+    }
+  },
+  "B_64": {
+    "batch_size": 64,
+    "T_ZS_ms": 39.17915547111382,
+    "T_ZS_ms_per_img": 0.6121743042361535,
+    "T_TTA_1step_ms": 85.10916039347649,
+    "T_TTA_1step_ms_per_img": 1.32983063114807,
+    "T_TTA_5step_ms": 441.0714896706243,
+    "T_TTA_5step_ms_per_img": 6.891742026103505,
+    "5pct_budget_ms": 22.053574483531218,
+    "gates": {
+      "SVD_Spectral_Entropy_Naive": {
+        "ms": 70.66812058910728,
+        "ms_per_img": 1.1041893842048012,
+        "pct": 16.021919857454307,
+        "verdict": "FAIL",
+        "peak_vram_mb": 985.068359375,
+        "delta_vram_mb": 6.9501953125
+      },
+      "SVD_Spectral_Entropy_Fast": {
+        "ms": 0.4144456796348095,
+        "ms_per_img": 0.006475713744293898,
+        "pct": 0.09396337993741151,
+        "verdict": "PASS",
+        "peak_vram_mb": 979.146484375,
+        "delta_vram_mb": 1.0283203125
+      },
+      "Query_Dispersion_Variance": {
+        "ms": 0.06611523684114218,
+        "ms_per_img": 0.0010330505756428465,
+        "pct": 0.01498968724786872,
+        "verdict": "PASS",
+        "peak_vram_mb": 990.1259765625,
+        "delta_vram_mb": 12.0078125
+      },
+      "ZScore_Discrepancy": {
+        "ms": 0.21261111833155155,
+        "ms_per_img": 0.003322048723930493,
+        "pct": 0.048203323794589754,
+        "verdict": "PASS",
+        "peak_vram_mb": 978.12109375,
+        "delta_vram_mb": 0.0029296875
+      },
+      "Relative_Rank_Inversion": {
+        "ms": 0.2259118016809225,
+        "ms_per_img": 0.003529871901264414,
+        "pct": 0.051218862921660384,
+        "verdict": "PASS",
+        "peak_vram_mb": 978.12060546875,
+        "delta_vram_mb": 0.00244140625
+      },
+      "Mahalanobis_AE50": {
+        "ms": 0.23431416135281324,
+        "ms_per_img": 0.003661158771137707,
+        "pct": 0.053123851085408014,
+        "verdict": "PASS",
+        "peak_vram_mb": 978.265625,
+        "delta_vram_mb": 0.1474609375
+      },
+      "Step0_Aspect_Recon_Pure": {
+        "ms": 0.15115583781152964,
+        "ms_per_img": 0.0023618099658051506,
+        "pct": 0.03427014471608835,
+        "verdict": "PASS",
+        "peak_vram_mb": 978.265625,
+        "delta_vram_mb": 0.1474609375
+      },
+      "Step0_Aspect_Recon_HeadFwd": {
+        "ms": 1.1179632972925901,
+        "ms_per_img": 0.01746817652019672,
+        "pct": 0.2534653278377714,
+        "verdict": "PASS",
+        "peak_vram_mb": 1002.8681640625,
+        "delta_vram_mb": 24.75
+      }
+    }
+  }
+}

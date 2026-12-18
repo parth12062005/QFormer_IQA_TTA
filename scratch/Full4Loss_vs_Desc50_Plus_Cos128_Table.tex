@@ -1,0 +1,148 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper, landscape, margin=0.45in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\pagenumbering{gobble}
+
+\definecolor{headerbg}{RGB}{24, 43, 73}
+\definecolor{rowhighlight}{RGB}{235, 245, 255}
+\definecolor{gainpos}{RGB}{0, 115, 55}
+\definecolor{gainneg}{RGB}{180, 30, 30}
+
+\begin{document}
+
+\vspace*{0.1in}
+\begin{center}
+    {\Large \textbf{Unified Head-to-Head Comparison: \texttt{00\_Full\_4Loss} vs.\ \texttt{09\_Desc50\_Plus\_Cos128}}}\\[4pt]
+    {\small
+    \textbf{\texttt{00\_Full\_4Loss}}: $\mathcal{L}_{\text{TTA}} = 1.00\,\mathcal{L}_{\text{Desc50}} + 0.20\,\mathcal{L}_{\text{ITC}} + 0.40\,\mathcal{L}_{\text{PriorMSE}} + 0.15\,\mathcal{L}_{\text{Cos128}}$ \quad|\quad
+    \textbf{\texttt{09\_Desc50\_Plus\_Cos128}}: $\mathcal{L}_{\text{TTA}} = 1.00\,\mathcal{L}_{\text{Desc50}} + 0.15\,\mathcal{L}_{\text{Cos128}}$ ($\mathcal{L}_{\text{ITC}}=0,\;\mathcal{L}_{\text{PriorMSE}}=0$)
+    }
+\end{center}
+\vspace{0.08in}
+
+\renewcommand{\arraystretch}{1.32}
+\setlength{\tabcolsep}{4.2pt}
+
+\begin{center}
+\scriptsize
+\begin{tabular}{llcccccccccccc}
+\toprule
+\rowcolor{headerbg}
+\textcolor{white}{\textbf{Dataset (Final Step)}} &
+\textcolor{white}{\textbf{Loss Variant}} &
+\textcolor{white}{\textbf{Zero-Shot}} &
+\textcolor{white}{\textbf{Step 0}} &
+\textcolor{white}{\textbf{Step 5}} &
+\textcolor{white}{\textbf{Step 10}} &
+\textcolor{white}{\textbf{Step 15}} &
+\textcolor{white}{\textbf{Step 20}} &
+\textcolor{white}{\textbf{Step 25}} &
+\textcolor{white}{\textbf{Final TTA (S42)}} &
+\textcolor{white}{\textbf{Gain vs.\ ZS}} &
+\textcolor{white}{\textbf{5-Seed Mean$\pm$Std}} &
+\textcolor{white}{\textbf{5-Seed Gain}} &
+\textcolor{white}{\textbf{$\Delta$ (Desc50+Cos128 $-$ Full)}} \\
+\midrule
+
+\textbf{AGHI-QA (800)} (@25)
+& \texttt{00\_Full\_4Loss}
+& 0.5253/0.5355 & 0.5548/0.5706 & 0.5598/0.5766 & 0.5640/0.5809 & 0.5706/0.5858 & 0.5766/0.5896 & 0.5806/0.5905
+& 0.5806/0.5905 & +0.0553/+0.0550 & 0.5809$\pm$.0026 / 0.5915$\pm$.0028 & +0.0565/+0.0570 & --- \\
+
+\rowcolor{rowhighlight}
+\textbf{AGHI-QA (800)} (@25)
+& \textbf{\texttt{09\_Desc50\_Plus\_Cos128}}
+& 0.5253/0.5355 & 0.5548/0.5706 & 0.5600/0.5769 & 0.5648/0.5820 & 0.5707/0.5872 & 0.5785/0.5921 & \textbf{0.5819/0.5928}
+& \textbf{0.5819/0.5928} & \textbf{+0.0566/+0.0573} & \textbf{0.5821$\pm$.0026 / 0.5928$\pm$.0035} & \textbf{+0.0577/+0.0583}
+& \textcolor{gainpos}{\textbf{+0.0013/+0.0023 (S42) \;|\; +0.0012/+0.0013 (5S)}} \\
+\midrule
+
+\textbf{Q-Eval-Sub (500)} (@25)
+& \texttt{00\_Full\_4Loss}
+& 0.3972/0.4041 & 0.4118/0.4154 & 0.4169/0.4205 & 0.4214/0.4254 & 0.4279/0.4328 & 0.4352/0.4423 & 0.4445/0.4522
+& 0.4445/0.4522 & +0.0473/+0.0481 & 0.4361$\pm$.0038 / 0.4450$\pm$.0040 & +0.0419/+0.0428 & --- \\
+
+\rowcolor{rowhighlight}
+\textbf{Q-Eval-Sub (500)} (@25)
+& \textbf{\texttt{09\_Desc50\_Plus\_Cos128}}
+& 0.3972/0.4041 & 0.4118/0.4154 & 0.4167/0.4211 & 0.4205/0.4271 & 0.4285/0.4365 & 0.4394/0.4474 & \textbf{0.4464/0.4554}
+& \textbf{0.4464/0.4554} & \textbf{+0.0492/+0.0513} & \textbf{0.4380$\pm$.0023 / 0.4490$\pm$.0027} & \textbf{+0.0438/+0.0468}
+& \textcolor{gainpos}{\textbf{+0.0019/+0.0032 (S42) \;|\; +0.0019/+0.0040 (5S)}} \\
+\midrule
+
+\textbf{HPDv2 (800 Pairs)} (@15)
+& \texttt{00\_Full\_4Loss}
+& 79.18\% & 79.07\% & 79.36\% & 80.01\% & 80.07\% & 79.72\% & 79.24\%
+& 80.07\% & +0.89\% & 79.61\% $\pm$ 0.18\% & +0.39\% & --- \\
+
+\rowcolor{rowhighlight}
+\textbf{HPDv2 (800 Pairs)} (@15)
+& \textbf{\texttt{09\_Desc50\_Plus\_Cos128}}
+& 79.18\% & 79.07\% & 79.78\% & 80.19\% & \textbf{80.25\%} & \textbf{80.31\%} & 80.07\%
+& \textbf{80.25\%} & \textbf{+1.07\%} & \textbf{79.63\% $\pm$ 0.15\%} & \textbf{+0.41\%}
+& \textcolor{gainpos}{\textbf{+0.18\% (@15) / +0.59\% (@20) \;|\; +0.02\% (5S)}} \\
+\midrule
+
+\textbf{AGIQA-3K (800)} (@20)
+& \texttt{00\_Full\_4Loss}
+& 0.8293/0.8382 & 0.8415/0.8546 & 0.8421/0.8568 & 0.8425/0.8587 & 0.8434/0.8610 & \textbf{0.8433/0.8626} & 0.8415/0.8617
+& \textbf{0.8433/0.8626} & \textbf{+0.0140/+0.0244} & \textbf{0.8419$\pm$.0006 / 0.8636$\pm$.0012} & \textbf{+0.0129/+0.0238} & --- \\
+
+\rowcolor{rowhighlight}
+\textbf{AGIQA-3K (800)} (@20)
+& \textbf{\texttt{09\_Desc50\_Plus\_Cos128}}
+& 0.8293/0.8382 & 0.8415/0.8546 & 0.8415/0.8562 & 0.8419/0.8578 & 0.8418/0.8594 & 0.8418/0.8611 & \textbf{0.8416/0.8627}
+& 0.8418/0.8611 & +0.0125/+0.0229 & 0.8407$\pm$.0009 / 0.8621$\pm$.0010 & +0.0116/+0.0223
+& \textcolor{gainneg}{$-$0.0015/$-$0.0015 (S42) \;|\; $-$0.0012/$-$0.0015 (5S)} \\
+\midrule
+
+\textbf{AGIQA-20K (1320)} (@25)
+& \texttt{00\_Full\_4Loss}
+& 0.7609/0.7719 & 0.7688/0.7851 & 0.7707/0.7879 & 0.7726/0.7903 & 0.7751/0.7931 & 0.7772/0.7949 & \textbf{0.7785/0.7956}
+& \textbf{0.7785/0.7956} & \textbf{+0.0176/+0.0237} & \textbf{0.7748$\pm$.0026 / 0.7928$\pm$.0025} & \textbf{+0.0153/+0.0207} & --- \\
+
+\rowcolor{rowhighlight}
+\textbf{AGIQA-20K (1320)} (@25)
+& \textbf{\texttt{09\_Desc50\_Plus\_Cos128}}
+& 0.7609/0.7719 & 0.7688/0.7851 & 0.7692/0.7868 & 0.7689/0.7880 & 0.7690/0.7893 & 0.7692/0.7900 & 0.7680/0.7894
+& 0.7680/0.7894 & +0.0071/+0.0175 & 0.7729$\pm$.0028 / 0.7911$\pm$.0021 & +0.0134/+0.0189
+& \textcolor{gainneg}{$-$0.0105/$-$0.0062 (S42) \;|\; $-$0.0019/$-$0.0017 (5S)} \\
+\midrule
+\midrule
+
+\textbf{Full-32K Ep2: AGHI-QA (800)} (Pure)
+& \texttt{00\_Full\_4Loss}
+& 0.5480/0.5411 & 0.5480/0.5411 & 0.5570/0.5517 & 0.5624/0.5585 & 0.5656/0.5626 & 0.5677/0.5654 & 0.5671/0.5659
+& 0.5678/0.5659 & +0.0198/+0.0248 & --- & --- & --- \\
+
+\rowcolor{rowhighlight}
+\textbf{Full-32K Ep2: AGHI-QA (800)} (Pure)
+& \textbf{\texttt{09\_Desc50\_Plus\_Cos128}}
+& 0.5480/0.5411 & 0.5480/0.5411 & 0.5595/0.5557 & 0.5682/0.5664 & 0.5734/0.5724 & 0.5759/0.5750 & \textbf{0.5753/0.5736}
+& \textbf{0.5764/0.5753} & \textbf{+0.0284/+0.0342} & --- & ---
+& \textcolor{gainpos}{\textbf{+0.0086 / +0.0094}} \\
+\midrule
+
+\textbf{Full-32K Ep2: AGIQA-20K (800)} (Pure)
+& \texttt{00\_Full\_4Loss}
+& 0.7914/0.7983 & 0.7914/0.7983 & 0.7915/0.8017 & 0.7919/0.8039 & 0.7915/0.8049 & 0.7899/0.8045 & 0.7829/0.7981
+& 0.7829/0.7981 & $-$0.0084/$-$0.0002 & --- & --- & --- \\
+
+\rowcolor{rowhighlight}
+\textbf{Full-32K Ep2: AGIQA-20K (800)} (Pure)
+& \textbf{\texttt{09\_Desc50\_Plus\_Cos128}}
+& 0.7914/0.7983 & 0.7914/0.7983 & 0.7924/0.8013 & 0.7929/0.8036 & 0.7933/0.8046 & 0.7932/0.8051 & \textbf{0.7932/0.8057}
+& \textbf{0.7932/0.8057} & \textbf{+0.0018/+0.0074} & --- & ---
+& \textcolor{gainpos}{\textbf{+0.0103 / +0.0076}} \\
+
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

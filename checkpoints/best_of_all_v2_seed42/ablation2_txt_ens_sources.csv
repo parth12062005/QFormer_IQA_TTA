@@ -1,0 +1,31 @@
+dataset,source,standalone_srcc,standalone_plcc,gated_blend_srcc,gated_blend_plcc,delta_blend_srcc,delta_blend_plcc,rel_gain_blend_srcc_pct
+AGHI-QA (800),M0_Zero_Shot_Visual (pred_zs),0.5252,0.533,0.5252,0.533,0.0,0.0,0.0
+AGHI-QA (800),"S1_Direct_TextReg_PT1 (regressor_text on gen_answer, w=0.35)",0.455,0.4724,0.5554,0.5675,0.0302,0.0344,5.75
+AGHI-QA (800),"S2_BERT_CLS_Gallery_Retrieval (Top-10 Softmax on 3K EvalMI, w=0.25)",0.45,0.4597,0.5495,0.5605,0.0242,0.0274,4.61
+AGHI-QA (800),"S3_Direct_TextReg_4Desc (regressor_text on 4-Aspect LLaMA, w=0.20)",0.2048,0.2002,0.5363,0.5407,0.011,0.0077,2.1
+AGHI-QA (800),"S4_AE50_4x50D_Gallery_Retrieval (Top-15 Softmax on AE-50, w=0.20)",0.1966,0.2316,0.5308,0.5443,0.0056,0.0113,1.06
+AGHI-QA (800),LOO_Minus_S1 (0.40*S2 + 0.30*S3 + 0.30*S4),0.425,0.4538,0.5458,0.556,0.0205,0.0229,3.91
+AGHI-QA (800),LOO_Minus_S2 (0.47*S1 + 0.27*S3 + 0.26*S4),0.4647,0.4931,0.55,0.5607,0.0247,0.0277,4.71
+AGHI-QA (800),LOO_Minus_S3 (0.44*S1 + 0.31*S2 + 0.25*S4),0.471,0.4965,0.5519,0.5645,0.0267,0.0315,5.08
+AGHI-QA (800),LOO_Minus_S4 (0.44*S1 + 0.31*S2 + 0.25*S3),0.4729,0.4868,0.5508,0.5612,0.0256,0.0282,4.87
+AGHI-QA (800),All4_Full_txt_ens (0.35*S1 + 0.25*S2 + 0.20*S3 + 0.20*S4),0.4788,0.5029,0.5509,0.5614,0.0257,0.0283,4.89
+AGIQA-20K (1320),M0_Zero_Shot_Visual (pred_zs),0.7595,0.7735,0.7595,0.7735,0.0,0.0,0.0
+AGIQA-20K (1320),"S1_Direct_TextReg_PT1 (regressor_text on gen_answer, w=0.35)",0.5582,0.6045,0.7656,0.7815,0.0061,0.0079,0.8
+AGIQA-20K (1320),"S2_BERT_CLS_Gallery_Retrieval (Top-10 Softmax on 3K EvalMI, w=0.25)",0.5539,0.6125,0.7647,0.7818,0.0053,0.0083,0.69
+AGIQA-20K (1320),"S3_Direct_TextReg_4Desc (regressor_text on 4-Aspect LLaMA, w=0.20)",0.2939,0.3412,0.7595,0.7712,0.0001,-0.0023,0.01
+AGIQA-20K (1320),"S4_AE50_4x50D_Gallery_Retrieval (Top-15 Softmax on AE-50, w=0.20)",0.4455,0.4913,0.756,0.7703,-0.0035,-0.0033,-0.45
+AGIQA-20K (1320),LOO_Minus_S1 (0.40*S2 + 0.30*S3 + 0.30*S4),0.6146,0.6744,0.7649,0.78,0.0054,0.0064,0.72
+AGIQA-20K (1320),LOO_Minus_S2 (0.47*S1 + 0.27*S3 + 0.26*S4),0.6205,0.6709,0.7657,0.7801,0.0062,0.0066,0.82
+AGIQA-20K (1320),LOO_Minus_S3 (0.44*S1 + 0.31*S2 + 0.25*S4),0.6038,0.6558,0.7656,0.7816,0.0061,0.008,0.81
+AGIQA-20K (1320),LOO_Minus_S4 (0.44*S1 + 0.31*S2 + 0.25*S3),0.584,0.6382,0.7658,0.7812,0.0063,0.0077,0.84
+AGIQA-20K (1320),All4_Full_txt_ens (0.35*S1 + 0.25*S2 + 0.20*S3 + 0.20*S4),0.618,0.6715,0.7659,0.7811,0.0064,0.0076,0.85
+Q-Eval (500),M0_Zero_Shot_Visual (pred_zs),0.3848,0.3951,0.3848,0.3951,0.0,-0.0,0.0
+Q-Eval (500),"S1_Direct_TextReg_PT1 (regressor_text on gen_answer, w=0.35)",0.2281,0.2279,0.3977,0.4074,0.0129,0.0123,3.34
+Q-Eval (500),"S2_BERT_CLS_Gallery_Retrieval (Top-10 Softmax on 3K EvalMI, w=0.25)",0.249,0.2349,0.3962,0.4081,0.0114,0.013,2.95
+Q-Eval (500),"S3_Direct_TextReg_4Desc (regressor_text on 4-Aspect LLaMA, w=0.20)",0.2805,0.273,0.4115,0.4208,0.0267,0.0257,6.93
+Q-Eval (500),"S4_AE50_4x50D_Gallery_Retrieval (Top-15 Softmax on AE-50, w=0.20)",0.2589,0.2406,0.3951,0.4003,0.0103,0.0051,2.67
+Q-Eval (500),LOO_Minus_S1 (0.40*S2 + 0.30*S3 + 0.30*S4),0.3671,0.3616,0.4056,0.4151,0.0207,0.02,5.38
+Q-Eval (500),LOO_Minus_S2 (0.47*S1 + 0.27*S3 + 0.26*S4),0.3522,0.3509,0.4057,0.4148,0.0209,0.0197,5.43
+Q-Eval (500),LOO_Minus_S3 (0.44*S1 + 0.31*S2 + 0.25*S4),0.2994,0.2993,0.4002,0.4108,0.0153,0.0157,3.98
+Q-Eval (500),LOO_Minus_S4 (0.44*S1 + 0.31*S2 + 0.25*S3),0.2993,0.2946,0.403,0.4127,0.0182,0.0176,4.73
+Q-Eval (500),All4_Full_txt_ens (0.35*S1 + 0.25*S2 + 0.20*S3 + 0.20*S4),0.3454,0.3406,0.4043,0.4138,0.0195,0.0187,5.06

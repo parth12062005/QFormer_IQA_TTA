@@ -1,0 +1,899 @@
+\documentclass[aspectratio=169,10pt,xcolor={table,xcdraw}]{beamer}
+
+% ============================================================================
+% PACKAGES & THEME SETUP
+% ============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts,bm,mathtools}
+\usepackage{booktabs,multirow,tabularx,array}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing,shapes.geometric}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% Beamer Theme & Navigation
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=5mm, text margin right=5mm}
+
+% ============================================================================
+% PUBLICATION-GRADE COLOR PALETTE
+% ============================================================================
+\definecolor{panelbg}{RGB}{246, 248, 250}
+\definecolor{panelborder}{RGB}{60, 65, 75}
+\definecolor{slateqf}{RGB}{82, 103, 133}
+\definecolor{qrouterbg}{RGB}{203, 213, 225}
+\definecolor{tealmeta}{RGB}{52, 142, 135}
+\definecolor{coralnode}{RGB}{236, 112, 99}
+\definecolor{goldsae}{RGB}{228, 168, 74}
+\definecolor{purplenode}{RGB}{88, 86, 148}
+\definecolor{galleryfill}{RGB}{206, 214, 224}
+\definecolor{concatbg}{RGB}{216, 222, 230}
+\definecolor{loss1bg}{RGB}{249, 231, 198}
+\definecolor{loss2bg}{RGB}{220, 228, 238}
+\definecolor{loss3bg}{RGB}{250, 215, 210}
+\definecolor{loss4bg}{RGB}{204, 232, 229}
+\definecolor{navyheader}{RGB}{26, 43, 76}
+
+\setbeamercolor{palette primary}{bg=navyheader,fg=white}
+\setbeamercolor{palette secondary}{bg=slateqf,fg=white}
+\setbeamercolor{palette tertiary}{bg=tealmeta,fg=white}
+\setbeamercolor{structure}{fg=navyheader}
+\setbeamercolor{frametitle}{bg=navyheader,fg=white}
+\setbeamercolor{title}{bg=navyheader,fg=white}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+
+% Custom Styled Boxes for Slides
+\newtcolorbox{mathcard}[2][slateqf]{
+    colback=panelbg,
+    colframe=#1,
+    fonttitle=\sffamily\bfseries\footnotesize,
+    title={#2},
+    arc=2pt,
+    boxrule=0.8pt,
+    left=4pt, right=4pt, top=3pt, bottom=3pt,
+    halign=flush left,
+    halign title=flush left,
+    before upper={\setlength{\abovedisplayskip}{2pt}\setlength{\belowdisplayskip}{2pt}%
+        \setlength{\abovedisplayshortskip}{1pt}\setlength{\belowdisplayshortskip}{1pt}}
+}
+
+% Folder holding the qualitative Top-10 grid images (relative to this .tex)
+\newcommand{\griddir}{scratch/top10_cross_datasets_all_categories/}
+
+% ============================================================================
+% TIKZ BASE COMMANDS (Unmodified geometric nodes & paths)
+% ============================================================================
+\tikzset{
+    font=\sffamily,
+    >=Stealth,
+    arrow/.style={->, line width=1.1pt, draw=black!85},
+    dashedarrow/.style={<->, dashed, line width=1.05pt, draw=black!80},
+    gradarrow/.style={->, dashed, line width=1.45pt, draw=coralnode!85!black},
+    vlmbox/.style={draw=black!85, line width=0.95pt, fill=slateqf, text=white, rounded corners=2.5pt, minimum width=1.35cm, minimum height=0.80cm, font=\sffamily\bfseries\small},
+    sae/.style={draw=black!85, line width=0.85pt, fill=goldsae, text=black, rounded corners=8pt, inner xsep=4pt, inner ysep=3pt, minimum width=1.15cm, minimum height=0.56cm, font=\sffamily\scriptsize\bfseries},
+    d50/.style={circle, draw=black!85, line width=0.85pt, fill=purplenode, text=white, inner sep=1pt, minimum size=0.62cm, font=\sffamily\footnotesize\bfseries},
+    dhat/.style={circle, draw=black!85, line width=0.85pt, fill=purplenode, text=white, inner sep=1pt, minimum size=0.68cm, font=\sffamily\footnotesize\bfseries},
+    descbox/.style={draw=black!85, line width=0.85pt, fill=white, rounded corners=1.5pt, inner xsep=5pt, inner ysep=3pt, font=\rmfamily\small},
+    coralbox/.style={draw=black!85, line width=0.95pt, fill=coralnode, text=black, rounded corners=3pt, minimum width=1.75cm, minimum height=0.65cm, font=\sffamily\bfseries\small, align=center},
+    metabox/.style={draw=black!85, line width=0.95pt, fill=tealmeta, text=white, rounded corners=3pt, minimum width=7.4cm, minimum height=0.72cm, font=\sffamily\bfseries\normalsize},
+    concatbox/.style={draw=black!85, line width=0.95pt, fill=concatbg, text=black, rounded corners=3pt, minimum width=6.6cm, minimum height=0.68cm, font=\sffamily\small},
+    mlpbox/.style={draw=black!85, line width=0.85pt, fill=qrouterbg, rounded corners=2.5pt, inner xsep=4pt, inner ysep=2.5pt, font=\rmfamily\scriptsize, align=center},
+    lossbox/.style={draw=black!85, line width=0.95pt, rounded corners=3.5pt, minimum width=6.60cm, minimum height=1.22cm, inner xsep=6pt, inner ysep=4pt, align=center, font=\rmfamily\small},
+    readoutbox/.style={draw=black!85, line width=0.95pt, fill=concatbg, rounded corners=3.5pt, inner xsep=8pt, inner ysep=5pt, align=center, font=\rmfamily\normalsize}
+}
+
+\newcommand{\DiagramOneBase}{
+    \node[font=\rmfamily\bfseries\Large] at (0, 10.55) {Stage 0, 1 \& 2 Workflow Overview (Sequential Pipeline)};
+    \draw[fill=panelbg, draw=panelborder, line width=1.1pt, rounded corners=3.5pt] (-7.75, 3.6) rectangle (7.75, 10.0);
+    \node[align=center, font=\rmfamily\normalsize] (p1_in) at (-6.65, 6.8) {(Prompt,\\Image)};
+    \node[vlmbox] (vlm) at (-5.00, 6.8) {VLM};
+    \draw[arrow] (p1_in) -- (vlm);
+    \coordinate (vlm_out) at (-4.05, 6.8);
+    \draw[line width=1.1pt, draw=black!85] (vlm.east) -- (vlm_out);
+    \draw[line width=1.1pt, draw=black!85] (-4.05, 8.90) -- (-4.05, 4.20);
+    \node[anchor=west, font=\rmfamily\small] (desc_T) at (-3.60, 8.90) {Technical desc};
+    \node[anchor=west, font=\rmfamily\small] (desc_A) at (-3.60, 7.70) {Aesthetic desc};
+    \node[anchor=west, align=left, font=\rmfamily\small] (desc_D) at (-3.60, 6.50) {Generated\\[-2pt]Defect desc};
+    \node[anchor=west, font=\rmfamily\small] (desc_N) at (-3.60, 5.30) {Naturalness};
+    \node[descbox, anchor=west] (desc_O) at (-3.55, 4.20) {Overall desc};
+    \draw[arrow] (-4.05, 8.90) -- (desc_T.west);
+    \draw[arrow] (-4.05, 7.70) -- (desc_A.west);
+    \draw[arrow] (-4.05, 6.50) -- (desc_D.west);
+    \draw[arrow] (-4.05, 5.30) -- (desc_N.west);
+    \draw[arrow] (-4.05, 4.20) -- (desc_O.west);
+    \node[sae] (sae_T) at (1.25, 8.90) {SAE-50};
+    \node[sae] (sae_A) at (1.25, 7.70) {SAE-50};
+    \node[sae] (sae_D) at (1.25, 6.50) {SAE-50};
+    \node[sae] (sae_N) at (1.25, 5.30) {SAE-50};
+    \draw[arrow] (desc_T.east) -- (sae_T.west);
+    \draw[arrow] (desc_A.east) -- (sae_A.west);
+    \draw[arrow] (desc_D.east) -- (sae_D.west);
+    \draw[arrow] (desc_N.east) -- (sae_N.west);
+    \node[font=\rmfamily\fontsize{6.5pt}{7.5pt}\selectfont] at (-0.52, 9.13) {EVA-CLIP (1024)};
+    \node[font=\rmfamily\fontsize{6.5pt}{7.5pt}\selectfont] at (-0.52, 7.93) {EVA-CLIP (1024)};
+    \node[font=\rmfamily\fontsize{6.5pt}{7.5pt}\selectfont] at (-0.52, 6.73) {EVA-CLIP (1024)};
+    \node[font=\rmfamily\fontsize{6.5pt}{7.5pt}\selectfont] at (-0.52, 5.53) {EVA-CLIP (1024)};
+    \node[d50, label={[font=\rmfamily\bfseries\small, inner sep=1pt, yshift=1pt]above:$D_T$}] (d50_T) at (2.68, 8.90) {50};
+    \node[d50, label={[font=\rmfamily\bfseries\small, inner sep=1pt, yshift=1pt]above:$D_A$}] (d50_A) at (2.68, 7.70) {50};
+    \node[d50, label={[font=\rmfamily\bfseries\small, inner sep=1pt, yshift=1pt]above:$D_D$}] (d50_D) at (2.68, 6.50) {50};
+    \node[d50, label={[font=\rmfamily\bfseries\small, inner sep=1pt, yshift=1pt]above:$D_N$}] (d50_N) at (2.68, 5.30) {50};
+    \draw[arrow] (sae_T.east) -- (d50_T.west);
+    \draw[arrow] (sae_A.east) -- (d50_A.west);
+    \draw[arrow] (sae_D.east) -- (d50_D.west);
+    \draw[arrow] (sae_N.east) -- (d50_N.west);
+    \node[circle, draw=black!85, line width=1.05pt, fill=galleryfill, minimum size=2.55cm] (gallery) at (5.00, 7.10) {};
+    \node[font=\rmfamily\bfseries\normalsize] at (5.00, 5.38) {$\mathcal{P}_N$};
+    \node[align=center, font=\rmfamily\footnotesize\itshape] (softmax_label) at (5.00, 9.28) {Softmax retrieval};
+    \draw[->, line width=0.9pt, draw=black!85] (softmax_label.south) -- (gallery.north);
+    \foreach \x/\y in {4.40/7.38, 4.60/7.68, 4.90/7.88, 5.30/7.78, 5.60/7.48, 4.30/6.98, 4.70/7.18, 5.10/7.38,
+        5.40/7.08, 5.70/6.88, 4.40/6.58, 4.80/6.68, 5.20/6.78, 5.50/6.48, 4.70/6.28, 5.10/6.28,
+        4.90/7.08, 4.50/7.18, 5.30/7.38, 5.00/7.68, 4.60/6.78, 5.40/6.68, 4.80/7.48, 5.20/6.48,
+        4.20/7.18, 5.80/7.18, 5.00/8.08, 5.00/6.18, 4.50/7.78, 5.50/7.68, 4.50/6.38, 5.60/6.68} {
+        \fill[slateqf!90!black] (\x, \y) circle (1.25pt);
+    }
+    \draw[arrow] (d50_T.east) -- (gallery.142);
+    \draw[arrow] (d50_A.east) -- (gallery.166);
+    \draw[arrow] (d50_D.east) -- (gallery.194);
+    \draw[arrow] (d50_N.east) -- (gallery.218);
+    \node[font=\rmfamily\bfseries\normalsize, anchor=west] (yhat_T) at (6.75, 8.12) {$\hat{y}_T$};
+    \node[font=\rmfamily\bfseries\normalsize, anchor=west] (yhat_A) at (6.75, 7.42) {$\hat{y}_A$};
+    \node[font=\rmfamily\bfseries\normalsize, anchor=west] (yhat_D) at (6.75, 6.72) {$\hat{y}_D$};
+    \node[font=\rmfamily\bfseries\normalsize, anchor=west] (yhat_N) at (6.75, 6.02) {$\hat{y}_N$};
+    \draw[arrow] (gallery.38)  -- (yhat_T.west);
+    \draw[arrow] (gallery.14)  -- (yhat_A.west);
+    \draw[arrow] (gallery.346) -- (yhat_D.west);
+    \draw[arrow] (gallery.322) -- (yhat_N.west);
+    \draw[fill=panelbg, draw=panelborder, line width=1.1pt, rounded corners=3.5pt] (-7.75, -1.95) rectangle (7.75, 3.25);
+    \draw[fill=qrouterbg, draw=black!85, line width=1.0pt, rounded corners=4pt] (-5.85, -1.15) rectangle (6.25, 0.90);
+    \node[font=\rmfamily\bfseries\normalsize] at (0.0, -0.88) {Unified Q-Former};
+    \draw[fill=slateqf, draw=black!85, line width=0.95pt, rounded corners=3pt] (-5.55, -0.58) rectangle (1.55, 0.72);
+    \node[align=center, text=white, font=\rmfamily\bfseries\normalsize] (mm_label) at (-3.65, 0.07) {Multimodal\\Pass};
+    \draw[fill=tealmeta, draw=black!85, line width=0.95pt, rounded corners=3pt] (1.85, -0.58) rectangle (5.95, 0.72);
+    \draw[->, dashed, line width=0.75pt, draw=white!65] (2.85, -0.48) -- (2.85, 0.62);
+    \draw[->, dashed, line width=0.75pt, draw=white!65] (5.00, -0.48) -- (5.00, 0.62);
+    \node[align=center, text=white, font=\rmfamily\bfseries\normalsize] at (3.92, 0.07) {Text\\Only};
+    \node[font=\rmfamily\normalsize] (p2_in_mm) at (-3.65, -1.58) {Prompt + Image};
+    \draw[arrow] (p2_in_mm.north) -- (-3.65, -0.58);
+    \node[font=\rmfamily\normalsize] (p2_in_odesc) at (2.85, -1.58) {Overall Desc};
+    \node[font=\rmfamily\normalsize] (p2_in_prompt) at (5.00, -1.58) {Prompt};
+    \draw[arrow] (p2_in_odesc.north) -- (2.85, -0.58);
+    \draw[arrow] (p2_in_prompt.north) -- (5.00, -0.58);
+    \node[draw=black!85, line width=0.8pt, fill=qrouterbg, rounded corners=2pt, inner xsep=3.5pt, inner ysep=2.5pt, font=\rmfamily\scriptsize, align=center] (meanpool) at (-3.65, 1.50) {mean\\[-1pt]pool};
+    \node[font=\rmfamily\small, anchor=east] at (-4.18, 1.50) {$32 \times 768$};
+    \draw[arrow] (-3.65, 0.72) -- (meanpool.south);
+    \node[circle, draw=black!85, line width=0.85pt, fill=slateqf, text=white, inner sep=1.8pt, font=\sffamily\footnotesize\bfseries] (node768) at (-3.65, 2.55) {768};
+    \draw[arrow] (meanpool.north) -- (node768.south);
+    \node[font=\rmfamily\bfseries\normalsize, anchor=west] (tviz_out) at (-2.35, 2.55) {$t_{\text{viz}}$};
+    \draw[arrow] (node768.east) -- (tviz_out.west);
+    \node[mlpbox] (mlp_mm) at (-4.95, 2.55) {MLP\\[-1pt]($768 \to 1$)};
+    \draw[arrow] (node768.west) -- (mlp_mm.east);
+    \node[font=\rmfamily\bfseries\normalsize, anchor=east] (ymm_out) at (-5.95, 2.55) {$\hat{y}_{\text{MM}}$};
+    \draw[arrow] (mlp_mm.west) -- (ymm_out.east);
+    \node[draw=black!85, line width=0.8pt, fill=qrouterbg, rounded corners=2pt, inner xsep=4pt, inner ysep=3pt, font=\rmfamily\footnotesize] (layer10) at (-0.35, 0.07) {Layer 10};
+    \draw[->, line width=1.1pt, draw=white!95] (mm_label.east) -- (layer10.west);
+    \node[draw=black!85, line width=0.85pt, fill=white, minimum width=0.50cm, minimum height=0.24cm, inner sep=1pt] (projhead) at (-0.35, 0.82) {};
+    \draw[arrow] (layer10.north) -- (projhead.south);
+    \node[dhat] (dhat_N) at (-1.85, 1.95) {$\hat{D}_N$};
+    \node[dhat] (dhat_D) at (-0.85, 1.95) {$\hat{D}_D$};
+    \node[dhat] (dhat_A) at (0.15,  1.95) {$\hat{D}_A$};
+    \node[dhat] (dhat_T) at (1.15,  1.95) {$\hat{D}_T$};
+    \draw[arrow] (projhead.north) -- (dhat_N.south);
+    \draw[arrow] (projhead.north) -- (dhat_D.south);
+    \draw[arrow] (projhead.north) -- (dhat_A.south);
+    \draw[arrow] (projhead.north) -- (dhat_T.south);
+    \node[font=\rmfamily\small] (cls768_odesc) at (2.85, 1.35) {CLS (768)};
+    \draw[arrow] (2.85, 0.72) -- (cls768_odesc.south);
+    \node[mlpbox] (mlp_t) at (2.85, 2.07) {MLP ($768 \to 1$)};
+    \draw[arrow] (cls768_odesc.north) -- (mlp_t.south);
+    \node[font=\rmfamily\bfseries\normalsize] (yt_hat_p2) at (2.85, 2.84) {$\hat{y}_T$};
+    \draw[arrow] (mlp_t.north) -- (yt_hat_p2.south);
+    \node[font=\rmfamily\small] (cls768_prompt) at (5.00, 1.35) {CLS (768)};
+    \draw[arrow] (5.00, 0.72) -- (cls768_prompt.south);
+    \node[font=\rmfamily\bfseries\normalsize] (tprompt_out) at (5.00, 2.84) {$t_{\text{prompt}}$};
+    \draw[arrow] (cls768_prompt.north) -- (tprompt_out.south);
+    \draw[fill=panelbg, draw=panelborder, line width=1.1pt, rounded corners=3.5pt] (-7.75, -9.40) rectangle (7.75, -2.30);
+    \node[coralbox, font=\rmfamily\bfseries\normalsize] (tviz_p3) at (-2.5, -7.45) {$t_{\text{viz}}$};
+    \node[coralbox, font=\rmfamily\bfseries\normalsize] (tprompt_p3) at (2.5, -7.45) {$t_{\text{prompt}}$};
+    \node[font=\rmfamily\bfseries\normalsize] (tviz128) at (-2.5, -6.15) {$t'_{\text{viz}} (128)$};
+    \node[font=\rmfamily\bfseries\normalsize] (tprompt128) at (2.5, -6.15) {$t'_{\text{prompt}} (128)$};
+    \draw[arrow] (tviz_p3.north) -- (tviz128.south);
+    \draw[arrow] (tprompt_p3.north) -- (tprompt128.south);
+    \draw[dashedarrow] (tviz128.east) -- (tprompt128.west);
+    \node[align=center, font=\rmfamily\footnotesize\bfseries] at (0.0, -5.75) {MOS Correlated Contrastive};
+    \node[align=center, font=\rmfamily\scriptsize] at (0.0, -6.75) {(Calibrated cosine $\hat{y}_{\cos}$,\\[-1pt] linear with the MOS)};
+    \node[concatbox] (concat) at (0.0, -4.90) {$t'_{\text{viz}} \;\|\; t'_{\text{prompt}} \;\|\; t'_{\text{viz}} \odot t'_{\text{prompt}}$};
+    \draw[arrow] (tviz128.north) -- (-2.5, -5.24);
+    \draw[arrow] (tprompt128.north) -- (2.5, -5.24);
+    \node[align=center, font=\rmfamily\footnotesize\itshape, anchor=west] (had_label) at (4.20, -4.35) {Hadamard\\[-1pt]product};
+    \draw[->, line width=0.85pt, draw=black!80] (had_label.west) to[out=175, in=45] (1.65, -4.56);
+    \node[metabox] (metanet) at (0.0, -3.65) {MetaNet \;{\small\mdseries($384 \to 48 \to 4$, Softmax$/0.65$)}};
+    \draw[arrow] (-2.2, -4.56) -- (-2.2, -4.01);
+    \draw[arrow] (2.2, -4.56) -- (2.2, -4.01);
+    \node[font=\rmfamily\bfseries\normalsize] (WT) at (-2.4, -2.62) {$W_T$};
+    \node[font=\rmfamily\bfseries\normalsize] (WA) at (-0.8, -2.62) {$W_A$};
+    \node[font=\rmfamily\bfseries\normalsize] (WD) at (0.8,  -2.62) {$W_D$};
+    \node[font=\rmfamily\bfseries\normalsize] (WN) at (2.4,  -2.62) {$W_N$};
+    \draw[arrow] (-2.4, -3.29) -- (WT.south);
+    \draw[arrow] (-0.8, -3.29) -- (WA.south);
+    \draw[arrow] (0.8,  -3.29) -- (WD.south);
+    \draw[arrow] (2.4,  -3.29) -- (WN.south);
+    \node[align=center, font=\rmfamily\small] (w_label) at (-5.1, -3.45) {Weightage\\of Aspect};
+    \draw[->, line width=0.85pt, draw=black!80] (w_label.north east) to[out=35, in=180] (-2.90, -2.62);
+    \node[font=\rmfamily\large] at (-3.55, -8.60) {$\displaystyle \hat{y}_{\text{mg}} = 0.92\!\sum_{i \in \{T, A, D, N\}}\! W_i \cdot \hat{y}_i + 0.08\,\hat{y}_{\cos}$};
+    \node[font=\rmfamily\large] at (3.6, -8.60) {$\displaystyle \hat{y}_{\text{pseudo}} = \frac{\hat{y}_{\text{mg}} + \hat{y}_T}{2}$};
+}
+
+\newcommand{\DiagramTwoBase}{
+    \node[font=\rmfamily\bfseries\Large] at (0.65, 6.45) {Stage 2: 4-Loss Query-Only Episodic TTA Loop \& Final Readout};
+    \draw[fill=panelbg, draw=panelborder, line width=1.1pt, rounded corners=4pt] (-9.6, -3.95) rectangle (10.9, 5.85);
+    \node[align=center, font=\rmfamily\normalsize] (p_img_in) at (-8.45, 1.45) {(Prompt,\\Image)};
+    \node[coralbox, minimum width=2.85cm, minimum height=1.10cm] (q_train) at (-7.85, -1.75) {\textbf{32 Queries $\bm{Q^{(s)}}$}\\[-1pt]{\scriptsize ($32 \times 768$ Trainable)}\\[-1pt]{\fontsize{6.5pt}{7.5pt}\selectfont (24,576 params, 0.02\%)}};
+    \draw[fill=qrouterbg, draw=black!85, line width=1.0pt, rounded corners=4pt] (-6.00, -0.55) rectangle (-3.00, 2.75);
+    \node[font=\rmfamily\bfseries\scriptsize] at (-4.50, -0.32) {Unified Q-Former};
+    \draw[fill=slateqf, draw=black!85, line width=0.95pt, rounded corners=3pt] (-5.78, -0.05) rectangle (-3.22, 2.55);
+    \node[align=center, text=white, font=\rmfamily\bfseries\small] (mm_pass) at (-4.50, 0.85) {Multimodal\\Pass\\[-1pt]{\scriptsize (Frozen)}};
+    \draw[arrow] (p_img_in.east) -- (-5.78, 1.45);
+    \draw[arrow] (q_train.north) |- (-5.78, 0.35);
+    \node[draw=black!85, line width=0.8pt, fill=qrouterbg, rounded corners=2pt, inner xsep=4pt, inner ysep=2.5pt, font=\rmfamily\scriptsize] (layer10) at (-4.50, 2.05) {Layer 10};
+    \node[draw=black!85, line width=0.85pt, fill=white, minimum width=0.48cm, minimum height=0.22cm, inner sep=1pt] (projhead) at (-4.50, 2.65) {};
+    \draw[arrow] (layer10.north) -- (projhead.south);
+    \node[dhat] (dhat_N) at (-6.10, 4.10) {$\hat{D}_N^{(s)}$};
+    \node[dhat] (dhat_D) at (-5.03, 4.10) {$\hat{D}_D^{(s)}$};
+    \node[dhat] (dhat_A) at (-3.97, 4.10) {$\hat{D}_A^{(s)}$};
+    \node[dhat] (dhat_T) at (-2.90, 4.10) {$\hat{D}_T^{(s)}$};
+    \draw[arrow] (projhead.north) -- (dhat_N.south);
+    \draw[arrow] (projhead.north) -- (dhat_D.south);
+    \draw[arrow] (projhead.north) -- (dhat_A.south);
+    \draw[arrow] (projhead.north) -- (dhat_T.south);
+    \draw[line width=1.0pt, draw=black!75] (dhat_N.east) -- (dhat_D.west);
+    \draw[line width=1.0pt, draw=black!75] (dhat_D.east) -- (dhat_A.west);
+    \draw[line width=1.0pt, draw=black!75] (dhat_A.east) -- (dhat_T.west);
+    \node[lossbox, fill=loss1bg] (loss1) at (5.65, 4.10) {\textbf{\footnotesize 1. Aspect Alignment ($\lambda_1=1.00$)}\\[2pt]$\displaystyle \mathcal{L}_{\text{Desc}}^{(10)} = \sum_{k \in \{T,A,D,N\}} W_k \Big(1 - \cos\!\big(\hat{D}_k^{(s)}, D_k\big)\Big)$};
+    \draw[arrow] (dhat_T.east) -- (loss1.west) node[midway, above=2pt, font=\rmfamily\scriptsize] {Targets $D_k$, Weights $W_k$};
+    \node[mlpbox] (meanpool) at (-2.15, 0.25) {mean\\[-1pt]pool};
+    \node[font=\rmfamily\scriptsize] at (-2.15, 0.78) {$32 \times 768$};
+    \draw[arrow] (-3.22, 0.25) -- (meanpool.west);
+    \node[circle, draw=black!85, line width=0.85pt, fill=slateqf, text=white, inner sep=2pt, minimum size=0.68cm, font=\sffamily\footnotesize\bfseries] (node768) at (-0.85, 0.25) {768};
+    \draw[arrow] (meanpool.east) -- (node768.west);
+    \node[font=\rmfamily\footnotesize\bfseries, anchor=north east] at (-0.98, -0.10) {$t_{\text{viz}}^{(s)}$};
+    \node[mlpbox] (proj256) at (0.55, 2.15) {Proj (256)};
+    \draw[arrow] (node768.north) |- (proj256.west);
+    \node[lossbox, fill=loss2bg] (loss2) at (5.65, 2.15) {\textbf{\footnotesize 2. Text Contrastive ($\lambda_2=0.20$)}\\[3pt]$\displaystyle \mathcal{L}_{\text{ITC}} = 1 - \cos\!\Big(\text{Proj}\big(t_{\text{viz}}^{(s)}\big),\, t_{\text{desc}}\Big)$};
+    \draw[arrow] (proj256.east) -- (loss2.west);
+    \node[mlpbox] (mlp1) at (0.55, 0.25) {MLP ($\to 1$)};
+    \draw[arrow] (node768.east) -- (mlp1.west);
+    \node[lossbox, fill=loss3bg] (loss3) at (5.65, 0.25) {\textbf{\footnotesize 3. Pseudo-Label Anchor ($\lambda_3=0.40$)}\\[3pt]$\displaystyle \mathcal{L}_{\text{Prior-MSE}} = \Big(\hat{y}_{\text{MM}}^{(s)} - \hat{y}_{\text{pseudo}}\Big)^2$};
+    \draw[arrow] (mlp1.east) -- (loss3.west) node[midway, above=2pt, font=\rmfamily\footnotesize\bfseries] {$\hat{y}_{\text{MM}}^{(s)}$};
+    \node[font=\rmfamily\small\bfseries] (tviz128) at (-0.85, -1.75) {$t'_{\text{viz}} (128)$};
+    \draw[arrow] (node768.south) -- (tviz128.north);
+    \node[font=\rmfamily\small\bfseries] (tprompt128) at (-4.25, -1.75) {$t'_{\text{prompt}} (128)$};
+    \node[font=\rmfamily\scriptsize, text=black!75] at (-4.25, -2.18) {(Frozen Prompt)};
+    \draw[dashedarrow] (tprompt128.east) -- (tviz128.west) node[midway, above=2pt, font=\rmfamily\scriptsize] {dot product};
+    \node[lossbox, fill=loss4bg] (loss4) at (5.65, -1.75) {\textbf{\footnotesize 4. MetaNet Cosine Calibration ($\lambda_4=0.15$)}\\[3pt]$\displaystyle \mathcal{L}_{\text{Cos128-TTA}} = \Big(\hat{y}_{\cos}^{(s)}\!\big(t'_{\text{viz}}, t'_{\text{prompt}}\big) - \hat{y}_{\text{pseudo}}\Big)^2$};
+    \draw[arrow] (tviz128.east) -- (loss4.west) node[midway, above=2pt, font=\rmfamily\footnotesize\bfseries] {$\hat{y}_{\cos}^{(s)}$};
+    \coordinate (bus_top) at (9.35, 4.10);
+    \coordinate (bus_bot) at (9.35, -1.75);
+    \draw[line width=1.1pt, draw=black!85] (loss1.east) -- (bus_top);
+    \draw[line width=1.1pt, draw=black!85] (loss2.east) -- (9.35, 2.15);
+    \draw[line width=1.1pt, draw=black!85] (loss3.east) -- (9.35, 0.25);
+    \draw[line width=1.1pt, draw=black!85] (loss4.east) -- (bus_bot);
+    \draw[line width=1.1pt, draw=black!85] (bus_top) -- (bus_bot);
+    \node[circle, draw=black!85, line width=1.0pt, fill=coralnode, text=black, inner sep=2pt, minimum size=0.95cm, font=\rmfamily\bfseries\normalsize] (l_tta) at (10.15, 1.20) {$\mathcal{L}_{\text{TTA}}$};
+    \draw[arrow] (9.35, 1.20) -- (l_tta.west);
+    \draw[gradarrow] (l_tta.south) -- (10.15, -3.30) -- (-7.85, -3.30) -- (q_train.south);
+    \node[font=\rmfamily\small\bfseries, text=coralnode!80!black] at (1.15, -2.88) {Gradient Steps ($s = 1, \dots, 25$): Update ONLY 32 Queries $Q^{(s)}$};
+    \node[font=\rmfamily\scriptsize, text=black!80] at (1.15, -3.65) {(Frozen: EVA-CLIP ViT, Unified Q-Former BERT, LayerNorms, MLP Heads, and MetaNet)};
+
+    \draw[fill=panelbg, draw=panelborder, line width=1.1pt, rounded corners=4pt] (-9.6, -6.95) rectangle (10.9, -4.35);
+    \node[coralbox, minimum width=2.85cm, minimum height=0.88cm] (q_adapted) at (-7.35, -5.85) {\textbf{Adapted $\bm{Q^{(s)}}$}\\[-1pt]{\scriptsize ($s=25$, HPD $s=15$)}};
+    \node[font=\rmfamily\bfseries\normalsize] (ymm_25) at (-4.55, -5.85) {$\hat{y}_{\text{MM}}^{(s)}$};
+    \draw[arrow] (q_adapted.east) -- (ymm_25.west);
+    \node[readoutbox, minimum width=6.40cm, minimum height=0.92cm] (final_eq) at (0.35, -5.85) {$\displaystyle \hat{y}_{\text{final}} = 0.75\,\hat{y}_{\text{MM}}^{(s)} + 0.25\,\hat{y}_{\text{pseudo}}$};
+    \draw[arrow] (ymm_25.east) -- (final_eq.west);
+    \node[font=\rmfamily\footnotesize] (ypseudo_in) at (0.35, -4.82) {$\hat{y}_{\text{pseudo}}$ \textbf{(Stage 1 Prior, fixed weight 0.25)}};
+    \draw[arrow] (0.35, -5.05) -- (0.35, -5.39);
+    \node[readoutbox, fill=qrouterbg, minimum width=5.00cm, minimum height=0.92cm] (reset_box) at (7.45, -5.85) {\textbf{Episodic Reset:} $Q \leftarrow Q_0$\\[-1pt]{\scriptsize (Restore before next test batch)}};
+    \draw[arrow] (final_eq.east) -- (reset_box.west);
+}
+
+% Clipped Diagram Macros for Horizontal Display
+\newcommand{\DiagramOnePanelOne}{
+    \begin{tikzpicture}
+        \useasboundingbox (-8.0, 3.4) rectangle (8.0, 10.15);
+        \clip (-8.0, 3.4) rectangle (8.0, 10.15);
+        \DiagramOneBase
+    \end{tikzpicture}
+}
+\newcommand{\DiagramOnePanelTwo}{
+    \begin{tikzpicture}
+        \useasboundingbox (-8.0, -2.1) rectangle (8.0, 3.4);
+        \clip (-8.0, -2.1) rectangle (8.0, 3.4);
+        \DiagramOneBase
+    \end{tikzpicture}
+}
+\newcommand{\DiagramOnePanelThree}{
+    \begin{tikzpicture}
+        \useasboundingbox (-8.0, -9.6) rectangle (8.0, -2.1);
+        \clip (-8.0, -9.6) rectangle (8.0, -2.1);
+        \DiagramOneBase
+    \end{tikzpicture}
+}
+
+\newcommand{\DiagramTwoPanelOne}{
+    \begin{tikzpicture}
+        \useasboundingbox (-9.8, -4.1) rectangle (11.1, 6.0);
+        \clip (-9.8, -4.1) rectangle (11.1, 6.0);
+        \DiagramTwoBase
+    \end{tikzpicture}
+}
+\newcommand{\DiagramTwoPanelTwo}{
+    \begin{tikzpicture}
+        \useasboundingbox (-9.8, -7.1) rectangle (11.1, -4.1);
+        \clip (-9.8, -7.1) rectangle (11.1, -4.1);
+        \DiagramTwoBase
+    \end{tikzpicture}
+}
+
+% ============================================================================
+% TITLE PAGE METADATA
+% ============================================================================
+\title[MARQ-TTA for Cross-Domain AIGI Quality Assessment]{\textbf{MARQ-TTA: Meta-Gated Aspect Retrieval and Query-Only Test-Time Adaptation for Cross-Domain AI-Generated Image Quality Assessment}}
+\subtitle{Architecture, Mathematical Formulation \& Cross-Dataset NR-IQA Evaluation}
+\author[Parth Sachdeva]{\textbf{Parth Sachdeva}\\[2pt]{\small \texttt{2023ucs0105@iitjammu.ac.in}}}
+\institute[IIT Jammu]{Indian Institute of Technology Jammu}
+\date{}
+
+\newcommand{\stk}[2]{\begin{tabular}[c]{@{}c@{}}#1\\#2\end{tabular}}
+
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% SLIDE 1: TITLE SLIDE
+% ----------------------------------------------------------------------------
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 2: PROBLEM FORMULATION & CROSS-DATASET DRIFT (HORIZONTAL LAYOUT)
+% ----------------------------------------------------------------------------
+\begin{frame}{Motivation: Cross-Domain Drift in AI-Generated Image Quality Assessment (NR-IQA)}
+    \begin{columns}[T,totalwidth=\textwidth]
+        \begin{column}{0.32\textwidth}
+            \begin{mathcard}[navyheader]{1. The NR-IQA Task}
+                \scriptsize
+                Given an AI-generated image $I$ and prompt $P$ (no reference image), predict a scalar $\hat{y} \in [0,1]$ matching human \textbf{MOS} $y^{\text{GT}}$ across 4 axes:
+                \begin{itemize}\setlength{\itemsep}{1pt}
+                    \item \textbf{Tech ($T$)}: Blur, noise, pixels.
+                    \item \textbf{Aes ($A$)}: Color, composition.
+                    \item \textbf{Defects ($D$)}: Warped anatomy.
+                    \item \textbf{Naturalness ($N$)}: Uncanny.
+                \end{itemize}
+            \end{mathcard}
+        \end{column}
+        \begin{column}{0.33\textwidth}
+            \begin{mathcard}[coralnode]{2. Zero-Shot Cross-Dataset Drift}
+                \scriptsize
+                Trained on \texttt{EvalMI-50K}, our frozen Q-Former hits $\mathbf{0.8784}$ \textbf{SRCC}, but collapses under shift:
+                \begin{itemize}\setlength{\itemsep}{0.5pt}
+                    \item \textbf{\texttt{AGIQA-3K}}: $\to \mathbf{0.8293}$ (Diverse T2I)
+                    \item \textbf{\texttt{AGIQA-20K}}: $\to \mathbf{0.7609}$ (Multi-Gen)
+                    \item \textbf{\texttt{HPDv2}}: $\to \mathbf{79.18\%}$ PairAcc (Preferences)
+                    \item \textbf{\texttt{AGHI-QA}}: $\to \mathbf{0.5253}$ (Anatomy)
+                    \item \textbf{\texttt{Q-Eval-Sub}}: $\to \mathbf{0.3972}$ (Modern)
+                \end{itemize}
+            \end{mathcard}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{mathcard}[tealmeta]{3. Why Episodic TTA?}
+                \scriptsize
+                \textbf{Two Root Causes of Collapse:}
+                \begin{enumerate}\setlength{\itemsep}{1pt}
+                    \item \textbf{Visual Shift}: Unseen textures.
+                    \item \textbf{Aspect Priority Shift}: Quality criteria depend on \textbf{image type} (e.g., anatomy in portraits vs. sharpness in landscapes), shifting dataset priorities.
+                \end{enumerate}
+                \vspace{1mm}
+                \textbf{Solution (\texttt{MARQ-TTA}):}
+                \begin{itemize}\setlength{\itemsep}{1pt}
+                    \item \textbf{Fixed Ruler}: Freeze $99.98\%$ of weights so calibration holds.
+                    \item \textbf{Steerable Lenses}: Update only $Q^{(s)}$ ($24{,}576$ params) for 25 steps (15 on \texttt{HPDv2}), then \textbf{episodically reset $Q \leftarrow Q_0$}.
+                \end{itemize}
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 3: FULL-PAGE DIAGRAM 1 (STAGE 0, 1 & 2 WORKFLOW OVERVIEW)
+% ----------------------------------------------------------------------------
+\begin{frame}[plain]
+    \centering
+    \resizebox{!}{0.96\textheight}{%
+    \begin{tikzpicture}
+        \useasboundingbox (-8,-9.7) rectangle (8,10.9);
+        \DiagramOneBase
+    \end{tikzpicture}%
+    }
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 4: HORIZONTAL SLICE 1 — SAE-50 & GALLERY
+% ----------------------------------------------------------------------------
+\begin{frame}{Multi-Aspect Grounding: VLM Critiques, \texttt{SAE-50} Manifold \& $\mathcal{P}_N$ Retrieval}
+    \centering
+    \resizebox{!}{0.35\textheight}{\DiagramOnePanelOne}
+    \vspace{0mm}
+    \begin{columns}[T,totalwidth=\textwidth]
+        \begin{column}{0.48\textwidth}
+            \begin{mathcard}[goldsae]{How the 50D \texttt{SAE-50} (\texttt{AE-50}) Space Is Built}
+                \scriptsize
+                \textbf{Step 1}: \texttt{LLaMA-3.2-11B-Vision} generates 4 aspect critiques + 1 \texttt{Overall desc}.\\[2pt]
+                \textbf{Step 2 (Why Compress?)}: \texttt{EVA-CLIP} encodes critiques into $1024\text{D}$. To strip syntactic noise, a \textbf{Supervised Linear Autoencoder (\texttt{SAE-50})} compresses them:
+                $$\mathbf{D}_k = \mathbf{W}_{\text{enc}}\,\mathbf{e}_k + \mathbf{b}_{\text{enc}} \in \mathbb{R}^{50}, \quad \hat{\mathbf{e}}_k = \mathbf{W}_{\text{dec}}\,\mathbf{D}_k + \mathbf{b}_{\text{dec}} \in \mathbb{R}^{1024}$$
+                $$\mathcal{L}_{\text{SAE-50}} = \underbrace{\big\|\hat{\mathbf{e}}_k - \mathbf{e}_k\big\|_2^2}_{\text{Semantics}} + \lambda_{\text{sup}}\underbrace{\big(\mathbf{w}_{\text{mos}}^\top \mathbf{D}_k + b - y^{\text{GT}}\big)^2}_{\text{MOS Alignment}}$$
+            \end{mathcard}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{mathcard}[purplenode]{$\mathcal{P}_N$ Softmax Retrieval Scoring}
+                \scriptsize
+                \begin{itemize}\setlength{\itemsep}{1.5pt}
+                    \item $\mathcal{P}_N$ ($\mathbf{G}_k^{\text{AE50}}$): Reference manifold of $3{,}000$ source training prototypes with known MOS $\mathbf{g}_{\text{MOS}} \in [0,1]^{3000}$.
+                    \item \textbf{Softmax Retrieval}: Cosine similarity in 50D against all 3,000 prototypes (temperature $\tau_g = 0.03$).
+                    $$\hat{y}_k = \hat{y}_k^{\text{ret}} = \text{Softmax}\!\left(\frac{\mathbf{G}_k^{\text{AE50}} \mathbf{D}_k}{0.03}\right)^{\!\top} \mathbf{g}_{\text{MOS}}$$
+                \end{itemize}
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 5: REPRESENTATIVE TEXT SUPERVISION EXAMPLES (LOW / MID / HIGH MOS)
+% Source: EvalMI-50K train split; overall desc = gen_answer
+% (Evalmi_new/evalmi_train_full_gen_responses_PT1_clean.csv), aspects =
+% checkpoints/evalmi_4desc/evalmi_train_4desc_Llama-3.2-11B-Vision-Instruct.csv
+% ----------------------------------------------------------------------------
+\newcommand{\exdir}{scratch/ppt_examples/}
+\newcommand{\aspline}[2]{\textbf{\textcolor{#1}{#2}}}
+\begin{frame}{Text Supervision Examples: Overall Description, 4 Aspect Critiques \& MOS}
+    \vspace{-2mm}
+    \begin{columns}[T,totalwidth=\textwidth]
+        \begin{column}{0.325\textwidth}
+            \begin{mathcard}[coralnode]{Low: MOS $= 0.283$ \hfill \texttt{Janus}}
+                \centering\includegraphics[height=0.39\textheight]{\exdir low_janus_1625.jpg}\par\vspace{1pt}
+                \raggedright\tiny
+                \textbf{Prompt}: \emph{``a face image with a sadness emotion and a flat nose.''}\\[1pt]
+                \aspline{navyheader}{Overall desc}: The image appears to be distorted, with a blurred and deformed mouth, and a distorted nose.\\[1pt]
+                \aspline{slateqf}{Tech}: Somewhat grainy and blurry quality, with a lack of sharpness and detail in the facial features.\\
+                \aspline{coralnode}{Aes}: Somewhat cartoonish and exaggerated, with a lack of subtlety in the shading and texture.\\
+                \aspline{tealmeta}{Nat}: Lacks the naturalism and realism of a real face, with a two-dimensional and flat appearance.\\
+                \aspline{goldsae!80!black}{Defects}: A lack of depth and dimensionality, with a flat and two-dimensional appearance.
+            \end{mathcard}
+        \end{column}
+        \begin{column}{0.325\textwidth}
+            \begin{mathcard}[goldsae]{Mid: MOS $= 0.497$ \hfill \texttt{FLUX}}
+                \centering\includegraphics[height=0.39\textheight]{\exdir mid_flux_1124.jpg}\par\vspace{1pt}
+                \raggedright\tiny
+                \textbf{Prompt}: \emph{``a photo of six red apples and three orange oranges.''}\\[1pt]
+                \aspline{navyheader}{Overall desc}: The image features apples and oranges that are not spherical in shape. Additionally, the color of the oranges is not red.\\[1pt]
+                \aspline{slateqf}{Tech}: Good overall sharpness, but minor rendering artifacts are visible in the apples' skin texture.\\
+                \aspline{coralnode}{Aes}: The composition of the fruits is visually appealing, with a good balance of colors and shapes.\\
+                \aspline{tealmeta}{Nat}: Appears to be a digital creation, with a uniform green background and no signs of natural lighting.\\
+                \aspline{goldsae!80!black}{Defects}: Minor rendering artifacts, particularly in the apples' skin texture, may indicate AI generation.
+            \end{mathcard}
+        \end{column}
+        \begin{column}{0.325\textwidth}
+            \begin{mathcard}[tealmeta]{High: MOS $= 0.683$ \hfill \texttt{HART}}
+                \centering\includegraphics[height=0.39\textheight]{\exdir high_hart_012.jpg}\par\vspace{1pt}
+                \raggedright\tiny
+                \textbf{Prompt}: \emph{``a photo of a potted plant.''}\\[1pt]
+                \aspline{navyheader}{Overall desc}: The image features a plant with a distorted stem and leaves [\dots]. The lighting is soft, suggesting a calm and serene environment. The background is blurred, drawing focus to the plant.\\[1pt]
+                \aspline{slateqf}{Tech}: Technically excellent, with high-resolution details and no noticeable artifacts or defects.\\
+                \aspline{coralnode}{Aes}: Visually appealing, with a well-balanced composition and a natural color palette.\\
+                \aspline{tealmeta}{Nat}: Highly realistic, with a natural-looking plant and a believable environment.\\
+                \aspline{goldsae!80!black}{Defects}: There are no noticeable defects or signs of AI generation in the image.
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+    \vspace{-1mm}
+    {\tiny \textbf{Overall desc} $\to$ text track $\hat{y}_T$;\; \textbf{4 aspect critiques} (\texttt{LLaMA-3.2-11B-Vision}) $\to$ \texttt{EVA-CLIP} $\to$ \texttt{SAE-50} targets $D_k$.\; MOS normalised to $[0,1]$ (\texttt{EvalMI-50K} train split). Critiques lightly abridged.\par}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 6: HORIZONTAL SLICE 2 — UNIFIED Q-FORMER
+% ----------------------------------------------------------------------------
+\begin{frame}{Stage 0: Layer-10 Multi-Aspect Grounding in a Unified Dual-Pass Q-Former}
+    \centering
+    \resizebox{!}{0.36\textheight}{\DiagramOnePanelTwo}
+    \vspace{-1mm}
+    \begin{columns}[T,totalwidth=\textwidth]
+        \begin{column}{0.48\textwidth}
+            \begin{mathcard}[slateqf]{Multimodal Pass ($\text{Prompt} + \text{Image}$)}
+                \scriptsize
+                32 visual queries $Q \in \mathbb{R}^{32 \times 768}$ cross-attend to \texttt{EVA-CLIP ViT} tokens:
+                \begin{itemize}\setlength{\itemsep}{1.5pt}
+                    \item \textbf{Layer 12 Mean Pool}: $t_{\text{viz}} \in \mathbb{R}^{768}$, $\hat{y}_{\text{MM}} = \text{MLP}_{\text{IQA}}(\text{LN}(t_{\text{viz}}))$, $\text{MLP}_{\text{IQA}}$: $768 \to 512 \to 128 \to 1$.
+                    \item \textbf{Why Layer 10?}: Layers 11--12 compress toward a scalar; Layer 10 keeps aspect semantics. 8-head MHA (4 aspect queries) + 4 linear heads ($768 \to 50$) give $\hat{D}_k \in \mathbb{R}^{50}$.
+                \end{itemize}
+            \end{mathcard}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{mathcard}[tealmeta]{Text-Only Dual Tracks \& Stage 0 Loss}
+                \scriptsize
+                Bypassing visual cross-attention, the Q-Former text-only path runs two tracks:
+                \begin{itemize}\setlength{\itemsep}{1.5pt}
+                    \item \textbf{Track 1 (\texttt{Overall Desc} $\to \hat{y}_T$)}: \texttt{[CLS]} $\to 256 \to 128 \to 1$ holistic text score.
+                    \item \textbf{Track 2 (\texttt{Prompt} $\to t_{\text{prompt}}$)}: Extracts 768D prompt vector.
+                \end{itemize}
+                \textbf{Stage 0 Pretraining Loss}:
+                $$\begin{aligned}\mathcal{L}_{\text{Stage0}} &= \mathcal{L}_{\text{MSE}}(\hat{y}_{\text{MM}}) + 0.5\,\mathcal{L}_{\text{MSE}}(\hat{y}_T) + 0.5\,\mathcal{L}_{\text{Desc}}^{(10)}(\hat{D}_k, D_k)\\ &\quad + 0.5\big(\mathcal{L}_{\text{Rank}}(\hat{y}_{\text{MM}}) + 0.25\,\mathcal{L}_{\text{Rank}}(\hat{y}_T)\big)\end{aligned}$$
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 7a: HORIZONTAL SLICE 3 — METANET ARCHITECTURE
+% ----------------------------------------------------------------------------
+\begin{frame}{Stage 1: 128D Hadamard Prompt-Visual Meta-Gating Architecture}
+    \centering
+    \vspace{-2mm}
+    \resizebox{!}{0.47\textheight}{\DiagramOnePanelThree}
+    \vspace{-1mm}
+    \begin{columns}[T,totalwidth=\textwidth]
+        \begin{column}{0.49\textwidth}
+            \begin{mathcard}[coralnode]{1. Unshared 128D Projections \& Hadamard Gate}
+                \scriptsize
+                $t_{\text{viz}}, t_{\text{prompt}} \in \mathbb{R}^{768}$ $\to$ \textbf{unshared} $768 \!\to\! 128$ + LN + GELU + Dropout(0.15) $\to$ L2-norm $\hat{h}_v, \hat{h}_p$.
+                \begin{itemize}\setlength{\itemsep}{0.5pt}
+                    \item \textbf{$\sqrt{128}$ Scaling + Hadamard}: $t'_p = \sqrt{128}\,\hat{h}_p$, $t'_v = \sqrt{128}\,\hat{h}_v$, $h_{\text{inter}} = t'_p \odot t'_v$.
+                    \item \textbf{384D Gate}: $\mathbf{f} = \big[t'_v \,\|\, t'_p \,\|\, h_{\text{inter}}\big]$; MLP $384 \!\to\! 48 \!\to\! 4$, $\mathbf{W} = \text{Softmax}(\text{logits}/0.65)$.
+                \end{itemize}
+            \end{mathcard}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{mathcard}[tealmeta]{2. MOS-BT Cosine Calibration \& Composite Score}
+                \scriptsize
+                \begin{itemize}\setlength{\itemsep}{0.5pt}
+                    \item \textbf{Calibrated Cosine}: $\hat{y}_{\cos} = a_{\cos}(\hat{h}_p \cdot \hat{h}_v) + b_{\cos}$ (init $0.80$, $0.25$).
+                    \item \textbf{MOS-Signed Barlow Twins}: targets $t_i = -0.85 + 2.0\,y_i^{\text{GT}}$ ($\lambda_{\text{off}}\!=\!0.02$).
+                    \item \textbf{Multi-Aspect Score}: $\hat{y}_{\text{mg}} = 0.92\sum_{k} W_k\,\hat{y}_k^{\text{ret}} + 0.08\,\hat{y}_{\cos}$.
+                    \item \textbf{Static Prior}: $\hat{y}_{\text{pseudo}} = \tfrac{1}{2}(\hat{y}_{\text{mg}} + \hat{y}_T)$.
+                \end{itemize}
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 7b: SOFT-ORACLE KL ROUTING — FULL MATHEMATICAL DERIVATION
+% ----------------------------------------------------------------------------
+\begin{frame}{Stage 1: Soft-Oracle KL Routing -- Learning Aspect Weights Without Per-Aspect Labels}
+    \setlength{\abovedisplayskip}{2pt}
+    \setlength{\belowdisplayskip}{2pt}
+    \begin{columns}[T,totalwidth=\textwidth]
+        \begin{column}{0.49\textwidth}
+            \begin{mathcard}[navyheader]{Step 1: Missing Ground Truth \& LOO Error Inference}
+                \scriptsize
+                Each source image $n$ has \textbf{only one scalar} $y_n^{\text{GT}} \in [0,1]$. Humans never label \emph{which} quality aspect dominated.\\[2pt]
+                For each aspect $k \in \{T, A, D, N\}$, compute \textbf{LOO retrieval error}:
+                \[
+                    e_{n,k} = \big|\hat{y}_{n,k}^{\text{ret}} - y_n^{\text{GT}}\big|
+                \]
+                A low $e_{n,k}$ proves aspect $k$'s gallery alone explains $y_n^{\text{GT}}$ accurately.
+            \end{mathcard}
+            \vspace{1mm}
+            \begin{mathcard}[purplenode]{Step 2: Mean-Error Centering ($N_{\text{tr}} = 2{,}994$)}
+                \scriptsize
+                Subtract each aspect's dataset mean error $\bar{e}_k = \frac{1}{N_{\text{tr}}} \sum_{m} e_{m,k}$:
+                \[
+                    \tilde{e}_{n,k} = e_{n,k} - \bar{e}_k \quad (\tilde{e}_{n,k} < 0 \iff \text{beats own mean})
+                \]
+                Centering prevents globally accurate experts from dominating routing.
+            \end{mathcard}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{mathcard}[coralnode]{Step 3: Sharp Softmax Oracle ($\tau = 0.02$)}
+                \scriptsize
+                Convert centered errors into a calibrated soft-target distribution:
+                \[
+                    p_{n,k}^{\text{oracle}} = \frac{\exp\!\big(-\tilde{e}_{n,k}\,/\,0.02\big)}{\sum_{j=1}^4 \exp\!\big(-\tilde{e}_{n,j}\,/\,0.02\big)}
+                \]
+                Sharp temperature $\tau=0.02$ concentrates mass on the best expert.
+            \end{mathcard}
+            \vspace{1mm}
+            \begin{mathcard}[tealmeta]{Step 4: Forward KL Imitation $\to$ Stage 1 Loss}
+                \scriptsize
+                Train \texttt{MetaNet} ($\mathbf{W}$) by minimizing forward KL divergence:
+                \[
+                    \mathcal{L}_{\text{KL}} = \sum_{k=1}^4 p_k^{\text{oracle}} \log \frac{p_k^{\text{oracle}}}{W_k}
+                \]
+                \textbf{Total Loss}: $\mathcal{L}_{\text{S1}} = \mathcal{L}_{\text{MSE}}(\hat{y}_{\text{mg}}) + 0.5\,\mathcal{L}_{\text{Rank}} + 0.35\,\mathcal{L}_{\text{KL}} + 0.06\,\mathcal{L}_{\text{MOS-BT}}$
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 8: FULL-PAGE DIAGRAM 2 (STAGE 2 TTA LOOP)
+% ----------------------------------------------------------------------------
+\begin{frame}[plain]
+    \centering
+    \resizebox{!}{0.96\textheight}{%
+    \begin{tikzpicture}
+        \useasboundingbox (-9.8, -7.2) rectangle (11.1, 6.9);
+        \DiagramTwoBase
+    \end{tikzpicture}%
+    }
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 9: STAGE 2 BREAKDOWN — THE 4-LOSS LOOP
+% ----------------------------------------------------------------------------
+\begin{frame}{Stage 2: Query-Only Episodic Test-Time Adaptation (4-Loss Objective)}
+    \centering
+    \resizebox{!}{0.47\textheight}{\DiagramTwoPanelOne}
+    \vspace{0mm}
+    \begin{minipage}{0.75\textwidth}
+            \begin{mathcard}[slateqf]{The 4 Self-Supervised TTA Losses}
+                \raggedright\scriptsize
+                \textbf{1. Aspect Align}: Pulls Layer-10 towards 50D targets weighted by $W_i$.\\
+                \textbf{2. Text Contrastive}: Aligns visual mean with frozen 4-aspect text.\\
+                \textbf{3. Pseudo-Label Anchor}: Anchors live $\hat{y}_{\text{MM}}^{(s)}$ to detached prior $\hat{y}_{\text{pseudo}}$.\\
+                \textbf{4. Cosine Calib}: Calibrates live 128D angular alignment to prior.
+            \end{mathcard}
+    \end{minipage}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 10: STAGE 2 BREAKDOWN — FINAL READOUT
+% ----------------------------------------------------------------------------
+\begin{frame}{Stage 2: Constant-Weight Readout \& Episodic Reset}
+    \centering
+    \vspace{2mm}
+    \resizebox{\textwidth}{!}{\DiagramTwoPanelTwo}
+    \vspace{4mm}
+    \begin{columns}[T,totalwidth=\textwidth]
+        \begin{column}{0.48\textwidth}
+            \begin{mathcard}[slateqf]{Constant Linear Mixing Readout}
+                \scriptsize
+                After $s=25$ gradient steps ($s=15$ for preference alignment on \texttt{HPDv2}) on the current test batch, the final prediction blends the pure adapted Q-Former score with the Stage 1 prior:
+                $$\hat{y}_{\text{final}} = 0.75\,\hat{y}_{\text{MM}}^{(s)} + 0.25\,\hat{y}_{\text{pseudo}}$$
+                The mixing weight is a \textbf{fixed constant ($0.25$)} shared by all OOD test datasets: \texttt{MetaNet} only predicts the aspect weights $W_i$, and no per-dataset OOD degree is estimated or tuned.
+            \end{mathcard}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{mathcard}[navyheader]{Strict Episodic Reset ($Q \leftarrow Q_0$)}
+                \scriptsize
+                Immediately after predicting $\hat{y}_{\text{final}}$ for the test batch, we execute an \textbf{Episodic Reset}:
+                $$Q \leftarrow Q_0$$
+                This restores the original source-pretrained queries before the next test batch arrives. This prevents self-supervised approximation errors from accumulating over time, guaranteeing stable convergence without late-batch collapse.
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 11: QUALITATIVE PROOF 1 — HIGH TECHNICAL QUALITY WEIGHT (W_T)
+% ----------------------------------------------------------------------------
+\begin{frame}{Qualitative Analysis (1/4): Top-10 High Technical Weight ($W_T$) Profiles}
+    \begin{columns}[c,totalwidth=\textwidth]
+        \begin{column}{0.68\textwidth}
+            \centering
+            \IfFileExists{\griddir cross_pooled_top10_grid_1_Technical_Quality.jpg}{%
+                \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{\griddir cross_pooled_top10_grid_1_Technical_Quality.jpg}%
+            }{%
+                \begin{tikzpicture}
+                    \draw[fill=panelbg, draw=slateqf, line width=1.2pt, rounded corners=4pt] (0,0) rectangle (9.8, 6.2);
+                    \node[align=center, font=\sffamily\bfseries\normalsize, text=navyheader] at (4.9, 3.1) {Top-10 Grid Image Placeholder:\\\texttt{cross\_pooled\_top10\_grid\_1\_Technical\_Quality.jpg}\\{\footnotesize (Place image file in same directory as .tex)}};
+                \end{tikzpicture}%
+            }
+        \end{column}
+        \begin{column}{0.30\textwidth}
+            \begin{mathcard}[slateqf]{What \texttt{MetaNet} Learns for $W_T$}
+                \scriptsize
+                \textbf{Dominant Weight}: $W_T \approx 65.7\%~-~69.3\%$\\[3pt]
+                \textbf{Visual \& Prompt Triggers}:
+                \begin{itemize}\setlength{\itemsep}{2.5pt}
+                    \item Prompts requesting dense high-frequency textures (\emph{``baroque architecture''}, \emph{``pixel art''}).
+                    \item Severe low-level rendering failure modes: block pixelation, dark underexposure, and aliasing.
+                    \item When pixel-level signal integrity breaks down, \texttt{MetaNet} routes nearly $70\%$ weight to $\hat{y}_T$.
+                \end{itemize}
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 12: QUALITATIVE PROOF 2 — HIGH AESTHETICS WEIGHT (W_A)
+% ----------------------------------------------------------------------------
+\begin{frame}{Qualitative Analysis (2/4): Top-10 High Aesthetics Weight ($W_A$) Profiles}
+    \begin{columns}[c,totalwidth=\textwidth]
+        \begin{column}{0.68\textwidth}
+            \centering
+            \IfFileExists{\griddir cross_pooled_top10_grid_2_Aesthetics.jpg}{%
+                \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{\griddir cross_pooled_top10_grid_2_Aesthetics.jpg}%
+            }{%
+                \begin{tikzpicture}
+                    \draw[fill=panelbg, draw=coralnode, line width=1.2pt, rounded corners=4pt] (0,0) rectangle (9.8, 6.2);
+                    \node[align=center, font=\sffamily\bfseries\normalsize, text=navyheader] at (4.9, 3.1) {Top-10 Grid Image Placeholder:\\\texttt{cross\_pooled\_top10\_grid\_2\_Aesthetics.jpg}\\{\footnotesize (Place image file in same directory as .tex)}};
+                \end{tikzpicture}%
+            }
+        \end{column}
+        \begin{column}{0.30\textwidth}
+            \begin{mathcard}[coralnode]{What \texttt{MetaNet} Learns for $W_A$}
+                \scriptsize
+                \textbf{Dominant Weight}: $W_A \approx 33.8\%~-~35.3\%$\\[3pt]
+                \textbf{Visual \& Prompt Triggers}:
+                \begin{itemize}\setlength{\itemsep}{2.5pt}
+                    \item Clean, well-resolved scenes where technical sharpness is satisfied and quality is governed by \textbf{artistic composition, bokeh, and color}.
+                    \item Includes stylized 2D/3D illustrations and balanced street photography portraits.
+                    \item Prevents false penalties on intentional artistic stylization by prioritizing $W_A$.
+                \end{itemize}
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 13: QUALITATIVE PROOF 3 — HIGH NATURALNESS WEIGHT (W_N)
+% ----------------------------------------------------------------------------
+\begin{frame}{Qualitative Analysis (3/4): Top-10 High Naturalness Weight ($W_N$) Profiles}
+    \begin{columns}[c,totalwidth=\textwidth]
+        \begin{column}{0.68\textwidth}
+            \centering
+            \IfFileExists{\griddir cross_pooled_top10_grid_3_Naturalness.jpg}{%
+                \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{\griddir cross_pooled_top10_grid_3_Naturalness.jpg}%
+            }{%
+                \begin{tikzpicture}
+                    \draw[fill=panelbg, draw=tealmeta, line width=1.2pt, rounded corners=4pt] (0,0) rectangle (9.8, 6.2);
+                    \node[align=center, font=\sffamily\bfseries\normalsize, text=navyheader] at (4.9, 3.1) {Top-10 Grid Image Placeholder:\\\texttt{cross\_pooled\_top10\_grid\_3\_Naturalness.jpg}\\{\footnotesize (Place image file in same directory as .tex)}};
+                \end{tikzpicture}%
+            }
+        \end{column}
+        \begin{column}{0.30\textwidth}
+            \begin{mathcard}[tealmeta]{What \texttt{MetaNet} Learns for $W_N$}
+                \scriptsize
+                \textbf{Dominant Weight}: $W_N \approx 35.3\%~-~37.1\%$\\[3pt]
+                \textbf{Visual \& Prompt Triggers}:
+                \begin{itemize}\setlength{\itemsep}{2.5pt}
+                    \item Triggered by prompts requesting portraits where the result exhibits \textbf{uncanny, surreal, or physically implausible facial coherence}.
+                    \item Captures melted facial blending, ghostly head textures, and biological implausibility.
+                    \item Elevates $W_N$ to penalize uncanny valley artifacts even when edges are sharp.
+                \end{itemize}
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 14: QUALITATIVE PROOF 4 — HIGH GENERATED DEFECTS WEIGHT (W_D)
+% ----------------------------------------------------------------------------
+\begin{frame}{Qualitative Analysis (4/4): Top-10 High Generated Defects Weight ($W_D$) Profiles}
+    \begin{columns}[c,totalwidth=\textwidth]
+        \begin{column}{0.68\textwidth}
+            \centering
+            \IfFileExists{\griddir cross_pooled_top10_grid_4_Generated_Defects.jpg}{%
+                \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{\griddir cross_pooled_top10_grid_4_Generated_Defects.jpg}%
+            }{%
+                \begin{tikzpicture}
+                    \draw[fill=panelbg, draw=goldsae, line width=1.2pt, rounded corners=4pt] (0,0) rectangle (9.8, 6.2);
+                    \node[align=center, font=\sffamily\bfseries\normalsize, text=navyheader] at (4.9, 3.1) {Top-10 Grid Image Placeholder:\\\texttt{cross\_pooled\_top10\_grid\_4\_Generated\_Defects.jpg}\\{\footnotesize (Place image file in same directory as .tex)}};
+                \end{tikzpicture}%
+            }
+        \end{column}
+        \begin{column}{0.30\textwidth}
+            \begin{mathcard}[goldsae]{What \texttt{MetaNet} Learns for $W_D$}
+                \scriptsize
+                \textbf{Dominant Weight}: $W_D \approx 36.1\%~-~40.2\%$\\[3pt]
+                \textbf{Visual \& Prompt Triggers}:
+                \begin{itemize}\setlength{\itemsep}{2.5pt}
+                    \item Triggered when prompts specify concrete objects or interactions (\emph{``steampunk robot''}, \emph{``raccoon riding fox''}) that suffer \textbf{structural collapse}.
+                    \item Detects warped object geometry, fused anatomy, hallucinated boundaries.
+                    \item Routes up to $40.2\%$ weight to $W_D$ to penalize structural synthesis failures.
+                \end{itemize}
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 15: MAIN CROSS-DATASET QUANTITATIVE RESULTS (INCLUDING HPDv2)
+% ----------------------------------------------------------------------------
+\begin{frame}{Cross-Dataset Generalization Across Unseen AIGI Benchmarks}
+    \vspace{-1mm}
+    \begin{table}[h!]
+        \centering
+        \renewcommand{\arraystretch}{1.12}
+        \resizebox{\textwidth}{!}{%
+        \begin{tabular}{@{}llccccc@{}}
+            \toprule
+            \rowcolor{navyheader}
+            \textcolor{white}{\textbf{Benchmark Dataset}} & \textcolor{white}{\textbf{Domain / Shift Type}} & \textcolor{white}{\textbf{Zero-Shot ($\hat{y}_{\text{MM}}^{(0)}$)}} & \textcolor{white}{\textbf{Stage 1 ($\hat{y}_{\text{mg}}$)}} & \textcolor{white}{\textbf{Static Prior ($\hat{y}_{\text{pseudo}}$)}} & \textcolor{white}{\textbf{Step 0 Blend (\texttt{S00})}} & \textcolor{white}{\textbf{Final TTA (@25step / HPD @15 / A3K @20)}} \\
+            \rowcolor{navyheader}
+             & & \textcolor{white}{\textbf{SRCC / PLCC (or \%)}} & \textcolor{white}{\textbf{SRCC / PLCC}} & \textcolor{white}{\textbf{SRCC / PLCC}} & \textcolor{white}{\textbf{SRCC / PLCC (or \%)}} & \textcolor{white}{\textbf{Metric ($\Delta$ vs ZS)}} \\
+            \midrule
+            \textbf{\texttt{AGHI-QA (800)}} & Human Anatomy / Defects (OOD) & $0.5253$ / $0.5355$ & $0.4731$ / $0.4826$ & $0.5445$ / $0.5692$ & $0.5548$ / $0.5706$ & $\mathbf{0.5807}$ / $\mathbf{0.5905}$ ($\mathbf{+0.0554}$ / $\mathbf{+0.0550}$) \\
+            \textbf{\texttt{AGIQA-20K-Full (1320)}} & Multi-Generator Diffusion/GAN (OOD) & $0.7609$ / $0.7719$ & $0.6405$ / $0.6718$ & $0.6675$ / $0.7072$ & $0.7688$ / $0.7851$ & $\mathbf{0.7785}$ / $\mathbf{0.7956}$ ($\mathbf{+0.0176}$ / $\mathbf{+0.0237}$) \\
+            \textbf{\texttt{AGIQA-3K (800)}} & Diverse T2I Model Shift (OOD) & $0.8293$ / $0.8382$ & $0.6755$ / $0.6362$ & $0.7781$ / $0.8089$ & $0.8415$ / $0.8546$ & $\mathbf{0.8433}$ / $\mathbf{0.8626}$ (@20step) ($\mathbf{+0.0140}$ / $\mathbf{+0.0244}$) \\
+            \textbf{\texttt{Q-Eval-Sub (500)}} & Severe Modern Generator Shift (OOD) & $0.3972$ / $0.4041$ & $0.3744$ / $0.3426$ & $0.3378$ / $0.3403$ & $0.4118$ / $0.4154$ & $\mathbf{0.4444}$ / $\mathbf{0.4521}$ ($\mathbf{+0.0472}$ / $\mathbf{+0.0480}$) \\
+            \textbf{\texttt{HPDv2 (800, 1,691 Pairs)}} & Human Preference (Pairwise Acc) & $79.18\%$ & \multicolumn{2}{c}{\scriptsize\textit{(Pairwise preference benchmark)}} & $79.07\%$ & $\mathbf{80.07\%}$ (@15step) ($\mathbf{+0.89\%}$) \\
+            \bottomrule
+        \end{tabular}%
+        }
+    \end{table}
+    \vspace{-1mm}
+    \begin{columns}[T,totalwidth=\textwidth]
+        \begin{column}{0.54\textwidth}
+            \begin{mathcard}[tealmeta]{\texttt{HPDv2} Pairwise Preference Breakdown (@15step, $\beta=0.25$)}
+                \resizebox{\linewidth}{!}{%
+                \begin{tabular}{@{}lcccc@{}}
+                    \toprule
+                    \textbf{Stage / Method} & \textbf{Overall PairAcc} & \textbf{Hard PairAcc} & \textbf{Med PairAcc} & \textbf{Mean Prompt SRCC} \\
+                    \midrule
+                    Zero-Shot ($\hat{y}_{\text{MM}}^{(0)}$) & $79.18\%$ & $62.82\%$ & $88.44\%$ & $0.7826$ \\
+                    Step 0 Blend (\texttt{S00}) & $79.07\%$ & $62.39\%$ & $88.44\%$ & $0.7905$ \\
+                    \textbf{Final TTA (@15step)} & $\mathbf{80.07\%}$ ($\mathbf{+0.89\%}$) & $\mathbf{64.08\%}$ ($\mathbf{+1.26\%}$) & $\mathbf{89.31\%}$ ($\mathbf{+0.87\%}$) & $\mathbf{0.7938}$ ($\mathbf{+0.0112}$) \\
+                    \bottomrule
+                \end{tabular}%
+                }
+            \end{mathcard}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \begin{mathcard}[coralnode]{Key Experimental Takeaways}
+                \resizebox{\linewidth}{!}{%
+                \begin{tabular}{@{}llcc@{}}
+                    \toprule
+                    \textbf{Dataset} & \textbf{Metric} & \textbf{Step} & \textbf{Gain ($\Delta$ vs ZS)} \\
+                    \midrule
+                    \texttt{AGHI-QA} & SRCC & @25 & $\mathbf{+0.0554}$ \\
+                    \texttt{Q-Eval-Sub} & SRCC & @25 & $\mathbf{+0.0472}$ \\
+                    \texttt{AGIQA-20K-Full} & SRCC & @25 & $\mathbf{+0.0176}$ \\
+                    \texttt{AGIQA-3K} & SRCC & @20 & $\mathbf{+0.0140}$ \\
+                    \midrule
+                    \multirow{3}{*}{\texttt{HPDv2}} & Overall PairAcc & @15 & $\mathbf{80.07\%}$ ($+0.89\%$) \\
+                     & Hard PairAcc (gap $\le 2$) & @15 & $\mathbf{64.08\%}$ ($+1.26\%$) \\
+                     & Prompt-level SRCC & @15 & $\mathbf{0.7938}$ ($+0.0112$) \\
+                    \bottomrule
+                \end{tabular}%
+                }
+            \end{mathcard}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ----------------------------------------------------------------------------
+% SLIDE 16: TTA CONVERGENCE TRAJECTORIES (@25step / HPD @15step)
+% ----------------------------------------------------------------------------
+\begin{frame}{Test-Time Adaptation Trajectory Analysis (@25step / HPD @15 / A3K @20)}
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lccccccccc@{}}
+        \toprule
+        \rowcolor{navyheader}
+        \textcolor{white}{\textbf{Dataset}} & \textcolor{white}{\textbf{Zero-Shot}} & \textcolor{white}{\textbf{Step 0}} & \textcolor{white}{\textbf{Step 1}} & \textcolor{white}{\textbf{Step 5}} & \textcolor{white}{\textbf{Step 10}} & \textcolor{white}{\textbf{Step 15}} & \textcolor{white}{\textbf{Step 20}} & \textcolor{white}{\textbf{Final TTA}} & \textcolor{white}{\textbf{Gain ($\Delta$ vs ZS)}} \\
+        \midrule
+        \rowcolor{loss1bg!50}
+        \textbf{\texttt{AGHI-QA (800)}} & \stk{$0.5253$}{$0.5355$} & \stk{$0.5548$}{$0.5706$} & \stk{$0.5560$}{$0.5721$} & \stk{$0.5598$}{$0.5766$} & \stk{$0.5640$}{$0.5809$} & \stk{$0.5706$}{$0.5858$} & \stk{$0.5766$}{$0.5896$} & \stk{$\mathbf{0.5807}$ \scriptsize(@25)}{$\mathbf{0.5905}$} & \stk{$\mathbf{+0.0554}$}{$\mathbf{+0.0550}$} \\
+        \rowcolor{loss2bg!60}
+        \textbf{\texttt{AGIQA-20K (1320)}} & \stk{$0.7609$}{$0.7719$} & \stk{$0.7688$}{$0.7851$} & \stk{$0.7693$}{$0.7858$} & \stk{$0.7707$}{$0.7879$} & \stk{$0.7726$}{$0.7903$} & \stk{$0.7751$}{$0.7931$} & \stk{$0.7772$}{$0.7949$} & \stk{$\mathbf{0.7785}$ \scriptsize(@25)}{$\mathbf{0.7956}$} & \stk{$\mathbf{+0.0176}$}{$\mathbf{+0.0237}$} \\
+        \rowcolor{goldsae!20}
+        \textbf{\texttt{AGIQA-3K (800)}} & \stk{$0.8293$}{$0.8382$} & \stk{$0.8415$}{$0.8546$} & \stk{$0.8416$}{$0.8551$} & \stk{$0.8421$}{$0.8568$} & \stk{$0.8425$}{$0.8587$} & \stk{$0.8434$}{$0.8610$} & \stk{$0.8433$}{$0.8626$} & \stk{$\mathbf{0.8433}$ \scriptsize(@20)}{$\mathbf{0.8626}$} & \stk{$\mathbf{+0.0140}$}{$\mathbf{+0.0244}$} \\
+        \rowcolor{loss4bg!60}
+        \textbf{\texttt{Q-Eval-Sub (500)}} & \stk{$0.3972$}{$0.4041$} & \stk{$0.4118$}{$0.4154$} & \stk{$0.4129$}{$0.4163$} & \stk{$0.4169$}{$0.4205$} & \stk{$0.4214$}{$0.4254$} & \stk{$0.4279$}{$0.4328$} & \stk{$0.4352$}{$0.4423$} & \stk{$\mathbf{0.4444}$ \scriptsize(@25)}{$\mathbf{0.4521}$} & \stk{$\mathbf{+0.0472}$}{$\mathbf{+0.0480}$} \\
+        \rowcolor{tealmeta!15}
+        \textbf{\texttt{HPDv2 (800)}} \scriptsize(PairAcc) & $79.18\%$ & $79.07\%$ & $79.30\%$ & $79.36\%$ & $80.01\%$ & $\mathbf{80.07\%}$ & $79.72\%$ & $\mathbf{80.07\%}$ \scriptsize(@15) & $\mathbf{+0.89\%}$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+    \vspace{1mm}
+
+    {\scriptsize Each cell: SRCC (top) / PLCC (bottom); \texttt{HPDv2} reports pairwise accuracy. All runs use $\beta = 0.25$.}
+\end{frame}
+
+\end{document}

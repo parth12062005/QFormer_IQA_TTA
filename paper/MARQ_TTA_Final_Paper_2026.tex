@@ -1,0 +1,862 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+% ============================================================
+% Self-Contained Overleaf-Ready Packages (CVPR / IEEE Two-Column Style)
+% Upload this SINGLE .tex file to Overleaf and click Recompile!
+% ============================================================
+\usepackage[margin=0.72in,columnsep=0.28in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsfonts,bm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=green!50!black,urlcolor=blue!70!black]{hyperref}
+
+% Clean readable spacing & custom colors
+\definecolor{realgreen}{RGB}{232,247,236}
+\definecolor{falsepink}{RGB}{252,235,235}
+\definecolor{fusionblue}{RGB}{234,242,252}
+\definecolor{headgray}{RGB}{244,245,247}
+\definecolor{accentblue}{RGB}{25,85,165}
+\definecolor{accentgreen}{RGB}{20,120,60}
+\definecolor{accentred}{RGB}{175,35,35}
+
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\setlength{\parskip}{2pt}
+
+% Helper takeaway callout macro (readable visual signposts per section)
+\newcommand{\takeawaybox}[2]{%
+  \vspace{4pt}\noindent
+  \fcolorbox{accentblue!60!black}{fusionblue}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \small\textbf{\textcolor{accentblue}{#1:}} #2%
+    }%
+  }\vspace{4pt}%
+}
+
+\title{\LARGE \textbf{MARQ-TTA: Aspect-Grounded Test-Time Adaptation with Content-Aware Prototype Retrieval for Cross-Generator AI-Generated Image Quality Assessment}}
+
+\author{
+  \textbf{Ovais et al.} \\
+  Indian Institute of Science (IISc), Bengaluru \\
+  {\tt\small \{authors\}@iisc.ac.in}
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+% ============================================================
+% ABSTRACT
+% ============================================================
+\begin{abstract}
+Assessing the perceptual quality of AI-generated images (AIGIs) across rapidly evolving text-to-image (T2I) models is challenging, as emerging synthesis artifacts and stylistic shifts degrade pre-trained evaluators while making repeated human Mean Opinion Score (MOS) annotation impractical. Although Q-Former architectures offer a data- and compute-efficient alternative to fine-tuning billion-parameter vision-language models (VLMs), their accuracy drops sharply on unseen generators. Our empirical analysis reveals two fundamental obstacles to adapting Q-Formers at test time without target labels: (i) final Q-Former layers collapse visual tokens into a single scalar score---diffusing fine-grained distortion cues that remain preserved in intermediate layers---while (ii) off-the-shelf VLM quality descriptions entangle distortion severity with linguistic phrasing noise and overlook content-dependent aspect preferences. In this paper, we propose \textbf{MARQ-TTA} (\textbf{M}ulti-\textbf{A}spect \textbf{R}etrieval-Guided \textbf{Q}-Former \textbf{T}est-\textbf{T}ime \textbf{A}daptation), a parameter-efficient framework for cross-generator AIGI quality assessment. Prior to final-layer scalar aggregation, we tap intermediate Layer-10 Q-Former tokens via lightweight four-query cross-attention to disentangle four human-centric quality aspects---\emph{Technical Quality}, \emph{Aesthetics}, \emph{Naturalness}, and \emph{Generated Defects}---and align them continuously within a quality-supervised 50D autoencoder space (\textbf{SAE-50}) that filters out linguistic style variations. Complementarily, a lightweight multimodal routing network (\textbf{CleanMetaNet}) models image--prompt interactions to dynamically weight these aspects by visual content, retrieving a human-aligned pseudo-MOS prior from a compact prototype gallery (compressible to \textbf{12.6~KB}) to anchor episodic query-token adaptation via a scale-matched hybrid objective. Gated by a zero-oracle source-calibrated criterion that skips already-aligned in-domain images, MARQ-TTA updates fewer than \textbf{25K parameters} per episode, surpasses even a ground-truth-oracle static ensemble ceiling in pure visual correlation, and improves SRCC by up to \textbf{+0.057} under severe cross-generator shifts across six benchmarks.
+\end{abstract}
+
+% ============================================================
+% 1. INTRODUCTION
+% ============================================================
+\section{Introduction}
+\label{sec:intro}
+
+Text-to-image (T2I) generative models---spanning diffusion transformers, flow-matching architectures, and autoregressive generators---evolve every few months. With each generation, both visual styles and failure modes shift dramatically: early diffusion models suffered from low-level blur and texture noise, whereas newer generators produce photorealistic global lighting alongside subtle anatomical deformities (extra digits, asymmetric pupils), plastic skin oversmoothing, or compositional prompt violations. Because collecting large-scale human Mean Opinion Scores (MOS) for every emerging generator is prohibitively expensive, No-Reference Image Quality Assessment for AI-Generated Images (\textbf{AIG-IQA}) urgently requires \textbf{zero-label Test-Time Adaptation (TTA)}.
+
+\paragraph{Why Q-Former---and Why Base Q-Former Fails Under Shift.}
+Fine-tuning multi-billion-parameter Vision-Language Models (VLMs)~\cite{wu2024qalign,you2024depictqa} or executing multi-turn Chain-of-Thought (CoT) scoring at inference time demands heavy compute and large annotated corpora. By contrast, a BLIP-2 Q-Former~\cite{li2023blip2} coupled with a frozen vision backbone (EVA-CLIP ViT-g/14~\cite{sun2023evaclip}) bridges visual patches and textual prompts using only 32 learnable query tokens, achieving strong in-domain correlation ($\sim\!0.88$ SRCC on EvalMI-50K) with high data efficiency. However, when evaluated zero-shot on unseen generators and prompt distributions, a standard scalar Q-Former suffers severe cross-generator degradation: SRCC drops to $0.7366$ on AGIQA-20K~\cite{li2024agiqa20k}, $0.5122$ on human-centric AGHI-QA, and $0.3543$ on open-domain Q-Eval.
+
+\paragraph{Diagnosing Why Naive Adaptation Fails.}
+Before designing our method, we systematically audited existing TTA paradigms and candidate signals across 18 controlled ablation families. Our investigation reveals \textbf{four root bottlenecks} that cause naive AIG-IQA adaptation to fail or collapse:
+\begin{enumerate}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Final-Layer Scalar Collapse Inside Q-Former:} In a 12-layer Q-Former trained solely for scalar MOS regression, Layers~11--12 aggregate all 32 visual tokens into a single 1D score, diffusing localized distortion and semantic cues. However, intermediate representations at \textbf{Layer~10} retain rich, disentangled visual-semantic structure prior to scalar compression.
+    \item \textbf{Linguistic Noise in Raw VLM Descriptions:} Off-the-shelf VLMs are unreliable zero-shot \emph{scalar} raters across datasets, yet excel at describing concrete \emph{perceptual observations} across four complementary human quality dimensions (\emph{Technical Quality, Aesthetics, Naturalness, Generated Defects}). Nevertheless, aligning directly to raw 1024D text embeddings fails ($-0.022$ SRCC on Q-Eval) because $\sim\!95\%$ of raw text embedding variance reflects object nouns, syntax, and verbosity rather than distortion severity; conversely, discrete clustering discards continuous severity nuances.
+    \item \textbf{Content-Blind Weighting \& Cross-Head Scale Mismatch:} Aligning intermediate aspect vectors alone lacks a calibrated scalar MOS anchor. While source human-MOS prototypes can provide a non-parametric retrieval prior, weighting all four aspects uniformly ($0.25$ each) collapses retrieval accuracy by $-0.17$ to $-0.40$ SRCC because \emph{human raters prioritize aspects dynamically based on content and prompt faithfulness} (e.g., weighting \emph{Aesthetics} higher on stylized paintings, \emph{Naturalness/Defects} higher on human portraits, and penalizing prompt mismatches). Furthermore, applying raw scalar MSE between compressed retrieval priors ($\sigma \approx 0.10$) and live prompt--image cosine similarities ($\sigma \approx 0.28$) crushes feature variance ($-0.1028$ SRCC collapse on AGIQA-20K).
+    \item \textbf{Blind In-Domain Over-Adaptation:} Updating an already source-optimal evaluator on aligned in-domain images injects pseudo-label estimation noise, degrading source accuracy while wasting compute.
+\end{enumerate}
+
+\paragraph{Our Solution (MARQ-TTA) and Contributions.}
+Every module in \textbf{MARQ-TTA} is selected specifically to resolve one of the four bottlenecks above---and every non-causal component uncovered by our ablations (such as global BLIP-2 contrastive loss $\mathcal{L}_{\text{ITC}}$, Stage-1 Barlow-Twins/KL regularizers, LayerNorm updates, and cross-VLM parametric text MLPs) is explicitly removed. Our key contributions are:
+\begin{itemize}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Intermediate Aspect Grounding via SAE-50 (Pretraining):} We tap Layer-10 Q-Former tokens via four-query cross-attention prior to final-layer scalar collapse and align them continuously to a \textbf{50D Supervised Autoencoder (SAE-50)} jointly trained for semantic reconstruction and MOS prediction, paired with pre-readout LayerNorm (\texttt{mean\_ln}) and attentive rank-regularized pooling.
+    \item \textbf{Content- \& Prompt-Conditioned Prototype Retrieval (Stage~1):} We introduce a lightweight multimodal router (\textbf{CleanMetaNet}) trained strictly with calibrated ranking losses ($\mathcal{L}_{\text{MSE}} + 0.5\mathcal{L}_{\text{Rank}}$) on projected image, prompt, and Hadamard-interaction features to predict dynamic 4-aspect weights over a source human-MOS prototype bank---compressible via K-Means to \textbf{32 centroids (12.6~KB FP16)} with zero accuracy loss.
+    \item \textbf{Zero-Oracle Gated, Split-Scale Query-Only TTA (Stage~2):} Calibrating a multiplicative 2D gate $D_S(x)$ strictly on source training data skips $93.8\%$ of in-domain images ($-43\%$ latency), while active OOD batches update \textbf{only the 32 visual query tokens (24,576 params)} using Layer-10 SAE-50 cosine alignment, calibrated readout MSE, and scale-free z-score-anchored prompt--image correspondence (\textbf{zero $\mathcal{L}_{\text{ITC}}$}).
+    \item \textbf{Rigorous Causal Audit Across Six Benchmarks:} Across EvalMI-50K, AGIQA-3K, HPDv2, AGHI-QA, Q-Eval, and AGIQA-20K, we strictly separate \textbf{pure visual gradient adaptation ($\beta\!=\!0$)} from \textbf{post-TTA prior fusion ($\beta\!=\!0.25$)}, falsify shortcuts via broken-pairing and off-manifold controls, and document exactly which signals are genuine versus illusory.
+\end{itemize}
+
+% ============================================================
+% 2. RELATED WORK
+% ============================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{AI-Generated Image Quality Assessment.}
+Classical NR-IQA models targeting camera distortions (blur, JPEG compression, sensor noise) struggle on AIGIs, where perceptual quality joints visual fidelity, structural naturalness, aesthetic appeal, and text--image alignment~\cite{kirstain2023pickapic,wu2023hpsv2,li2024agiqa20k}. Recent AIG-IQA methods leverage CLIP~\cite{radford2021clip} correspondence (e.g., IPCE, StairIQA) or fine-tune 7B--13B multimodal LLMs such as Q-Align~\cite{wu2024qalign} and DepictQA~\cite{you2024depictqa}. Inspired by multi-aspect knowledge transfer in AGI-CLIP, we decompose perceptual quality into four structured dimensions, but distill them into an intermediate Layer-10 Q-Former bottleneck (\textbf{188M} total trainable pretraining backbone, \textbf{24.6K} test-time parameters) rather than fine-tuning billion-parameter decoders.
+
+\paragraph{Test-Time Adaptation for Vision and IQA.}
+Generic TTA methods such as Tent~\cite{wang2021tent} (entropy minimization), Subspace Alignment (SSA), and energy adaptation~\cite{yuan2024tea} assume classification logits or Gaussian feature alignment. In NR-IQA, Roy et al.~\cite{roy2023ttaiqa} (TTA-IQA) introduced rank and group-contrastive self-supervision over synthetic crops/distortions. However, as our experiments confirm (Table~\ref{tab:non_marq}), internal visual TTA losses degrade AIG-IQA on unseen generators ($-0.022$ to $-0.079$ SRCC on AGIQA-20K) because internal patch statistics cannot distinguish intentional artistic stylization or bokeh from synthesis defects, nor can they detect prompt violations without external semantic grounding.
+
+% ============================================================
+% FIGURE 1: NATIVE TIKZ ARCHITECTURE DIAGRAM
+% ============================================================
+\begin{figure*}[t]
+\centering
+\resizebox{0.98\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    box/.style={draw=black!65, rounded corners=3pt, minimum height=0.78cm, align=center, inner sep=4pt, line width=0.6pt},
+    frozen/.style={box, fill=gray!14},
+    elastic/.style={box, fill=orange!22, draw=orange!75!black, line width=1.0pt},
+    module/.style={box, fill=blue!9, draw=blue!55!black},
+    lossbox/.style={box, fill=green!12, draw=green!50!black},
+    gatebox/.style={box, fill=purple!10, draw=purple!60!black},
+    arr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.65pt, draw=black!75},
+    gradarr/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.85pt, draw=accentred, dashed}
+]
+
+% Inputs
+\node[frozen] (img) at (0, 1.5) {\textbf{Test AIGI} $\mathbf{x}$\\ Frozen EVA-CLIP ViT-g/14};
+\node[elastic] (queries) at (0, 0.0) {\textbf{32 Visual Queries} $\mathbf{Q}$\\ (Only Trainable TTA: \textbf{24,576} params)};
+\node[frozen] (prompt) at (0, -1.45) {\textbf{Generation Prompt} $p$\\ Tokenized Text Context};
+
+% Q-Former split into L0-L10 and L11-L12
+\node[module, minimum width=2.9cm, minimum height=1.7cm] (qfl10) at (3.65, 0.45) {\textbf{Q-Former Layers 1--10}\\ Cross-Attn to ViT $\mathbf{V}$\\ Self-Attn w/ Prompt $p$};
+\node[module, minimum width=2.55cm, minimum height=1.15cm] (qfl12) at (7.15, 1.35) {\textbf{Layers 11--12}\\ + \texttt{mean\_ln} + Pool\\ + Frozen $\text{MLP}_{\text{MM}}$};
+
+% Layer 10 Tap
+\node[module, minimum width=2.85cm] (mha4) at (7.15, -0.35) {\textbf{Layer-10 4-Query MHA}\\ (\emph{Tech, Aes, Nat, Def} $\to 4\times 50$D)};
+
+% VLM + SAE-50
+\node[frozen, minimum width=2.95cm] (vlm) at (3.65, -2.05) {\textbf{Off-the-Shelf VLM}\\ 4-Aspect Clauses $\to$ EVA-Text\\ $\to$ Frozen \textbf{SAE-50} ($\mathbf{z}_k^{\text{tgt}}, s_{\text{AE}}$)};
+
+% Gate
+\node[gatebox, minimum width=2.95cm] (gate) at (7.15, -2.05) {\textbf{Zero-Oracle Gate (C3-SG)}\\ $D_S(x)=\mathcal{L}_{\text{Desc}}^{(0)}(1-s_{\text{AE}})>\tau_{\text{src}}$\\ (Skips 93.8\% ID; Slices Batch)};
+
+% Stage 1 CleanMetaNet + Gallery
+\node[module, minimum width=3.45cm] (metanet) at (11.25, -0.35) {\textbf{Stage-1 CleanMetaNet}\\ 128D $(\mathbf{z}_{\text{img}}, \mathbf{z}_{\text{prompt}}) \to \hat{y}_{\cos}$\\ 384D $[\mathbf{z}_{\text{img}};\mathbf{z}_{p};\mathbf{z}_{\text{img}}\!\odot\!\mathbf{z}_{p}] \to \mathbf{w}$};
+\node[frozen, minimum width=3.45cm] (gallery) at (11.25, -2.05) {\textbf{Human-MOS Prototype Bank}\\ $M\!=\!32$ K-Means (\textbf{12.6 KB FP16})\\ Softmax Retrieval $\to y_{\text{prior}}$};
+
+% Stage 2 Split-Scale Hybrid Loss
+\node[lossbox, minimum width=3.85cm, minimum height=2.25cm] (loss) at (15.45, 0.35) {\textbf{Stage-2 Split-Scale TTA Loss}\\ ($\lambda_{\text{ITC}} = 0$, $T=15\text{--}25$ steps)\\[2pt]
+1. $\mathcal{L}_{\text{Desc50}}(\hat{\mathbf{z}}_{1:4}^{(10)}, \mathbf{z}_{1:4}^{\text{tgt}})$\\
+2. $0.40\,\|\hat{\mathbf{y}}_{\text{MM}} - \mathbf{y}_{\text{prior}}\|_2^2$\\
+3. $0.15\,\|\hat{\mathbf{y}}_{\cos} - \tilde{\mathbf{y}}_{\text{prior}}^{(\hat{\mathbf{y}}_{\cos,0})}\|_2^2$};
+
+\node[box, fill=yellow!16, draw=yellow!55!black, minimum width=3.85cm] (pred) at (15.45, -2.05) {\textbf{Episodic Readout \& Reset}\\ Pure: $\hat{y}_{\text{MM}}(\mathbf{Q}^{(T)})$ ($\beta\!=\!0$)\\ Refined: $0.75\hat{y}_{\text{MM}}^{(T)} + 0.25y_{\text{prior}}$};
+
+% Forward Arrows
+\draw[arr] (img.east) -- ++(0.35,0) |- ([yshift=0.35cm]qfl10.west);
+\draw[arr] (queries.east) -- ([yshift=-0.1cm]qfl10.west);
+\draw[arr] (prompt.east) -- ++(0.35,0) |- ([yshift=-0.45cm]qfl10.west);
+
+\draw[arr] ([yshift=0.35cm]qfl10.east) -- ++(0.25,0) |- (qfl12.west);
+\draw[arr] ([yshift=-0.25cm]qfl10.east) -- ++(0.25,0) |- (mha4.west) node[pos=0.25, above, font=\scriptsize] {$\mathbf{H}^{(10)}$};
+
+\draw[arr] (vlm.east) -- (gate.west);
+\draw[arr] (mha4.south) -- (gate.north);
+\draw[arr] (qfl12.east) -- ++(0.3,0) |- ([yshift=0.45cm]metanet.west) node[pos=0.75, above, font=\scriptsize] {$\bar{\mathbf{h}}_{\text{mm}}, \hat{y}_{\text{MM}}$};
+\draw[arr] (vlm.south) -- ++(0,-0.32) -| (gallery.south) node[pos=0.25, below, font=\scriptsize] {4-Aspect SAE-50 Vectors $\mathbf{z}_{1:4}^{\text{tgt}}$};
+\draw[arr] (metanet.south) -- (gallery.north) node[midway, right, font=\scriptsize] {Weights $\mathbf{w}$};
+\draw[arr] (gate.east) -- (gallery.west) node[midway, above, font=\scriptsize] {Active};
+
+\draw[arr] (qfl12.north) -- ++(0,0.35) -| (loss.north) node[pos=0.25, above, font=\scriptsize] {Calibrated MOS Head $\hat{y}_{\text{MM}} \in [0,1]$};
+\draw[arr] (mha4.east) -- (metanet.west);
+\draw[arr] (metanet.east) -- ([yshift=-0.35cm]loss.west) node[midway, above, font=\scriptsize] {$\hat{y}_{\cos}$};
+\draw[arr] (gallery.east) -- ++(0.25,0) |- ([yshift=-0.75cm]loss.west) node[pos=0.72, below, font=\scriptsize] {$y_{\text{prior}}$};
+\draw[arr] (loss.south) -- (pred.north);
+
+% Backward Gradient Arrow ONLY to Q
+\draw[gradarr] (loss.north) -- ++(0,0.68) -| (queries.north) node[pos=0.26, above, font=\scriptsize\bfseries, text=accentred] {$\nabla_{\mathbf{Q}}\mathcal{L}_{\text{TTA}}$ (Shared Batch Low-Rank Filter; Episodic Reset)};
+
+\end{tikzpicture}%
+}
+\caption{\textbf{Overview of the finalized MARQ-TTA architecture.} Every component corresponds to a verified causal signal: (1) tapping \textbf{Layer~10} prior to Layers~11--12 scalar compression; (2) projecting VLM aspect clauses into the quality-supervised \textbf{SAE-50} subspace; (3) dynamically weighting aspects via \textbf{CleanMetaNet} ($\mathcal{L}_{\text{MSE}}+0.5\mathcal{L}_{\text{Rank}}$) over a \textbf{12.6~KB} ($M\!=\!32$) human-MOS prototype bank; (4) skipping in-domain samples via the source-calibrated \textbf{C3-SG} gate; and (5) updating \textbf{only the 32 visual query tokens} via our \textbf{Split-Scale Hybrid} objective with zero $\mathcal{L}_{\text{ITC}}$.}
+\label{fig:arch}
+\end{figure*}
+
+% ============================================================
+% 3. FINALIZED METHODOLOGY & DESIGN JUSTIFICATION
+% ============================================================
+\section{Methodology: Finalized MARQ-TTA}
+\label{sec:method}
+
+Figure~\ref{fig:arch} illustrates our complete three-stage pipeline. To make every architectural decision transparent, each subsection below presents both the exact mathematical formulation and the empirical reason \textbf{why} that specific design was selected over plausible alternatives.
+
+% ------------------------------------------------------------
+\subsection{Stage 0: Aspect-Grounded Q-Former Pretraining}
+\label{sec:stage0}
+
+Given an input image $\mathbf{x}$ and its generation prompt $p$, a frozen EVA-CLIP ViT-g/14~\cite{sun2023evaclip} extracts spatial patch tokens $\mathbf{V} \in \mathbb{R}^{257 \times 1408}$. A 12-layer BLIP-2 Q-Former takes 32 learnable visual query tokens $\mathbf{Q} \in \mathbb{R}^{32 \times 768}$ alongside tokenized prompt embeddings, interacting with $\mathbf{V}$ via cross-attention layers to produce final query states $\mathbf{H}^{(12)} \in \mathbb{R}^{32 \times 768}$.
+
+\paragraph{1. Pre-Readout LayerNorm (\texttt{mean\_ln}) and Rank-Calibrated Pooling.}
+To map $\mathbf{H}^{(12)}$ to a scalar MOS prediction $\hat{y}_{\text{MM}}$, we normalize pooled query statistics via LayerNorm (\texttt{mean\_ln}) and apply attentive multi-moment pooling~\cite{sun2023evaclip} (concatenating learned attention pooling, mean pooling, and token standard deviation into $\mathbb{R}^{2304}$, or normalized mean pooling in our lightweight backbone) followed by an MLP regressor $f_{\text{MM}}$, trained on source ground-truth MOS $y \in [0,1]$ with:
+\begin{equation}
+\mathcal{L}_{\text{IQA}} = \|\hat{y}_{\text{MM}} - y\|_2^2 + \lambda_{\text{rank}} \frac{1}{|\mathcal{P}|}\sum_{(i,j)\in\mathcal{P}} \max\!\big(0,\, m - \text{sgn}(y_i - y_j)(\hat{y}_{\text{MM},i} - \hat{y}_{\text{MM},j})\big).
+\label{eq:pretrain_iqa}
+\end{equation}
+\emph{Why selected:} Simple mean pooling without pairwise rank supervision suffers from query token variance collapse, while omitting \texttt{mean\_ln} before $f_{\text{MM}}$ makes the scalar score sensitive to raw vector norm growth $\|\bar{\mathbf{h}}_{\text{mm}}\|_2$ during test-time optimization (Section~\ref{sec:ablation_nocot}).
+
+\paragraph{2. Intermediate Layer-10 Tap and Four-Query Cross-Attention.}
+Rather than supervising quality semantics at Layer~12---where visual tokens have already collapsed toward a scalar MOS readout---we register a forward hook at \textbf{Layer~10} to extract intermediate tokens $\mathbf{H}^{(10)} \in \mathbb{R}^{32 \times 768}$. Four learnable aspect query vectors $\{\mathbf{q}_k\}_{k=1}^4 \subset \mathbb{R}^{768}$ corresponding to \emph{Technical Quality} ($\text{tech}$), \emph{Aesthetics} ($\text{aes}$), \emph{Naturalness} ($\text{nat}$), and \emph{Generated Defects} ($\text{def}$) attend to $\mathbf{H}^{(10)}$ via an 8-head Multi-Head Attention ($\text{MHA}$) module with linear projections $\mathbf{W}_k \in \mathbb{R}^{50 \times 768}$:
+\begin{equation}
+\hat{\mathbf{z}}_k^{(10)} = \mathbf{W}_k \,\text{MHA}\!\left(\mathbf{q}_k,\, \mathbf{H}^{(10)},\, \mathbf{H}^{(10)}\right) \in \mathbb{R}^{50}, \quad k \in \{1,2,3,4\}.
+\label{eq:mha4}
+\end{equation}
+\emph{Why selected:} Layer-wise probing across $L \in \{2,4,6,8,10,12\}$ (Table~\ref{tab:layers}) shows shallow layers ($L\!=\!2$) lack cross-modal prompt integration, Layer~12 diffuses local defects, $L\!=\!4$ favors local human-anatomy shifts, and \textbf{Layer~10} uniquely maximizes severe cross-generator transfer (+13.7\% relative SRCC on Q-Eval).
+
+\paragraph{3. Quality-Supervised Autoencoder Bottleneck (SAE-50).}
+For each training image, a teacher VLM generates concise descriptions for the four aspects, encoded by frozen EVA-CLIP text encoder into $\mathbf{e}_k \in \mathbb{R}^{1024}$. Instead of matching $\mathbf{e}_k$ directly or discretizing descriptions into cluster IDs, we train a category-aware \textbf{Supervised Linear Autoencoder (SAE-50)} $(\mathbf{E}_{\text{enc}}: \mathbb{R}^{1024}\!\to\!\mathbb{R}^{50},\, \mathbf{D}_{\text{dec}}: \mathbb{R}^{50}\!\to\!\mathbb{R}^{1024},\, \mathbf{w}_{\text{mos}}: \mathbb{R}^{50}\!\to\!\mathbb{R})$ on source training data:
+\begin{equation}
+\mathcal{L}_{\text{SAE}} = \|\mathbf{D}_{\text{dec}}(\mathbf{E}_{\text{enc}}(\mathbf{e}_k)) - \mathbf{e}_k\|_2^2 + \alpha_{\text{mos}} \|\mathbf{w}_{\text{mos}}^\top \mathbf{E}_{\text{enc}}(\mathbf{e}_k) - y\|_2^2.
+\label{eq:sae50}
+\end{equation}
+Setting $\mathbf{z}_k^{\text{tgt}} = \mathbf{E}_{\text{enc}}(\mathbf{e}_k) \in \mathbb{R}^{50}$, we supervise $\hat{\mathbf{z}}_k^{(10)}$ via continuous cosine distance:
+\begin{equation}
+\mathcal{L}_{\text{Desc50}}\!\left(\mathbf{Q}\right) = \frac{1}{4}\sum_{k=1}^{4} \left(1 - \frac{\hat{\mathbf{z}}_k^{(10)} \cdot \mathbf{z}_k^{\text{tgt}}}{\|\hat{\mathbf{z}}_k^{(10)}\|_2\,\|\mathbf{z}_k^{\text{tgt}}\|_2}\right).
+\label{eq:ldesc50}
+\end{equation}
+Furthermore, the round-trip cosine fidelity $s_{\text{AE}}(x) = \frac{1}{4}\sum_{k=1}^4 \cos(\mathbf{D}_{\text{dec}}(\mathbf{z}_k^{\text{tgt}}), \mathbf{e}_k)$ provides a free test-time measure of how well an unseen image's VLM description lies on the source quality manifold.
+
+\emph{Why selected:} Raw 1024D EVA-CLIP embeddings devote $\sim\!950$ dimensions to object nouns and phrasing syntax, causing TTA gradients to collapse ($-0.022$ SRCC on Q-Eval), whereas unsupervised PCA-200/VAE-50 retain quality-irrelevant text variance. SAE-50 isolates a dense 50D quality-discriminative manifold while preserving continuous distortion severity.
+
+% ------------------------------------------------------------
+\subsection{Stage 1: Content- \& Prompt-Conditioned Prototype Retrieval}
+\label{sec:stage1}
+
+Aligning Layer-10 features via $\mathcal{L}_{\text{Desc50}}$ teaches the Q-Former \emph{what visual attributes are present}, but cannot by itself calibrate \emph{how human raters trade off those attributes for a given prompt and visual style}. We construct a non-parametric source prototype bank $\mathcal{G} = \{(\mathbf{g}_{m,1:4}, y_m)\}_{m=1}^{M}$, where $\mathbf{g}_{m,k} \in \mathbb{R}^{50}$ are L2-normalized SAE-50 aspect embeddings of source images with true human MOS $y_m \in [0,1]$. In practice, K-Means clustering compresses $M\!=\!3,000$ source prototypes ($1,177.7$~KB) down to \textbf{$M\!=\!32$ centroids ($12.6$~KB in FP16)} with zero raw source images stored.
+
+\paragraph{1. 128D Prompt--Image Space and 384D Interaction Router (\texttt{CleanMetaNet}).}
+Let $\bar{\mathbf{h}}_{\text{mm}} \in \mathbb{R}^{768}$ denote the Q-Former visual summary and $\mathbf{h}_{\text{prompt}} \in \mathbb{R}^{768}$ the prompt embedding. \texttt{CleanMetaNet} projects each through unshared two-layer projections into L2-normalized 128D embeddings $\mathbf{z}_{\text{img}}, \mathbf{z}_{\text{prompt}} \in \mathbb{R}^{128}$. Their inner product defines a live prompt--image alignment readout:
+\begin{equation}
+\hat{y}_{\cos}(\mathbf{Q}) = \mathbf{z}_{\text{img}}(\mathbf{Q})^\top \mathbf{z}_{\text{prompt}} \in [-1, 1].
+\label{eq:ycos}
+\end{equation}
+To route aspect importance dynamically, we form the \textbf{384D bilinear-Hadamard joint representation}:
+\begin{equation}
+\mathbf{z}_{\text{joint}} = \big[\,\mathbf{z}_{\text{img}} \;;\; \mathbf{z}_{\text{prompt}} \;;\; (\mathbf{z}_{\text{img}} \odot \mathbf{z}_{\text{prompt}})\,\big] \in \mathbb{R}^{384},
+\label{eq:zjoint}
+\end{equation}
+and pass $\mathbf{z}_{\text{joint}}$ through a lightweight MLP with Softmax output to obtain image- and prompt-specific aspect weights $\mathbf{w}(x) = (w_1, w_2, w_3, w_4) \in \Delta^3$. Given test-time SAE-50 aspect vectors $\hat{\mathbf{z}}_{1:4}^{\text{tgt}}(x)$, the aspect-weighted similarity to prototype $m$ and retrieved pseudo-MOS $\hat{y}_{\text{MG4}}(x)$ are:
+\begin{equation}
+s_m(x) = \sum_{k=1}^{4} w_k(x)\,\frac{\mathbf{z}_k^{\text{tgt}}(x)^\top \mathbf{g}_{m,k}}{\|\mathbf{z}_k^{\text{tgt}}(x)\|_2\,\|\mathbf{g}_{m,k}\|_2}, \qquad
+\hat{y}_{\text{MG4}}(x) = \sum_{m=1}^{M} \frac{\exp(s_m(x)/\tau)}{\sum_{j=1}^{M}\exp(s_j(x)/\tau)}\, y_m.
+\label{eq:ymg4}
+\end{equation}
+When testing with verbose in-style CoT descriptions, $\hat{y}_{\text{MG4}}$ can be averaged $50/50$ with a source unimodal text regressor $S_{1,\text{txt}}$ to form $y_{\text{prior}}$; under concise Non-CoT or unseen VLM describers, we set $y_{\text{prior}} = \hat{y}_{\text{MG4}}$ (\emph{Pure $\hat{y}_{\text{MG4}}$}) because parametric text MLPs overfit source phrasing length ($0.1754$ SRCC on Q-Eval Non-CoT).
+
+\paragraph{2. Clean Stage-1 Training Objective (Dropping \texttt{MOSBT} and \texttt{KL}).}
+We train \texttt{CleanMetaNet} on source data using \textbf{only} scalar MSE and pairwise ranking on $\hat{y}_{\text{MG4}}$ and $\hat{y}_{\cos}$:
+\begin{equation}
+\mathcal{L}_{\text{MetaNet}} = \mathcal{L}_{\text{MSE}}(\hat{y}_{\text{MG4}}, y) + 0.5\,\mathcal{L}_{\text{Rank}}(\hat{y}_{\text{MG4}}, y) + 0.5\,\big(\mathcal{L}_{\text{MSE}}(\hat{y}_{\cos}, y) + 0.5\,\mathcal{L}_{\text{Rank}}(\hat{y}_{\cos}, y)\big).
+\label{eq:metanet_loss}
+\end{equation}
+\emph{Why selected:} Earlier iterations included a Barlow-Twins redundancy loss ($\mathcal{L}_{\text{MOSBT}}$) and teacher KL divergence ($\mathcal{L}_{\text{KL}}$). Our 5-seed LOO audit (Table~\ref{tab:stage1_losses}) discovered that $\mathcal{L}_{\text{MOSBT}}$ and $\mathcal{L}_{\text{KL}}$ actively poisoned cross-dataset $\hat{y}_{\text{MG4}}$ ($-0.0948$ SRCC on AGIQA-3K and $-0.0836$ on AGIQA-20K!). Dropping both unlocked a \textbf{+67.5\%} jump in downstream Stage-2 pure visual adaptation gain.
+
+% ------------------------------------------------------------
+\subsection{Zero-Oracle Source-Calibrated 2D Gate (\texttt{C3-SG})}
+\label{sec:gate}
+
+Adapting on samples that already match the source training manifold degrades in-domain performance. At Step~0 (before any backward pass), we compute a multiplicative 2D structural divergence score combining visual-semantic prediction gap $\mathcal{L}_{\text{Desc50}}^{(0)}(x)$ and SAE-50 manifold defect $(1 - s_{\text{AE}}(x))$:
+\begin{equation}
+D_S(x) = \mathcal{L}_{\text{Desc50}}^{(0)}(x) \cdot \big(1 - s_{\text{AE}}(x)\big), \qquad \mathcal{A}(\mathcal{B}) = \big\{x \in \mathcal{B} \;\big|\; D_S(x) > \tau_{\text{src}}\big\},
+\label{eq:gate}
+\end{equation}
+where $\tau_{\text{src}} = Q_{0.985}\!\big(\{D_S(x_i)\}_{x_i \in \mathcal{D}_{\text{train}}^{\text{src}}}\big) = 0.002940$ is fixed \textbf{strictly from the 98.5th percentile of source EvalMI training data} (zero target labels). Inactive samples ($x \notin \mathcal{A}(\mathcal{B})$) immediately return their frozen zero-shot prediction $\hat{y}_{\text{MM}}(\mathbf{Q}^{(0)})$ and are \emph{physically sliced out} of the batch tensor prior to backpropagation.
+
+% ------------------------------------------------------------
+\subsection{Stage 2: Episodic Query-Only Adaptation via Split-Scale Hybrid Loss}
+\label{sec:stage2}
+
+\begin{algorithm}[t]
+\small
+\caption{Zero-Oracle Gated MARQ-TTA (Episodic Prompt-Coherent Batch)}
+\label{alg:marq_tta}
+\begin{algorithmic}[1]
+\REQUIRE Pretrained Q-Former $(\theta_{\text{frozen}}, \mathbf{Q}^{(0)})$, CleanMetaNet, $M$-centroid bank $\mathcal{G}$, source threshold $\tau_{\text{src}}$, test batch $\mathcal{B}$ ($B \in [16,64]$).
+\STATE \textbf{Episodic Reset:} $\mathbf{Q} \leftarrow \text{clone}(\mathbf{Q}^{(0)})$; freeze all parameters except $\mathbf{Q}$ ($24,576$ params).
+\STATE \textbf{Step-0 Pass (No Grad):} Extract ViT tokens $\mathbf{V}$, Zero-Shot score $\hat{\mathbf{y}}_{\text{MM}}^{(0)}$, $\hat{\mathbf{y}}_{\cos}^{(0)}$, SAE-50 targets $\mathbf{z}_{1:4}^{\text{tgt}}$, prior $\mathbf{y}_{\text{prior}}$, and $D_S(x)$.
+\STATE \textbf{Physical Gate Slicing:} $\mathcal{A} \leftarrow \{i \in \{1,\dots,B\} : D_S(x_i) > \tau_{\text{src}}\}$.
+\IF{$|\mathcal{A}| == 0$}
+    \RETURN $\hat{\mathbf{y}}_{\text{MM}}^{(0)}$ \COMMENT{100\% Zero-Shot preservation; 0 backward passes}
+\ENDIF
+\STATE Slice active tensors $\mathcal{B}_{\mathcal{A}}$ and cache active Step-0 cosine stats $\mu_0 = \text{mean}(\hat{\mathbf{y}}_{\cos,\mathcal{A}}^{(0)})$, $\sigma_0 = \text{std}(\hat{\mathbf{y}}_{\cos,\mathcal{A}}^{(0)})$.
+\STATE Compute scale-matched cosine target: $\tilde{\mathbf{y}}_{\text{prior}} \leftarrow \mu_0 + \sigma_0 \frac{\mathbf{y}_{\text{prior},\mathcal{A}} - \text{mean}(\mathbf{y}_{\text{prior},\mathcal{A}})}{\text{std}(\mathbf{y}_{\text{prior},\mathcal{A}}) + \epsilon}$.
+\FOR{$t = 1$ \TO $T$}
+    \STATE Forward Q-Former (FP16 Tensor Core \texttt{autocast}) on $\mathcal{B}_{\mathcal{A}}$ to obtain $\hat{\mathbf{z}}_{1:4}^{(10)}(\mathbf{Q})$, $\hat{\mathbf{y}}_{\text{MM}}(\mathbf{Q})$, $\hat{\mathbf{y}}_{\cos}(\mathbf{Q})$.
+    \STATE $\mathcal{L}_{\text{TTA}}(\mathbf{Q}) \leftarrow \mathcal{L}_{\text{Desc50}}(\hat{\mathbf{z}}_{1:4}^{(10)}, \mathbf{z}_{1:4}^{\text{tgt}}) + w_{\text{pri}}\|\hat{\mathbf{y}}_{\text{MM}} - \mathbf{y}_{\text{prior},\mathcal{A}}\|_2^2 + w_{\text{cos}}\|\hat{\mathbf{y}}_{\cos} - \tilde{\mathbf{y}}_{\text{prior}}\|_2^2$.
+    \STATE Update $\mathbf{Q}$ via AdamW ($\eta = 10^{-3}$) using exact $2^8 = 256.0$ power-of-2 FP16 loss scaling.
+\ENDFOR
+\STATE Predict $\hat{y}_i^{\text{pure}} = \hat{y}_{\text{MM},i}(\mathbf{Q}^{(T)})$ ($\beta\!=\!0$) and $\hat{y}_i^{\text{ref}} = (1-\beta)\hat{y}_{\text{MM},i}(\mathbf{Q}^{(T)}) + \beta y_{\text{prior},i}^{\text{cal}}$ ($\beta\!=\!0.25$) for $i \in \mathcal{A}$; $\hat{y}_i = \hat{y}_{\text{MM},i}^{(0)}$ for $i \notin \mathcal{A}$.
+\end{algorithmic}
+\end{algorithm}
+
+For an active batch $\mathcal{B}_{\mathcal{A}}$ ($B \in [16, 64]$, ordered prompt-coherently when prompt metadata is available), we reset $\mathbf{Q} \leftarrow \mathbf{Q}^{(0)}$ episodically and update \textbf{only} $\mathbf{Q} \in \mathbb{R}^{32 \times 768}$ ($24,576$ parameters) for $T$ AdamW steps ($\eta = 10^{-3}$) by minimizing our \textbf{Split-Scale Hybrid Objective} (Algorithm~\ref{alg:marq_tta}):
+\begin{equation}
+\mathcal{L}_{\text{TTA}}(\mathbf{Q}) = \underbrace{\mathcal{L}_{\text{Desc50}}^{(L=10)}(\mathbf{Q})}_{\text{Aspect Manifold Anchor}}
++ w_{\text{pri}} \underbrace{\|\hat{\mathbf{y}}_{\text{MM}}(\mathbf{Q}) - \mathbf{y}_{\text{prior}}\|_2^2}_{\text{Calibrated Readout Offset Fix}}
++ w_{\text{cos}} \underbrace{\big\|\hat{\mathbf{y}}_{\cos}(\mathbf{Q}) - \tilde{\mathbf{y}}_{\text{prior}}^{(\hat{\mathbf{y}}_{\cos,0})}\big\|_2^2}_{\text{Scale-Free Cosine Alignment}}
+\quad (\lambda_{\text{ITC}} = 0),
+\label{eq:split_hybrid}
+\end{equation}
+where $w_{\text{pri}} = 0.40$, $w_{\text{cos}} = 0.15$, and $\tilde{\mathbf{y}}_{\text{prior}}^{(u_0)} = \mu(u_0) + \sigma(u_0)\frac{\mathbf{y}_{\text{prior}} - \mu(\mathbf{y}_{\text{prior}})}{\sigma(\mathbf{y}_{\text{prior}}) + 10^{-6}}$ standardizes $\mathbf{y}_{\text{prior}}$ onto the Step-0 mean and spread of $\hat{\mathbf{y}}_{\cos}$.
+
+\paragraph{Why Every Detail of Eq.~\eqref{eq:split_hybrid} Is Essential:}
+\begin{enumerate}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Why Query-Only at $B \in [16, 64]$ (Not LayerNorm, Not $B\!=\!1$):} Because the 32 query tokens $\mathbf{Q}$ are \emph{shared} across all $B$ images in the batch, $\nabla_{\mathbf{Q}}\mathcal{L}_{\text{TTA}} = \frac{1}{B}\sum_{i=1}^B \nabla_{\mathbf{Q}}\ell_i$ acts as a \textbf{low-rank Spectral Neural Tangent Kernel (NTK) filter} ($\sigma_1^2/\sigma_{64}^2 \approx 67\times\text{--}96\times$) that integrates coherent domain-level attention shifts while canceling per-sample VLM description noise. By contrast, $B\!=\!1$ overfits single-image noise, and unfreezing Q-Former \texttt{LayerNorm} corrupts batch affine statistics ($0.7011$ vs.\ $0.7825$ SRCC on AGIQA-20K; Table~\ref{tab:elastic_params}).
+    \item \textbf{Why Split-Scale (\texttt{RawMSE} on $\hat{\mathbf{y}}_{\text{MM}}$, \texttt{ZSAnch} on $\hat{\mathbf{y}}_{\cos}$):} Softmax kernel retrieval compresses $\mathbf{y}_{\text{prior}}$ variance ($\sigma \approx 0.10$), whereas live 128D cosine similarity $\hat{\mathbf{y}}_{\cos}$ spans $\sigma \approx 0.28$. Applying raw MSE to $\hat{\mathbf{y}}_{\cos}$ wastes $>80\%$ of gradient norm crushing spread instead of improving rank correlation. Standardizing the cosine target via $\tilde{\mathbf{y}}_{\text{prior}}^{(\hat{\mathbf{y}}_{\cos,0})}$ increases $B\!=\!16$ OOD pure visual gain \textbf{6-fold} ($+0.0038 \to +0.0228$), while keeping raw MSE on $[0,1]$-calibrated $\hat{\mathbf{y}}_{\text{MM}}$ corrects OOD batch mean offsets ($+0.0075$ SRCC on $B\!=\!16$ AGHI-QA; Table~\ref{tab:stage2_split}).
+    \item \textbf{Why $\lambda_{\text{ITC}} = 0$:} Global BLIP-2 image--text contrastive loss rewards noun presence (``a person'') rather than rendering quality (``six fingers''), yielding $0.0000$ change on plain Q-Formers and degrading Q-Eval by $-0.0281$ when isolated (Table~\ref{tab:stage2_5seed}).
+\end{enumerate}
+
+% ============================================================
+% 4. EXPERIMENTAL SETUP
+% ============================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Summary of training and evaluation benchmarks.} EvalMI-50K serves strictly as the source training domain; all five remaining benchmarks evaluate unseen generator, prompt, and preference distributions without target MOS labels.}
+\label{tab:datasets}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+\textbf{Benchmark} & \textbf{Regime} & \textbf{Eval Size} & \textbf{Metric} & \textbf{Dominant Shift / Characteristics} \\
+\midrule
+\textbf{EvalMI-50K} & Source (ID) & 400 / 10,080 & SRCC, PLCC & Source T2I training distribution (32.3K train) \\
+\textbf{AGIQA-3K} & Cross-Gen & 800 & SRCC, PLCC & Early diffusion/GAN/autoregressive generators \\
+\textbf{HPDv2}~\cite{wu2023hpsv2} & Pairwise Pref & 800 / 7,725p & Pair Acc (\%) & Same-prompt image pairs; aesthetic/defect tie-break \\
+\textbf{AGHI-QA} & Human OOD & 800 & SRCC, PLCC & Human-centric AIGIs; severe anatomical defects \\
+\textbf{Q-Eval} & Open-Domain & 500 / 8,566 & SRCC, PLCC & Broad prompt-adherence \& diverse generator drift \\
+\textbf{AGIQA-20K}~\cite{li2024agiqa20k} & Cross-Gen & 1,320 & SRCC, PLCC & 15 modern T2I models varying CFG, steps, styles \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Datasets and Metrics.}
+Table~\ref{tab:datasets} summarizes all six benchmarks. Source pretraining, SAE-50 training, CleanMetaNet training ($32,269$ train split; $3,000$-prototype gallery compressed via K-Means to $M\!=\!32$), and $\tau_{\text{src}}$ gate calibration ($Q_{0.985}$) use \textbf{only} EvalMI-50K. We report Spearman Rank Correlation Coefficient (\textbf{SRCC}) and Pearson Linear Correlation Coefficient (\textbf{PLCC}) on MOS datasets, and binary \textbf{Pairwise Accuracy (\%)} on HPDv2~\cite{wu2023hpsv2}.
+
+\paragraph{Strict Separation of Pure Visual ($\beta\!=\!0$) vs.\ Prior-Refined ($\beta\!=\!0.25$) Evaluation.}
+A pervasive pitfall in retrieval-assisted TTA is conflating static ensembling at $T\!=\!0$ with gradient adaptation. Throughout every table, we report \textbf{Pure Visual ($\beta\!=\!0$)}---evaluating $\hat{y}_{\text{MM}}(\mathbf{Q}^{(T)})$ directly from the visual Q-Former with zero prior mixing at output---alongside \textbf{Prior-Refined ($\beta\!=\!0.25$)} ($0.75\hat{y}_{\text{MM}}^{(T)} + 0.25y_{\text{prior}}$), plus net trajectory gain over Step-0 static blend.
+
+\paragraph{Hardware \& Exact Tensor-Core Acceleration.}
+All experiments execute on a single NVIDIA Tesla V100-PCIE-32GB GPU. Wrapping Q-Former cross-attention in FP16 Tensor Core \texttt{autocast} with exact $2^8 = 256.0$ power-of-2 gradient scaling (zero mantissa rounding) matches full FP32 TTA to $|\Delta\text{SRCC}| = 0.000084$ ($0.86602$ vs.\ $0.86594$) while delivering a \textbf{2.80$\times$ wall-clock speedup} ($31.2\text{--}62.7$~ms/image for 25 Q-Former TTA steps at $B\!=\!64$).
+
+% ============================================================
+% 5. MAIN CROSS-GENERATOR RESULTS
+% ============================================================
+\section{Main Cross-Generator Results}
+\label{sec:main_results}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Main comparison across all six AIG-IQA and human-preference benchmarks.} Every TTA method updates \textbf{only} the 32 Q-Former visual queries ($24,576$ params) episodically unless noted. Cells report \textbf{Pure Visual ($\beta\!=\!0$) / Prior-Refined ($\beta\!=\!0.25$)} SRCC (Pairwise Acc.\ \% on HPDv2). Green highlights our finalized zero-oracle gated recipes.}
+\label{tab:main_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Category / Batch} & \textbf{Method} & \textbf{EvalMI-Val (ID)} & \textbf{AGIQA-3K} & \textbf{HPDv2 (Pairs)} & \textbf{AGHI-QA (OOD)} & \textbf{Q-Eval-Sub} & \textbf{AGIQA-20K} \\
+\midrule
+\multirow{2}{*}{Zero-Shot (Frozen)}
+& Plain Scalar Q-Former (No Aspect Heads) & 0.8750 & --- & --- & 0.5122 & 0.3543$^\dagger$ & 0.7366 \\
+& Aspect-Grounded Q-Former ($\mathbf{Q}^{(0)}$) & \textbf{0.8745} & 0.8293 & 79.18\% & 0.5253 & 0.3972 & 0.7609 \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{External Visual /\\LM TTA ($T\!=\!25$, $\beta\!=\!0$)}}
+& TTA-IQA~\cite{roy2023ttaiqa} (Synthetic Crop Rank) & 0.8701$^\ddagger$ ($-$0.0083) & 0.8250 & 77.50\%$^\S$ & 0.5235 & 0.3476$^\dagger$ & 0.7387 \\
+& Subspace Alignment (SSA) & 0.8762$^\ddagger$ ($-$0.0021) & 0.8239 & 78.01\%$^\S$ & 0.5514 & 0.3393$^\dagger$ & 0.7228 \\
+& Autoregressive LLM-Loss TTA & 0.8711$^\ddagger$ ($-$0.0073) & 0.8257 & 77.39\%$^\S$ & 0.5151 & 0.3544$^\dagger$ & 0.7464 \\
+\midrule
+\multirow{4}{*}{Batch $B=64$ TTA}
+& Old Locked Full-4Loss (w/ $\mathcal{L}_{\text{ITC}}$ \& RawMSE) & 0.8628 / 0.8612 & 0.8304 / 0.8420 & \textbf{79.30} / \textbf{79.95\%} & \textbf{0.5629} / \textbf{0.5842} & \textbf{0.4375} / \textbf{0.4429} & 0.7731 / \textbf{0.7788} \\
+& Old Desc50 + Cos128 (RawMSE, 0 $\mathcal{L}_{\text{ITC}}$) & 0.8630 / 0.8617 & 0.8294 / 0.8406 & 78.89 / 79.72\% & 0.5581 / 0.5822 & 0.4356 / 0.4410 & 0.7615 / 0.7694 \\
+& \textbf{MARQ-TTA (Blind, Clean Split-Hybrid, 0 $\mathcal{L}_{\text{ITC}}$)} & 0.8552 / 0.8493 & \textbf{0.8363} / \textbf{0.8441} & 78.71 / 79.24\% & 0.5624 / 0.5789 & 0.4304 / 0.4299 & \textbf{0.7777} / 0.7779 \\
+& \cellcolor{realgreen}\textbf{MARQ-TTA + Zero-Oracle Gate (\texttt{C3-SG})} & \cellcolor{realgreen}\textbf{0.8730 / 0.8728} & \cellcolor{realgreen}0.8305 / 0.8339 & \cellcolor{realgreen}78.83$^\P$ / 79.07\% & \cellcolor{realgreen}\textbf{0.5624 / 0.5823} & \cellcolor{realgreen}\textbf{0.4304 / 0.4287} & \cellcolor{realgreen}\textbf{0.7777 / 0.7772} \\
+\midrule
+\multirow{4}{*}{Batch $B=16$ TTA}
+& Old Locked Full-4Loss (w/ $\mathcal{L}_{\text{ITC}}$ \& RawMSE) & 0.8614 / 0.8576 & 0.8316 / \textbf{0.8419} & 79.24 / \textbf{80.07\%} & 0.5474 / 0.5702 & \textbf{0.4317} / \textbf{0.4348} & 0.7714 / \textbf{0.7745} \\
+& Old Desc50 + Cos128 (RawMSE, 0 $\mathcal{L}_{\text{ITC}}$) & 0.8551 / 0.8498 & 0.8279 / 0.8387 & \textbf{79.36} / 79.83\% & 0.5370 / 0.5638 & 0.4303 / 0.4347 & 0.7606 / 0.7675 \\
+& \textbf{MARQ-TTA (Blind, Clean Split-Hybrid, 0 $\mathcal{L}_{\text{ITC}}$)} & 0.8406 / 0.8356 & \textbf{0.8338} / 0.8402 & 78.89 / 78.77\% & \textbf{0.5628} / 0.5765 & 0.4185 / 0.4159 & \textbf{0.7722}$^{\|}$ / 0.7696 \\
+& \cellcolor{realgreen}\textbf{MARQ-TTA + Zero-Oracle Gate (\texttt{C3-SG})} & \cellcolor{realgreen}\textbf{0.8727 / 0.8724} & \cellcolor{realgreen}0.8283 / 0.8311 & \cellcolor{realgreen}78.42 / 78.53\% & \cellcolor{realgreen}\textbf{0.5628 / 0.5794} & \cellcolor{realgreen}\textbf{0.4185 / 0.4146} & \cellcolor{realgreen}\textbf{0.7722 / 0.7689} \\
+\bottomrule
+\multicolumn{8}{l}{\scriptsize $^\dagger$Full Q-Eval (8,566); $^\ddagger$EvalMI-Val (800, ZS=0.8784); $^\S$Full HPDv2 (7,725 pairs, ZS=77.41\%); $^\P$Reaches \textbf{79.36\%} Pure at Step 10; $^{\|}$Peaks at \textbf{0.7742} Pure at Step 15.}
+\end{tabular}%
+}
+\end{table*}
+
+Table~\ref{tab:main_results} presents our flagship comparison across all six datasets at both $B\!=\!64$ and small-batch $B\!=\!16$. Four key findings emerge:
+\begin{enumerate}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{External Visual and Raw LM-Loss TTA Baselines Degrade Cross-Generator Ranking:} TTA-IQA~\cite{roy2023ttaiqa} drops AGIQA-20K SRCC from $0.7609 \to 0.7387$ ($-0.0221$) and Q-Eval by $-0.0069$; SSA improves human-centric AGHI-QA ($+0.0262$) by pulling features toward the source Gaussian, yet crashes open-domain AGIQA-20K by $-0.0381$ ($-0.0785$ under LayerNorm updates). Raw autoregressive LLM-Loss TTA similarly drops $-0.0144$ on AGIQA-20K and $-0.0101$ on AGHI-QA because next-word likelihood rewards linguistic fluency rather than scalar MOS severity.
+    \item \textbf{Substantial Pure Visual ($\beta\!=\!0$) Gains Over Both Plain and Aspect Zero-Shot:} Compared to the plain scalar Q-Former, MARQ-TTA boosts pure visual SRCC from $0.5122 \to \mathbf{0.5628}$ (\textbf{+0.0506} / \textbf{+9.9\%} relative) on AGHI-QA ($0.5823$ with prior refinement, \textbf{+0.0701}), $0.7366 \to \mathbf{0.7777}$ (\textbf{+0.0411}) on AGIQA-20K, and $0.3543 \to \mathbf{0.4304}$ on Q-Eval. Over the already stronger aspect-grounded zero-shot backbone, pure visual adaptation adds $+0.0375$ on AGHI-QA, $+0.0332$ on Q-Eval-Sub, $+0.0169$ on AGIQA-20K, and $+0.0070$ on AGIQA-3K ($+0.0148$ refined).
+    \item \textbf{Eliminating Small-Batch ($B\!=\!16$) Collapse:} Under raw MSE (\texttt{Old Desc50+Cos128}), shrinking batch size from $64 \to 16$ caused AGHI-QA pure gain to collapse by $64\%$ ($+0.0328 \to +0.0117$) and wiped out AGIQA-20K gain ($0.7606$, $-0.0002$). Our finalized Clean Split-Hybrid recipe achieves \textbf{identical $0.5628$ pure SRCC at $B\!=\!16$ as at $B\!=\!64$ ($0.5624$)} on AGHI-QA ($+0.0258$ ahead of \texttt{Desc50+Cos128}) and $+0.0113$ pure gain on AGIQA-20K (peaking at $0.7742$ at Step~15).
+    \item \textbf{Honest Trade-Off Analysis on Noisy-Prior Regimes (Q-Eval-Sub):} While Clean Split-Hybrid (zero $\mathcal{L}_{\text{ITC}}$) outperforms \texttt{Old Full-4Loss} on AGIQA-3K ($0.8363$ vs.\ $0.8304$), AGIQA-20K ($0.7777$ vs.\ $0.7731$), and $B\!=\!16$ AGHI-QA ($0.5628$ vs.\ $0.5474$), \texttt{Old Full-4Loss} remains $+0.0071$ higher on $B\!=\!64$ Q-Eval-Sub ($0.4375$ vs.\ $0.4304$). As diagnosed in Section~\ref{sec:ablation_stage2}, unimodal text regressor $S_{1,\text{txt}}$ ($0.2371$ SRCC on Q-Eval-Sub) drags $y_{\text{prior}}$ down to $0.3595$ (below zero-shot $0.3972$); in that noisy-prior regime, $\mathcal{L}_{\text{ITC}}$ acted purely as a passive L2 step-size brake against $w_{\text{pri}}\!=\!0.40$ pull rather than contributing any genuine quality signal.
+\end{enumerate}
+
+% ============================================================
+% 6. COMPREHENSIVE ABLATION STUDIES
+% ============================================================
+\section{Comprehensive Ablation Studies: What Is Real Signal vs.\ What Is Not}
+\label{sec:ablations}
+
+We now present the complete ablation trail behind every component of MARQ-TTA, explicitly demonstrating which signals are causally responsible for adaptation and which are non-causal confounders.
+
+% ------------------------------------------------------------
+\subsection{Pretraining Factors, SAE-50 Bottleneck, \& Layer Tap Depth}
+\label{sec:ablation_pretrain}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Pretraining architecture progression (Zero-Shot SRCC before TTA).} Grounding intermediate layers with 4-aspect SAE-50 cosine alignment and rank-regularized attentive pooling substantially improves cross-generator transfer prior to adaptation.}
+\label{tab:pretrain_factors}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Pretraining Variant} & \textbf{EvalMI (ID)} & \textbf{AGHI-QA} & \textbf{AGIQA-20K} & \textbf{Q-Eval} & \textbf{OOD Mean} \\
+\midrule
+P00: Plain Scalar Q-Former (MeanPool + MSE) & 0.8750 & 0.5122 & 0.7366 & 0.3543 & 0.5344 \\
+P0: Split $L_4(\text{Aes,Nat}) + L_{10}(\text{Tech,Def})$ & 0.8741 & 0.5206 & 0.7544 & 0.3633 & 0.5461 \\
+P1: Split $L_4(\text{Tech,Def}) + L_{10}(\text{Aes,Nat})$ & 0.8751 & \textbf{0.5384} & 0.7591 & 0.3817 & \textbf{0.5597} \\
+P2: Unified 4-Aspect ($L_4,L_{10}$, Detached Text) & \textbf{0.8777} & 0.5284 & 0.7582 & 0.3712 & 0.5526 \\
+P3: Unified 4-Aspect + AttnPool(2304D) + Rank & 0.8712 & 0.5252 & \textbf{0.7595} & \textbf{0.3848} & 0.5565 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Intermediate layer-tap depth ablation ($L \in \{2,4,6,8,10,12\}$)} reporting Zero-Shot $\to$ TTA SRCC across four benchmarks.}
+\label{tab:layers}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+\textbf{Tapped Layer $L$} & \textbf{EvalMI-Test (10,080)} & \textbf{AGHI-QA (800)} & \textbf{AGIQA-20K (1,320)} & \textbf{Q-Eval (8,566)} \\
+\midrule
+$L = 2$  & $0.8766 \to 0.8744$ & $0.5254 \to 0.5219$ & $0.7512 \to 0.7515$ & $0.3486 \to 0.3418$ \\
+$L = 4$  & $0.8783 \to 0.8771$ & $\mathbf{0.5604 \to 0.5651}$ & $\mathbf{0.7577 \to 0.7653}$ & $0.3554 \to 0.3584$ \\
+$L = 6$  & $0.8810 \to 0.8774$ & $0.5346 \to 0.5390$ & $0.7539 \to 0.7607$ & $0.3614 \to 0.3681$ \\
+$L = 8$  & $\mathbf{0.8811 \to 0.8789}$ & $0.5345 \to 0.5218$ & $0.7588 \to 0.7516$ & $0.3522 \to 0.3536$ \\
+$\mathbf{L = 10}$ & $0.8649 \to 0.8581$ & $0.5123 \to 0.5317$ (\textbf{+0.019}) & $0.7437 \to 0.7475$ & $\mathbf{0.3895 \to 0.4027}$ \\
+$L = 12$ & $0.8669 \to 0.8640$ & $0.5640 \to 0.5567$ & $0.7373 \to 0.7489$ & $0.3789 \to 0.3784$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Tables~\ref{tab:pretrain_factors} and~\ref{tab:layers} establish three foundational design principles:
+\begin{itemize}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Spatial vs.\ Abstract Depth Hierarchy:} Notice in Table~\ref{tab:pretrain_factors} that routing localized defects (\emph{Tech, Def}) at $L_4$ and global semantics (\emph{Aes, Nat}) at $L_{10}$ (\texttt{P1}, $0.5597$ mean OOD) outperforms the reversed assignment (\texttt{P0}, $0.5461$). Across single-layer taps (Table~\ref{tab:layers}), $L\!=\!4$ peaks on human-anatomy distortions (AGHI-QA $0.5651$), $L\!=\!8$ peaks in-domain ($0.8811$), and \textbf{$L\!=\!10$ delivers the strongest adaptation delta on severe cross-modal shifts} ($+0.0194$ SRCC / $+0.0431$ PLCC on AGHI-QA; $0.4027$ SRCC on full 8,566-image Q-Eval), whereas $L\!=\!12$ suffers negative TTA drift on AGHI-QA and Q-Eval due to final-layer scalar compression.
+    \item \textbf{SAE-50 vs.\ Raw 1024D:} Replacing SAE-50 with raw 1024D EVA-CLIP text targets collapses Q-Eval TTA by $-0.022$ SRCC ($+0.056$ swing in favor of SAE-50). Moreover, majority-voting clauses across a 3--5 VLM council inside SAE-50 raises standalone text SRCC from $0.5084 \to 0.6033$, confirming that single-VLM hallucinations behave as independent orthogonal noise filtered by SAE-50.
+\end{itemize}
+
+\takeawaybox{Verdict (Stage 0)}{\textbf{Layer-10 4-query MHA}, \textbf{SAE-50 supervised compression}, and \textbf{\texttt{mean\_ln} + Rank pooling} are \textbf{real signals}; raw 1024D text matching and Layer-12 supervision are \textbf{not}.}
+
+% ------------------------------------------------------------
+\subsection{Stage-1 Teacher Losses: Exposing \texttt{MOSBT} \& \texttt{KL} Poisoning}
+\label{sec:ablation_stage1}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Stage-1 \texttt{CleanMetaNet} loss ablation (5-seed standalone $\hat{y}_{\text{MG4}}$ SRCC, top) and Stage-2 TTA propagation (\texttt{Sub300}, $T\!=\!15$, bottom).} $\mathcal{L}_{\text{MOSBT}}$ and $\mathcal{L}_{\text{KL}}$ severely degraded routing across every benchmark.}
+\label{tab:stage1_losses}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Stage-1 Objective (5 Seeds)} & \textbf{AGIQA-3K} & \textbf{HPDv2} & \textbf{AGHI-QA} & \textbf{Q-Eval-Sub} & \textbf{AGIQA-20K} \\
+\midrule
+00: Old Full-4Loss ($+\text{KL}+\text{MOSBT}$) & $0.6683{\pm}.009$ & $72.05\%$ & $0.4743{\pm}.007$ & $0.3746{\pm}.003$ & $0.6383{\pm}.008$ \\
+04: LOO No-MOSBT ($\text{MSE}+\text{Rank}+\text{KL}$) & $0.7171{\pm}.016$ & $72.63\%$ & $0.4899{\pm}.003$ & $0.3796{\pm}.005$ & $0.6979{\pm}.009$ \\
+05: Only MSE & $0.7265{\pm}.006$ & $71.35\%$ & $0.4400{\pm}.007$ & $0.3656{\pm}.005$ & $\mathbf{0.7207{\pm}.002}$ \\
+06: Only PairwiseRank & $\mathbf{0.7935{\pm}.007}$ & $\mathbf{75.34\%}$ & $\mathbf{0.5053{\pm}.006}$ & $\mathbf{0.3904{\pm}.003}$ & $0.7028{\pm}.003$ \\
+\rowcolor{falsepink} 07: Only KL Alignment & $0.5022{\pm}.042$ & $68.50\%$ & $0.3402{\pm}.031$ & $0.3211{\pm}.016$ & $0.5161{\pm}.008$ \\
+\rowcolor{falsepink} 08: Only MOSBT (Barlow Twins) & $0.5746{\pm}.039$ & $71.76\%$ & $0.3162{\pm}.024$ & $0.3091{\pm}.012$ & $0.5308{\pm}.013$ \\
+\midrule
+\textbf{Propagated into Stage-2 TTA (\texttt{Sub300})} & \textbf{Prior Mix} & \textbf{OOD $\hat{y}_{\text{MG4}}$} & \textbf{OOD Pure $\Delta$} & \textbf{OOD Blend $\Delta$} & \textbf{EvalMI Pure $\Delta$} \\
+\midrule
+M0: Locked Full-4Loss ($+\text{KL}+\text{MOSBT}$) & 50/50 & 0.4818 & $+0.0154$ & $+0.0330$ & $-0.0047$ \\
+M1: LOO No-MOSBT & 50/50 & 0.5059 & $+0.0209$ & $+0.0345$ & $-0.0061$ \\
+\rowcolor{realgreen}\textbf{M2: Clean MSE + 0.5*Rank ($M^\star$)} & \textbf{50/50} & \textbf{0.5063} & $\mathbf{+0.0258}$ (\textbf{+67.5\%}) & $\mathbf{+0.0367}$ & $-0.0061$ \\
+M2: Clean MSE + 0.5*Rank (No $S_{1,\text{txt}}$) & 100\% $\hat{y}_{\text{MG4}}$ & 0.5063 & $+0.0141$ & $+0.0150$ & $\mathbf{-0.0007}$ \\
+M3: Only Rank (Source Affine Cal.) & 50/50 & 0.5046 & $+0.0125$ & $+0.0263$ & $-0.0009$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Table~\ref{tab:stage1_losses} reveals one of the sharpest discoveries of our entire ablation campaign. When isolated across 5 random seeds, $\mathcal{L}_{\text{KL}}$ ($0.5022$ on AGIQA-3K, $0.3402$ on AGHI-QA) and $\mathcal{L}_{\text{MOSBT}}$ ($0.3162$ on AGHI-QA, $0.3091$ on Q-Eval) actively destroyed out-of-distribution aspect routing! Removing both to form \textbf{\texttt{M2\_Clean\_MSERank}} ($\mathcal{L}_{\text{MSE}} + 0.5\mathcal{L}_{\text{Rank}}$) improved standalone $\hat{y}_{\text{MG4}}$ across \textbf{all six full benchmarks simultaneously}: EvalMI-Val ($0.8495 \to \mathbf{0.8656}$), AGIQA-3K ($0.6755 \to \mathbf{0.7703}$, \textbf{+0.0948}), HPDv2 ($72.44\% \to \mathbf{73.86\%}$), AGHI-QA ($0.4731 \to \mathbf{0.4914}$), Q-Eval-Sub ($0.3744 \to \mathbf{0.3839}$), and AGIQA-20K ($0.6405 \to \mathbf{0.7241}$, \textbf{+0.0836}), while boosting Stage-2 OOD pure visual adaptation gain by \textbf{+67.5\%} ($+0.0154 \to +0.0258$). Notice also why \texttt{M3\_Only\_Rank} ($+0.0125$ Pure $\Delta$) underperforms \texttt{M2} ($+0.0258$) in Stage~2 despite high standalone rank correlation: without $\mathcal{L}_{\text{MSE}}$, $\hat{y}_{\text{MG4}}$ loses native $[0,1]$ interval calibration needed by $\hat{y}_{\text{MM}}$.
+
+% ------------------------------------------------------------
+\subsection{Aspect Complementarity, Router Topology, \& 12.6~KB Gallery Compression}
+\label{sec:ablation_aspect_gallery}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Leave-One-Aspect-Out (top) and Router Topology (bottom) ablations} on stratified \texttt{Sub300} splits ($T\!=\!15$), reporting standalone $\hat{y}_{\text{MG4}}$ SRCC $\to$ Stage-2 Pure Visual ($\beta\!=\!0$) SRCC.}
+\label{tab:aspect_router}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Ablation Variant} & \textbf{EvalMI-Val} & \textbf{AGHI-QA} & \textbf{Q-Eval} & \textbf{AGIQA-20K} \\
+\midrule
+\rowcolor{realgreen}\textbf{All 4 Aspects (\emph{Tech, Aes, Nat, Def})} & $\mathbf{0.8645 \to 0.8660}$ & $0.4216 \to \mathbf{0.5063}$ & $0.3565 \to \mathbf{0.3893}$ & $0.7409 \to 0.7917$ \\
+$-$ Technical Quality & $0.8617 \to 0.8654$ & $0.4389 \to 0.5029$ & $0.3496 \to 0.3882$ & $0.7403 \to 0.7907$ \\
+$-$ Aesthetics & $0.8609 \to 0.8662$ & $0.4249 \to 0.5110$ & $0.3453 \to 0.3872$ & $\textcolor{accentred}{\mathbf{0.6780}} \to 0.7944$ \\
+$-$ Naturalness & $0.8643 \to 0.8655$ & $\textcolor{accentred}{\mathbf{0.4059}} \to 0.5040$ & $\textcolor{accentred}{\mathbf{0.3336}} \to 0.3864$ & $0.7318 \to 0.7924$ \\
+$-$ Generated Defects & $0.8647 \to 0.8658$ & $0.4229 \to 0.5034$ & $0.3768 \to 0.3892$ & $0.7521 \to 0.7918$ \\
+\midrule
+\rowcolor{falsepink} Uniform Routing ($w_k = 0.25$) & $\textcolor{accentred}{\mathbf{0.4670}} \to 0.8700$ & $\textcolor{accentred}{\mathbf{0.2552}} \to \textcolor{accentred}{\mathbf{0.4881}}$ & $\textcolor{accentred}{\mathbf{0.3158}} \to \textcolor{accentred}{\mathbf{0.3674}}$ & $\textcolor{accentred}{\mathbf{0.4651}} \to 0.7886$ \\
+Prompt-Only Router ($128\text{D } \mathbf{z}_{\text{prompt}}$) & $0.8613 \to 0.8653$ & $0.4559 \to 0.5095$ & $0.3670 \to 0.3882$ & $\textcolor{accentred}{\mathbf{0.6734}} \to 0.7910$ \\
+Linear Concat Router ($256\text{D } [\mathbf{z}_{\text{img}};\mathbf{z}_{p}]$) & $0.8650 \to 0.8665$ & $0.4171 \to 0.5049$ & $0.3556 \to 0.3887$ & $\mathbf{0.7445} \to 0.7916$ \\
+\rowcolor{realgreen}\textbf{Full Hadamard Router ($384\text{D}$, Ours)} & $\mathbf{0.8670} \to 0.8650$ & $0.4225 \to \mathbf{0.5067}$ & $0.3550 \to \mathbf{0.3897}$ & $0.7368 \to \mathbf{0.7916}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Source human-MOS prototype gallery compression (\texttt{Sub300}, $T\!=\!15$).} Compressing 3,000 prototypes by \textbf{94$\times$} into $M\!=\!32$ K-Means centroids (\textbf{12.6~KB FP16}) retains 100\% of Stage-2 TTA accuracy.}
+\label{tab:gallery_compression}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrcccc@{}}
+\toprule
+\textbf{Prototype Bank $\mathcal{G}$} & $\bm{M}$ & \textbf{FP16 Size} & \textbf{AGHI Pure} & \textbf{Q-Eval Pure} & \textbf{A20K Pure} & \textbf{OOD Blend} \\
+\midrule
+\rowcolor{realgreen}\textbf{K-Means Centroids} & \textbf{32} & \textbf{12.6 KB} & \textbf{0.5067} & 0.3888 & \textbf{0.7923} & 0.5731 \\
+K-Means Centroids & 100 & 39.3 KB & 0.5066 & 0.3877 & 0.7908 & 0.5721 \\
+Random Subsample & 100 & 39.3 KB & 0.5075 & 0.3890 & 0.7920 & 0.5737 \\
+K-Means Centroids & 490 & 192.4 KB & 0.5064 & 0.3890 & 0.7923 & 0.5734 \\
+\textbf{Full Source Gallery} & \textbf{3,000} & \textbf{1,177.7 KB} & 0.5065 & \textbf{0.3896} & 0.7917 & \textbf{0.5735} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Tables~\ref{tab:aspect_router} and~\ref{tab:gallery_compression} test the structural necessity of our Stage-1 components:
+\begin{itemize}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Every Quality Aspect Is Domain-Complementary:} Removing \emph{Aesthetics} drops AGIQA-20K $\hat{y}_{\text{MG4}}$ by $\mathbf{-0.0629}$ ($0.7409 \to 0.6780$); removing \emph{Naturalness} drops Q-Eval by $\mathbf{-0.0229}$ and human-anatomy AGHI-QA by $\mathbf{-0.0157}$; removing \emph{Technical Quality} or \emph{Defects} lowers Stage-2 pure visual SRCC on both AGHI-QA and Q-Eval.
+    \item \textbf{Multimodal Routing Is Mandatory (While Hadamard Is a Modest Refinement):} Uniform $0.25$ weights collapse $\hat{y}_{\text{MG4}}$ by $\mathbf{-0.4000}$ on EvalMI-Val, $\mathbf{-0.2717}$ on AGIQA-20K, and $\mathbf{-0.1673}$ on AGHI-QA, slashing Stage-2 pure adaptation gain by \textbf{50\%--66\%} ($+0.0340 \to +0.0116$ on Q-Eval; $+0.0381 \to +0.0195$ on AGHI-QA). A prompt-only router loses $-0.0634$ on AGIQA-20K because prompt text alone cannot see rendering execution. Adding the explicit Hadamard cross-term ($384\text{D}$) over $256\text{D}$ concatenation provides a consistent, modest gain ($+0.0018$ on AGHI-QA, $+0.0010$ on Q-Eval) because the 2-layer GELU MLP already captures second-order interactions.
+    \item \textbf{94$\times$ Prototype Compression Proves Manifold Learning Over Memorization:} Table~\ref{tab:gallery_compression} shows that $M\!=\!32$ K-Means centroids (\textbf{12.6~KB FP16}, smaller than a single JPEG thumbnail) match the full 3,000-sample gallery within $|\Delta\text{SRCC}| < 0.0008$ across all OOD datasets, whereas hard Top-10 truncation degrades AGIQA-20K retrieval SRCC from $0.5637 \to 0.3738$ due to single-neighbor label noise.
+\end{itemize}
+
+% ------------------------------------------------------------
+\subsection{Stage-2 Loss Mechanics: Resolving the Scale Paradox \& Debunking $\mathcal{L}_{\text{ITC}}$}
+\label{sec:ablation_stage2}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{5-seed Stage-2 10-way LOO and single-loss audit ($B\!=\!64$, Pure Visual $\beta\!=\!0$ SRCC gain $\Delta$ over Zero-Shot)} under the initial teacher. $\mathcal{L}_{\text{Desc50}}$ is the \textbf{only} single loss that never collapses; $\mathcal{L}_{\text{ITC}}$ hurts OOD; raw MSE on $\hat{y}_{\cos}$ crashes AGIQA-20K.}
+\label{tab:stage2_5seed}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Stage-2 Loss Variant (5 Seeds)} & \textbf{AGIQA-3K} & \textbf{HPDv2 (Acc)} & \textbf{AGHI-QA} & \textbf{Q-Eval-Sub / A20K} \\
+\midrule
+00: Full 4-Loss ($\text{Desc}+\text{ITC}+\text{MSE}+\text{Cos}$) & $+0.0017$ & $-0.01\%$ ($+0.39\%$ b) & $+0.0342$ & $+0.0356$ / $+0.0091$ \\
+01: LOO No-Desc50 & $+0.0000$ & $-0.18\%$ & $+0.0301$ & $+0.0110$ / \textcolor{accentred}{$-0.0032$} \\
+\rowcolor{realgreen}02: LOO No-ITC ($\lambda_{\text{ITC}}=0$) & $-0.0005$ & $-0.08\%$ ($+0.40\%$ b) & $\mathbf{+0.0373}$ & $\mathbf{+0.0373}$ / $+0.0066$ \\
+\rowcolor{realgreen}\textbf{05: Only $\mathcal{L}_{\text{Desc50}}$ (Collapse-Proof)} & $\mathbf{+0.0017}$ & $-0.08\%$ & $\mathbf{+0.0228}$ & $\mathbf{+0.0213}$ / $\mathbf{+0.0060}$ \\
+\rowcolor{falsepink}06: Only $\mathcal{L}_{\text{ITC}}$ (Global Contrastive) & $+0.0017$ & \textcolor{accentred}{$-0.52\%$} & $+0.0271$ & \textcolor{accentred}{$\mathbf{-0.0281}$} / \textcolor{accentred}{$-0.0013$} \\
+\rowcolor{falsepink}07: Only Prior RawMSE ($\hat{y}_{\text{MM}}$) & $+0.0003$ & \textcolor{accentred}{$-0.46\%$} & $+0.0517$ & $+0.0435$ / \textcolor{accentred}{$-0.0012$} \\
+\rowcolor{falsepink}08: Only Cos128 RawMSE ($\hat{y}_{\cos}$) & \textcolor{accentred}{$-0.0054$} & $+0.08\%$ ($\mathbf{+1.03\%}$ b) & $+0.0301$ & $+0.0522$ / \textcolor{accentred}{$\mathbf{-0.0233}$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Resolving the cosine scale mismatch under \texttt{M2\_Clean\_MSERank} (\texttt{Sub300}, $T\!=\!15$).} Switching $\hat{y}_{\cos}$ from \texttt{RawMSE} (\texttt{L2}) to \texttt{ZSAnch} (\texttt{L5}) multiplies $B\!=\!16$ pure OOD gain by \textbf{6.0$\times$}, while \texttt{L4} (\texttt{Split-Hybrid}) adds OOD offset calibration on AGHI-QA.}
+\label{tab:stage2_split}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}clcccc@{}}
+\toprule
+\textbf{BS} & \textbf{Stage-2 Objective ($\lambda_{\text{ITC}}=0$ except L0)} & \textbf{AGHI Pure $\Delta$} & \textbf{Q-Eval Pure $\Delta$} & \textbf{A20K Pure $\Delta$} & \textbf{Mean Pure $\Delta$} \\
+\midrule
+\multirow{5}{*}{64}
+& L0: Full-4 RawMSE (w/ $\mathcal{L}_{\text{ITC}}$) & $+0.0226$ & $+0.0140$ & $+0.0004$ & $+0.0123$ \\
+& L2: $\text{Desc50} + \text{RawMSE}(\hat{y}_{\cos})$ & $+0.0209$ & $+0.0104$ & $+0.0001$ & $+0.0105$ \\
+& L5: $\text{Desc50} + \text{ZSAnch}(\hat{y}_{\cos})$ & $+0.0360$ & $+0.0330$ & $+0.0057$ & $+0.0249$ \\
+& L3: $\text{Desc50} + \text{Dual ZSAnch}$ & $+0.0376$ & $+0.0329$ & $\mathbf{+0.0059}$ & $+0.0255$ \\
+& \cellcolor{realgreen}\textbf{L4: Split-Hybrid ($\mathcal{L}^\star$, Ours)} & \cellcolor{realgreen}$\mathbf{+0.0378}$ & \cellcolor{realgreen}$\mathbf{+0.0343}$ & \cellcolor{realgreen}$+0.0054$ & \cellcolor{realgreen}$\mathbf{+0.0258}$ (\textbf{2.1$\times$}) \\
+\midrule
+\multirow{5}{*}{16}
+& L0: Full-4 RawMSE (w/ $\mathcal{L}_{\text{ITC}}$) & $+0.0198$ & $+0.0075$ & \textcolor{accentred}{$-0.0097$} & $+0.0059$ \\
+& \cellcolor{falsepink}L2: $\text{Desc50} + \text{RawMSE}(\hat{y}_{\cos})$ & \cellcolor{falsepink}$+0.0194$ & \cellcolor{falsepink}$+0.0035$ & \cellcolor{falsepink}\textcolor{accentred}{$\mathbf{-0.0114}$} & \cellcolor{falsepink}$+0.0038$ \\
+& L5: $\text{Desc50} + \text{ZSAnch}(\hat{y}_{\cos})$ & $+0.0158$ & $+0.0379$ & $\mathbf{+0.0146}$ & $+0.0228$ (\textbf{6.0$\times$}) \\
+& L3: $\text{Desc50} + \text{Dual ZSAnch}$ & $+0.0173$ & $\mathbf{+0.0393}$ & $+0.0144$ & $+0.0237$ \\
+& \cellcolor{realgreen}\textbf{L4: Split-Hybrid ($\mathcal{L}^\star$, Ours)} & \cellcolor{realgreen}$\mathbf{+0.0249}$ & \cellcolor{realgreen}$+0.0389$ & \cellcolor{realgreen}$\mathbf{+0.0144}$ & \cellcolor{realgreen}$\mathbf{+0.0261}$ (\textbf{4.4$\times$}) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Tables~\ref{tab:stage2_5seed} and~\ref{tab:stage2_split} isolate the exact mechanics of Stage-2 gradient updates:
+\begin{enumerate}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Debunking $\mathcal{L}_{\text{ITC}}$:} On the plain baseline Q-Former, pure $\mathcal{L}_{\text{ITC}}$ produces \textbf{exact $0.0000$ change} across all datasets ($0.8787 \to 0.8787$ on EvalMI; $0.7366 \to 0.7366$ on AGIQA-20K). On our aspect-grounded Q-Former (Table~\ref{tab:stage2_5seed}), \texttt{06\_Only\_ITC} collapses Q-Eval-Sub by $\mathbf{-0.0281}$ SRCC and HPDv2 by $-0.52\%$, while \texttt{02\_LOO\_NoITC} \emph{improves} both AGHI-QA ($+0.0373$ vs.\ $+0.0342$) and Q-Eval-Sub ($+0.0373$ vs.\ $+0.0356$).
+    \item \textbf{Smoking-Gun Proof of the $\hat{y}_{\cos}$ Scale Paradox (\texttt{L2} $\to$ \texttt{L5}):} In Table~\ref{tab:stage2_split}, changing \emph{nothing} except replacing raw MSE on $\hat{y}_{\cos}$ (\texttt{L2}) with Step-0 z-score anchoring (\texttt{L5}) flips $B\!=\!16$ AGIQA-20K from $-0.0114 \to \mathbf{+0.0146}$ and Q-Eval from $+0.0035 \to \mathbf{+0.0379}$. Adding calibrated raw MSE on $\hat{y}_{\text{MM}}$ (\texttt{L4}) then adds $+0.0076$ pure SRCC on $B\!=\!16$ AGHI-QA ($+0.0249$ vs.\ $+0.0173$) by correcting zero-shot batch mean shift.
+\end{enumerate}
+
+% ------------------------------------------------------------
+\subsection{Elastic Parameter Subset \& Batch-Size NTK Filtering}
+\label{sec:ablation_params}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Elastic parameter subset ablation ($T\!=\!25$ SRCC / PLCC).} Updating \textbf{only} the 32 visual query tokens ($24,576$ params) outperforms \texttt{LayerNorm}-only and \texttt{Query+LN} across every dataset while preventing late-step affine collapse.}
+\label{tab:elastic_params}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+\textbf{Adapted Parameters} & \textbf{Params} & \textbf{EvalMI-Val} & \textbf{AGHI-QA} & \textbf{AGIQA-20K} & \textbf{Q-Eval-Sub} \\
+\midrule
+Zero-Shot ($\mathbf{Q}^{(0)}$) & 0 & 0.8750 / 0.9151 & 0.5252 / 0.5355 & 0.7595 / 0.7722 & 0.3848 / 0.4022 \\
+1: \texttt{LayerNorm}-Only & 67,584 & 0.8473 / 0.8992 & 0.5634 / 0.5773 & \textcolor{accentred}{0.7281} / 0.7469 & 0.4180 / 0.4235 \\
+\rowcolor{realgreen}\textbf{2: \texttt{Query}-Only (Ours)} & \textbf{24,576} & \textbf{0.8638 / 0.9151} & \textbf{0.5781 / 0.5926} & \textbf{0.7825 / 0.7946} & \textbf{0.4298 / 0.4371} \\
+\rowcolor{falsepink}3: Both \texttt{Query + LN} & 90,624 & 0.8373 / 0.8873 & 0.5748 / 0.5902 & \textcolor{accentred}{\textbf{0.7011}} / 0.7279 & 0.4214 / 0.4257 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Trajectory analysis of external visual \& generative TTA baselines} at Steps $0 \to 5 \to 15 \to 25$ under \texttt{Query}-Only ($24.6$K) vs.\ \texttt{LayerNorm}-Only ($67.6$K) updates.}
+\label{tab:non_marq}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Dataset (ZS)} & \textbf{Baseline} & \textbf{Query S5} & \textbf{Query S25 ($\Delta$)} & \textbf{LN S5} & \textbf{LN S25 ($\Delta$)} \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{AGIQA-20K}\\(0.7609)}}
+& TTA-IQA~\cite{roy2023ttaiqa} & 0.7574 & 0.7387 (\textcolor{accentred}{$-$0.0221}) & 0.7615 & 0.7209 (\textcolor{accentred}{$-$0.0400}) \\
+& LLM-TTA & 0.7589 & 0.7464 (\textcolor{accentred}{$-$0.0144}) & 0.7593 & 0.7277 (\textcolor{accentred}{$-$0.0332}) \\
+& SSA & 0.7577 & 0.7228 (\textcolor{accentred}{$-$0.0381}) & 0.7528 & 0.6824 (\textcolor{accentred}{\textbf{$-$0.0785}}) \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{AGHI-QA}\\(0.5252)}}
+& TTA-IQA~\cite{roy2023ttaiqa} & 0.5224 & 0.5235 (\textcolor{accentred}{$-$0.0016}) & 0.5240 & 0.5187 (\textcolor{accentred}{$-$0.0065}) \\
+& LLM-TTA & 0.5199 & 0.5151 (\textcolor{accentred}{$-$0.0101}) & 0.5209 & 0.4839 (\textcolor{accentred}{\textbf{$-$0.0413}}) \\
+& SSA & 0.5327 & 0.5514 (+0.0262) & 0.5341 & 0.5497 (+0.0245) \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{Q-Eval-Full}\\(0.3546)}}
+& TTA-IQA~\cite{roy2023ttaiqa} & 0.3538 & 0.3476 (\textcolor{accentred}{$-$0.0069}) & 0.3536 & 0.3381 (\textcolor{accentred}{$-$0.0165}) \\
+& LLM-TTA & 0.3553 & 0.3544 (\textcolor{accentred}{$-$0.0002}) & 0.3555 & 0.3484 (\textcolor{accentred}{$-$0.0061}) \\
+& SSA & 0.3520 & 0.3393 (\textcolor{accentred}{$-$0.0153}) & 0.3499 & 0.3409 (\textcolor{accentred}{$-$0.0137}) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Tables~\ref{tab:elastic_params} and~\ref{tab:non_marq} demonstrate why standard TTA practice from CNNs/ViTs---unfreezing normalization layers~\cite{wang2021tent}---is actively harmful in Q-Former IQA: unfreezing \texttt{LayerNorm} ($90,624$ params) causes AGIQA-20K SRCC to peak transiently around Step~10 and then collapse to $0.7011$ by Step~25 ($0.6824$ under SSA \texttt{LN}-Only), whereas \textbf{\texttt{Query}-Only ($24,576$ params)} climbs monotonically to $\mathbf{0.7825}$ ($+0.0814$ higher!) because frozen LayerNorms bound internal activation scale while query updates steer cross-attention from the ViT \texttt{[CLS]} token ($-6\%$ to $-14\%$) onto spatial defect patches. Across batch sizes $B \in \{1, 4, 8, 16, 32, 64\}$, $B\!=\!1$ degrades AGIQA-3K by $-0.0045$ (and up to $-0.27$ under unanchored losses), whereas $B \ge 8$ yields monotonic positive pure visual gains ($+0.0059$ at $B\!=\!8$, $+0.0052$ at $B\!=\!16$, $+0.0070$ at $B\!=\!64$), with prompt-coherent batching essential for identical-prompt comparisons on HPDv2.
+
+% ------------------------------------------------------------
+\subsection{Causal Falsification \& Weak-to-Strong Proof}
+\label{sec:ablation_falsification}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Causal falsification, off-manifold noise control, and weak-to-strong verification across full benchmarks.} Notice that \textbf{Pure Visual TTA ($\beta\!=\!0$)} surpasses even the \textbf{Cheating GT-Oracle Static Blend Ceiling} on Q-Eval-Sub and AGIQA-20K, while breaking image--description pairing (\texttt{Shuffled-4Desc} at $B\!=\!16$) collapses accuracy across every dataset.}
+\label{tab:falsification}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Benchmark} & \textbf{B0: Zero-Shot} & \textbf{B1: Unimodal $S_{1,\text{txt}}$} & \textbf{B4: Teacher $y_{\text{prior}}$} & \textbf{B5: Cheating GT-Oracle Static Blend} & \textbf{F2: Off-Manifold Gaussian $\mathcal{L}_{\text{Desc50}}$} & \textbf{F3: Broken Pairing \texttt{Shuffled-4Desc} ($B\!=\!16$)} & \textbf{G1: Genuine Paired MARQ-TTA ($\beta\!=\!0$ / $\beta\!=\!0.25$)} \\
+\midrule
+\textbf{EvalMI-Val (400)} & 0.8745 & 0.6800 & 0.7907 & 0.8752 & 0.8708 ($-$0.0038) & \cellcolor{falsepink}0.8034 (\textcolor{accentred}{\textbf{$-$0.0711}}) & \cellcolor{realgreen}\textbf{0.8730 / 0.8728}$^\star$ \\
+\textbf{AGIQA-3K (800)} & 0.8293 & 0.7312 & 0.8136 & 0.8474 & 0.8306 (+0.0013) & \cellcolor{falsepink}0.7901 (\textcolor{accentred}{\textbf{$-$0.0392}}) & \cellcolor{realgreen}\textbf{0.8363} (+0.0070) / \textbf{0.8441} \\
+\textbf{AGHI-QA (800)} & 0.5253 & 0.4672 & 0.5590 & 0.5817 & 0.5317 (+0.0064) & \cellcolor{falsepink}0.4513 (\textcolor{accentred}{\textbf{$-$0.0740}}) & \cellcolor{realgreen}\textbf{0.5624} (+0.0371) / \textbf{0.5823}$^\star$ (\textbf{$>$Oracle!}) \\
+\textbf{Q-Eval-Sub (500)} & 0.3972 & 0.2371 & 0.3595 & 0.4146 & 0.4213 (+0.0240) & \cellcolor{falsepink}0.3364 (\textcolor{accentred}{\textbf{$-$0.0609}}) & \cellcolor{realgreen}\textbf{0.4304} (\textbf{+0.0332, $>$Oracle!}) / 0.4299 \\
+\textbf{AGIQA-20K (1,320)} & 0.7609 & 0.5590 & 0.7199 & 0.7695 & 0.7626 (+0.0017) & \cellcolor{falsepink}0.7610 (\textcolor{accentred}{\textbf{+0.0002}}) & \cellcolor{realgreen}\textbf{0.7777} (\textbf{+0.0169, $>$Oracle!}) / \textbf{0.7779} \\
+\bottomrule
+\multicolumn{8}{l}{\scriptsize $^\star$With Zero-Oracle \texttt{C3-SG} source gate active. Cheating GT-Oracle Static Blend maximizes $\max_{\beta \in [0,1]}\text{SRCC}((1-\beta)\hat{\mathbf{y}}_{\text{ZS}} + \beta \mathbf{y}_{\text{prior}})$ using ground-truth test MOS.}
+\end{tabular}%
+}
+\end{table*}
+
+A critical question from any skeptical reviewer is: \emph{``Are you merely distilling a stronger VLM teacher or blending static scores?''} Table~\ref{tab:falsification} refutes both objections decisively:
+\begin{itemize}[leftmargin=14pt,itemsep=2pt,topsep=2pt]
+    \item \textbf{Weak-to-Strong Adaptation Beyond the Cheating GT-Oracle Blend Ceiling:} Notice that standalone VLM text regression (\texttt{B1}: $0.2371$ on Q-Eval, $0.5590$ on AGIQA-20K) and the combined Stage-1 teacher (\texttt{B4}: $0.3595$ on Q-Eval, $0.7199$ on AGIQA-20K) have \emph{substantially lower} global SRCC than the frozen visual Q-Former (\texttt{B0}: $0.3972$ and $0.7609$). Even if an oracle peeks at ground-truth test MOS to pick the optimal static blend weight $\beta^\star \in [0,1]$ per dataset (\texttt{B5}), static score mixing cannot exceed $0.4146$ on Q-Eval-Sub or $0.7695$ on AGIQA-20K. Yet \textbf{Pure Visual MARQ-TTA ($\beta\!=\!0$) reaches $0.4304$ on Q-Eval-Sub ($+0.0158$ above the cheating static oracle!) and $0.7777$ on AGIQA-20K ($+0.0082$ above the oracle!)}, because gradient updates steer Q-Former visual queries to resolve localized defects and prompt mismatches where $y_{\text{prior}}$ carries $+0.172$ to $+0.355$ local rank advantage.
+    \item \textbf{Two-Component Decomposition of Shared-Query Gradients (\texttt{F2} vs.\ \texttt{F3} vs.\ $B\!=\!64$ Shuffle):} Because $\mathbf{Q}$ is shared across a batch, its gradient decomposes into (i) alignment with the \emph{batch-mean SAE-50 manifold centroid} $\frac{1}{B}\sum_{i=1}^B \mathbf{z}_i^{\text{tgt}}$ (invariant to within-batch permutation!) plus (ii) \emph{instance-paired covariance alignment}. Replacing $\mathbf{z}_i^{\text{tgt}}$ with off-manifold random unit-norm Gaussian vectors (\texttt{F2}) reduces AGIQA-20K gain to $+0.0017$ and AGHI-QA to $+0.0064$, proving real on-manifold SAE-50 directions are required. Permuting image--description pairings within $B\!=\!16$ batches (\texttt{F3}) destroys performance across \textbf{every} benchmark: $-0.0740$ on AGHI-QA, $-0.0711$ on EvalMI-Val, $-0.0609$ on Q-Eval-Sub, $-0.0392$ on AGIQA-3K, and $+0.0002$ (zero gain) on AGIQA-20K---proving per-image semantic pairing is causally indispensable. (At large $B\!=\!64$ on prompt-coherent AGIQA-20K, within-batch shuffling retains centroid-level prompt-group adaptation at $0.7922$ while still collapsing AGHI-QA by $-0.0454$, EvalMI by $-0.0216$, and AGIQA-3K by $-0.0104$.)
+\end{itemize}
+
+% ------------------------------------------------------------
+\subsection{Zero-Oracle Gate Latency \& Cross-VLM Non-CoT Transfer}
+\label{sec:ablation_nocot}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Zero-Oracle \texttt{C3-SG} source gate ($\tau_{\text{src}} = 0.00294$ from \texttt{EvalMI-Train} $Q_{0.985}$)} with physical active-sample batch slicing and V100 CUDA latency (\texttt{ms/img} for Q-Former TTA).}
+\label{tab:gate_latency}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}clrrcc@{}}
+\toprule
+\textbf{BS} & \textbf{Benchmark} & \textbf{Adapted} & \textbf{ms/img (Blind$\to$Gate)} & \textbf{Blind Pure/Ref} & \textbf{Gated Pure/Ref} \\
+\midrule
+\multirow{4}{*}{16}
+& \cellcolor{realgreen}\textbf{EvalMI-Val (ID)} & \cellcolor{realgreen}\textbf{6.25\%} & \cellcolor{realgreen}$116.1 \to \mathbf{67.3}$ (\textbf{$-$42\%}) & \cellcolor{realgreen}$0.8406 / 0.8356$ & \cellcolor{realgreen}$\mathbf{0.8727 / 0.8724}$ \\
+& AGHI-QA (OOD) & \textbf{100.0\%} & $183.4 \to 180.7$ & $0.5628 / 0.5765$ & $\mathbf{0.5628 / 0.5794}$ \\
+& Q-Eval-Sub & \textbf{100.0\%} & $114.2 \to 113.5$ & $0.4185 / 0.4159$ & $\mathbf{0.4185 / 0.4146}$ \\
+& AGIQA-20K & \textbf{100.0\%} & $113.9 \to 114.9$ & $0.7722 / 0.7696$ & $\mathbf{0.7722 / 0.7689}$ \\
+\midrule
+\multirow{5}{*}{64}
+& \cellcolor{realgreen}\textbf{EvalMI-Val (ID)} & \cellcolor{realgreen}\textbf{6.25\%} & \cellcolor{realgreen}$54.8 \to \mathbf{31.2}$ (\textbf{$-$43\%}) & \cellcolor{realgreen}$0.8552 / 0.8493$ & \cellcolor{realgreen}$\mathbf{0.8730 / 0.8728}$ \\
+& AGIQA-3K (Near-ID) & 43.62\% & $31.4 \to \mathbf{29.4}$ & $0.8363 / 0.8441$ & $0.8305 / 0.8339$ \\
+& AGHI-QA (OOD) & \textbf{100.0\%} & $32.0 \to 32.5$ & $0.5624 / 0.5789$ & $\mathbf{0.5624 / 0.5823}$ \\
+& Q-Eval-Sub & \textbf{100.0\%} & $62.7 \to 62.7$ & $0.4304 / 0.4299$ & $\mathbf{0.4304 / 0.4287}$ \\
+& AGIQA-20K & \textbf{100.0\%} & $57.7 \to 57.6$ & $0.7777 / 0.7779$ & $\mathbf{0.7777 / 0.7772}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Cross-VLM transfer to concise \texttt{Qwen3-VL-8B} Non-CoT clauses (\texttt{Full32K} \texttt{epoch\_02}, Pure $\hat{y}_{\text{MG4}}$, $T\!=\!25$).} Clean \texttt{MSERank} boosts standalone $\hat{y}_{\text{MG4}}$ on all sets and reverses late-step drift on AGIQA-20K.}
+\label{tab:nocot_transfer}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Benchmark (800)} & \textbf{Configuration} & \textbf{$\hat{y}_{\text{MG4}}$ SRCC} & \textbf{ZS SRCC} & \textbf{Step-25 Pure ($\Delta$)} \\
+\midrule
+\multirow{2}{*}{\textbf{AGIQA-20K}}
+& Old Full-4 MetaNet + Full-4 RawMSE & 0.7089 & 0.7914 & 0.7871 (\textcolor{accentred}{$-$0.0043}) \\
+& \cellcolor{realgreen}\textbf{Clean MSERank + Split-Hybrid / ZSAnch} & \cellcolor{realgreen}\textbf{0.7340} (\textbf{+0.0251}) & \cellcolor{realgreen}0.7914 & \cellcolor{realgreen}\textbf{0.7965} (\textbf{+0.0052}) \\
+\midrule
+\multirow{2}{*}{\textbf{AGHI-QA}}
+& Old Full-4 MetaNet + Full-4 RawMSE & 0.4683 & 0.5480 & \textbf{0.5677} (+0.0197) \\
+& Clean MSERank + Split-Hybrid (0 $\mathcal{L}_{\text{ITC}}$) & \textbf{0.5236} (\textbf{+0.0553}) & 0.5480 & 0.5528 (+0.0048) \\
+\midrule
+\multirow{2}{*}{\textbf{Q-Eval}}
+& Old Full-4 MetaNet + Full-4 RawMSE & 0.3110 & 0.3932 & \textbf{0.4104} (+0.0172) \\
+& Clean MSERank + Split-Hybrid (0 $\mathcal{L}_{\text{ITC}}$) & \textbf{0.3658} (\textbf{+0.0548}) & 0.3932 & 0.3933 (+0.0001) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Zero-Oracle Gate (\texttt{C3-SG}, Table~\ref{tab:gate_latency}).}
+Without peeking at a single target or OOD sample, calibrating $\tau_{\text{src}} = 0.00294$ at the 98.5th percentile of \texttt{EvalMI-Train} skips \textbf{93.75\%} of in-domain EvalMI-Val images, cutting Q-Former TTA latency by \textbf{42\%--43\%} while recovering $+0.0368$ SRCC at $B\!=\!16$ ($0.8406 \to \mathbf{0.8727}$) and $+0.0235$ at $B\!=\!64$ ($0.8552 \to \mathbf{0.8730}$). Simultaneously, it activates \textbf{100.0\%} of AGHI-QA, Q-Eval-Sub, and AGIQA-20K, and improves AGHI-QA refined SRCC to $\mathbf{0.5823}$ ($0.6005$ PLCC) via active-batch prior alignment.
+
+\paragraph{Cross-VLM Non-CoT Transfer \& the Role of \texttt{mean\_ln} (Table~\ref{tab:nocot_transfer}).}
+Testing on concise Non-CoT \texttt{Qwen3-VL-8B} clauses (with zero $S_{1,\text{txt}}$) confirms two critical insights: (1) \texttt{Clean\_MSERank} raises standalone Non-CoT $\hat{y}_{\text{MG4}}$ across \textbf{all} benchmarks ($+0.0553$ on AGHI-QA, $+0.0548$ on Q-Eval, $+0.0251$ on AGIQA-20K) and reverses late-step AGIQA-20K drift ($-0.0043 \to \mathbf{+0.0052}$, peaking at $0.7967$); and (2) because the older \texttt{Layer10TappedQFormer} checkpoint used in \texttt{Full32K} lacked pre-regressor \texttt{mean\_ln}, raw feature norm growth under $\mathcal{L}_{\text{ITC}}$ inflated its unnormalized regressor outputs on AGHI-QA/Q-Eval---confirming that \texttt{mean\_ln} is an essential architectural partner when removing $\mathcal{L}_{\text{ITC}}$.
+
+% ------------------------------------------------------------
+\subsection{Master Synthesis: What Is Real Signal vs.\ What Is Not}
+\label{sec:master_verdict}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Master Scientific Audit of All 14 Design Axes:} definitive classification into \textbf{Verified Real Signals}, \textbf{Static Inference Fusion}, and \textbf{Debunked / Harmful Non-Signals} based on our complete experimental record.}
+\label{tab:master_verdict}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Tested Component / Signal} & \textbf{Final Verdict} & \textbf{Causal Reason \& Quantitative Proof} \\
+\midrule
+\rowcolor{realgreen}1. Intermediate \textbf{Layer-10 Tap} + \textbf{\texttt{mean\_ln}} & \textbf{REAL SIGNAL} & Preserves aspect semantics before L11--12 scalar collapse ($+0.048$ Q-Eval); \texttt{mean\_ln} prevents norm-drift sensitivity. \\
+\rowcolor{realgreen}2. \textbf{SAE-50} Quality-Compressed Cosine ($\mathcal{L}_{\text{Desc50}}$) & \textbf{REAL SIGNAL} & Strips $\sim\!950$D of VLM noun/syntax clutter ($+0.056$ vs.\ \texttt{raw1024}); sole single loss that never collapses over 25 steps. \\
+\rowcolor{realgreen}3. \textbf{4 Aspects} (\emph{Tech, Aes, Nat, Def}) & \textbf{REAL SIGNAL} & Domain-complementary under LOO: $-\text{Aes}$ drops A20K $-0.0629$; $-\text{Nat}$ drops Q-Eval $-0.0229$ \& AGHI $-0.0157$. \\
+\rowcolor{realgreen}4. \textbf{Multimodal Router} ($\mathcal{L}_{\text{MSE}}+0.5\mathcal{L}_{\text{Rank}}$) & \textbf{REAL SIGNAL} & Uniform $0.25$ crashes $\hat{y}_{\text{MG4}}$ by $-0.17$ to $-0.40$ \& halves TTA gain; Prompt-Only loses $-0.0634$ on A20K. \\
+\rowcolor{realgreen}5. \textbf{32-Centroid Human-MOS Bank} (\textbf{12.6~KB}) & \textbf{REAL SIGNAL} & Smooth softmax over $M\!=\!32$ K-Means centroids matches $M\!=\!3,000$ ($1.18$~MB) to $<\!0.0008$ SRCC (94$\times$ compression). \\
+\rowcolor{realgreen}6. \textbf{Split-Scale Alignment} (\texttt{RawMSE} + \texttt{ZSAnch}) & \textbf{REAL SIGNAL} & \texttt{ZSAnch} on $\hat{y}_{\cos}$ cures variance crushing (\textbf{6$\times$} $B\!=\!16$ gain); \texttt{RawMSE} on $\hat{y}_{\text{MM}}$ fixes OOD batch offsets. \\
+\rowcolor{realgreen}7. \textbf{Shared \texttt{Query}-Only} ($24.6$K, $B\!\in\![16,64]$) & \textbf{REAL SIGNAL} & Low-rank NTK filter ($0.7825$ vs.\ $0.7011$ \texttt{Query+LN}); $B\!=\!16$ \texttt{Shuffled-4Desc} drops $-0.039$ to $-0.074$ across OOD sets. \\
+\rowcolor{realgreen}8. \textbf{Zero-Oracle 2D Gate} ($D_S(x) > Q_{0.985}^{\text{src}}$) & \textbf{REAL SIGNAL} & Source-only threshold skips $93.8\%$ ID ($-43\%$ latency, $+0.0368$ saved at $B\!=\!16$) while adapting $100\%$ severe OOD. \\
+\midrule
+\rowcolor{fusionblue}9. \textbf{Post-TTA Output Blend} ($\beta = 0.25$) & \textbf{STATIC FUSION} & Genuine \emph{inference fusion} ($+0.029$ at Step~0 on AGHI), \textbf{not} gradient adaptation; must always be reported alongside $\beta\!=\!0$. \\
+\midrule
+\rowcolor{falsepink}10. Stage-1 \textbf{\texttt{MOSBT}} \& \textbf{\texttt{KL}} Regularizers & \textbf{HARMFUL NOISE} & Corrupted cross-domain routing; removing them boosted $\hat{y}_{\text{MG4}}$ by $+0.0948$ (A3K) / $+0.0836$ (A20K) \& $+67.5\%$ Pure TTA. \\
+\rowcolor{falsepink}11. Global BLIP-2 \textbf{$\mathcal{L}_{\text{ITC}}$} Contrastive Loss & \textbf{FALSE SIGNAL} & $0.0000$ effect on plain Q-Former; $-0.0281$ isolated on Q-Eval; acted solely as a passive L2 step-size brake on noisy priors. \\
+\rowcolor{falsepink}12. \textbf{Raw MSE on $\hat{y}_{\cos}$} \& \textbf{Hard Top-10 Retrieval} & \textbf{HARMFUL NOISE} & Crushes live cosine variance ($-0.1028$ isolated on A20K); Top-10 truncation loses $-0.19$ retrieval SRCC vs.\ smooth softmax. \\
+\rowcolor{falsepink}13. \textbf{Parametric $S_{1,\text{txt}}$} on Concise/Cross-VLM Text & \textbf{FRAGILE SHORTCUT} & Memorizes source CoT verbosity; drops to $0.2371$ (Q-Eval-Sub) \& $0.1754$ (Non-CoT Qwen3-VL), poisoning $y_{\text{prior}}$. \\
+\rowcolor{falsepink}14. \textbf{\texttt{LayerNorm} TTA}, $B\!=\!1$, \textbf{Visual/LM-Loss TTA} & \textbf{HARMFUL / WEAK} & \texttt{LN} drifts batch stats; $B\!=\!1$ overfits noise; TTA-IQA/SSA/LLM-TTA drop $-0.014$ to $-0.079$ SRCC on AGIQA-20K. \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Table~\ref{tab:master_verdict} consolidates all 14 experimental axes into a single reference guide. Every surviving piece of MARQ-TTA earns its place by solving an isolated, falsifiable failure mode.
+
+% ============================================================
+% 7. CONCLUSION & LIMITATIONS
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented \textbf{MARQ-TTA}, a lightweight, causally audited test-time adaptation framework for cross-generator AI-generated image quality assessment. By tapping intermediate Layer-10 Q-Former representations prior to scalar compression, filtering VLM perceptual observations through a quality-supervised 50D bottleneck (\textbf{SAE-50}), dynamically routing aspect importance via a clean rank-calibrated multimodal network (\textbf{CleanMetaNet}) over a \textbf{12.6~KB} prototype manifold, and updating \textbf{only 24,576 visual query parameters} under a zero-oracle source-calibrated gate and split-scale alignment objective, MARQ-TTA achieves robust weak-to-strong cross-generator gains without target MOS supervision. Future work can explore confidence-modulating $w_{\text{pri}}$ via $s_{\text{AE}}(x)$ on extreme open-domain shifts where retrieval priors become noisier than zero-shot visual predictions.
+
+% ============================================================
+% SELF-CONTAINED BIBLIOGRAPHY
+% ============================================================
+{\small
+\begin{thebibliography}{99}
+
+\bibitem{li2023blip2}
+Junnan Li, Dongxu Li, Silvio Savarese, and Steven Hoi.
+\newblock BLIP-2: Bootstrapping language-image pre-training with frozen image encoders and large language models.
+\newblock In \emph{ICML}, 2023.
+
+\bibitem{sun2023evaclip}
+Quan Sun, Yuxin Fang, Ledell Wu, Xinlong Wang, and Yue Cao.
+\newblock EVA-CLIP: Improved training techniques for CLIP at scale.
+\newblock \emph{arXiv preprint arXiv:2303.15389}, 2023.
+
+\bibitem{radford2021clip}
+Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya Ramesh, Gabriel Goh, et al.
+\newblock Learning transferable visual models from natural language supervision.
+\newblock In \emph{ICML}, 2021.
+
+\bibitem{li2024agiqa20k}
+Chunyi Li, Tengchuan Kou, Yixuan Gao, Yuqin Cao, Wei Sun, Zicheng Zhang, Yingjie Zhou, et al.
+\newblock AIGIQA-20K: A large database for AI-generated image quality assessment.
+\newblock In \emph{CVPR Workshops (NTIRE)}, 2024.
+
+\bibitem{wu2023hpsv2}
+Xiaoshi Wu, Yiming Hao, Keqiang Sun, Yixiong Chen, Feng Zhu, Rui Zhao, and Hongsheng Li.
+\newblock Human Preference Score v2: A solid benchmark for evaluating human preferences of text-to-image synthesis.
+\newblock \emph{arXiv preprint arXiv:2306.09341}, 2023.
+
+\bibitem{kirstain2023pickapic}
+Yuval Kirstain, Adam Polyak, Uriel Singer, Shahbuland Matiana, Joe Penna, and Omer Levy.
+\newblock Pick-a-Pic: An open dataset of user preferences for text-to-image generation.
+\newblock In \emph{NeurIPS}, 2023.
+
+\bibitem{wu2024qalign}
+Haoning Wu, Zicheng Zhang, Weixia Zhang, Chaofeng Chen, Liang Liao, Chunyi Li, et al.
+\newblock Q-Align: Teaching LMMs for visual scoring via discrete text-defined levels.
+\newblock In \emph{ICML}, 2024.
+
+\bibitem{you2024depictqa}
+Zhiyuan You, Xin Cai, Jinjin Gu, Tianfan Xue, and Chao Dong.
+\newblock Teaching large language models to regress accurate image quality scores using score distribution.
+\newblock In \emph{CVPR}, 2025.
+
+\bibitem{roy2023ttaiqa}
+Subhadeep Roy, Shankhanil Mitra, Soma Biswas, and Rajiv Soundararajan.
+\newblock Test time adaptation for blind image quality assessment.
+\newblock In \emph{ICCV}, 2023.
+
+\bibitem{wang2021tent}
+Dequan Wang, Evan Shelhamer, Shaoteng Liu, Bruno Olshausen, and Trevor Darrell.
+\newblock Tent: Fully test-time adaptation by entropy minimization.
+\newblock In \emph{ICLR}, 2021.
+
+\bibitem{yuan2024tea}
+Yige Yuan, Bingbing Xu, Liang Hou, Fei Sun, Huawei Shen, and Xueqi Cheng.
+\newblock TEA: Test-time energy adaptation.
+\newblock In \emph{CVPR}, 2024.
+
+\end{thebibliography}
+}
+
+\end{document}

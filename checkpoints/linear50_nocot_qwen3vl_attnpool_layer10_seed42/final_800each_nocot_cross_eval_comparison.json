@@ -1,0 +1,199 @@
+{
+  "sae_cross_dataset_standalone": {
+    "AGHI-QA": {
+      "technical": {
+        "cot_desc_sae50_srcc": 0.1554,
+        "cot_desc_sae50_plcc": 0.1753,
+        "nocot_desc_sae50_srcc": 0.2039,
+        "nocot_desc_sae50_plcc": 0.2652,
+        "delta_srcc": 0.0485
+      },
+      "aesthetics": {
+        "cot_desc_sae50_srcc": 0.3175,
+        "cot_desc_sae50_plcc": 0.3155,
+        "nocot_desc_sae50_srcc": 0.127,
+        "nocot_desc_sae50_plcc": 0.1728,
+        "delta_srcc": -0.1906
+      },
+      "naturalness": {
+        "cot_desc_sae50_srcc": 0.151,
+        "cot_desc_sae50_plcc": 0.1538,
+        "nocot_desc_sae50_srcc": 0.1776,
+        "nocot_desc_sae50_plcc": 0.222,
+        "delta_srcc": 0.0266
+      },
+      "defects": {
+        "cot_desc_sae50_srcc": 0.0605,
+        "cot_desc_sae50_plcc": 0.0401,
+        "nocot_desc_sae50_srcc": 0.1283,
+        "nocot_desc_sae50_plcc": 0.2052,
+        "delta_srcc": 0.0678
+      }
+    },
+    "A20K": {
+      "technical": {
+        "cot_desc_sae50_srcc": 0.2779,
+        "cot_desc_sae50_plcc": 0.306,
+        "nocot_desc_sae50_srcc": 0.4489,
+        "nocot_desc_sae50_plcc": 0.4612,
+        "delta_srcc": 0.171
+      },
+      "aesthetics": {
+        "cot_desc_sae50_srcc": 0.2341,
+        "cot_desc_sae50_plcc": 0.2741,
+        "nocot_desc_sae50_srcc": 0.3566,
+        "nocot_desc_sae50_plcc": 0.4092,
+        "delta_srcc": 0.1225
+      },
+      "naturalness": {
+        "cot_desc_sae50_srcc": 0.3224,
+        "cot_desc_sae50_plcc": 0.3402,
+        "nocot_desc_sae50_srcc": 0.4134,
+        "nocot_desc_sae50_plcc": 0.4414,
+        "delta_srcc": 0.091
+      },
+      "defects": {
+        "cot_desc_sae50_srcc": 0.1873,
+        "cot_desc_sae50_plcc": 0.2334,
+        "nocot_desc_sae50_srcc": 0.4453,
+        "nocot_desc_sae50_plcc": 0.4653,
+        "delta_srcc": 0.258
+      }
+    },
+    "Q-Eval": {
+      "technical": {
+        "cot_desc_sae50_srcc": 0.1785,
+        "cot_desc_sae50_plcc": 0.1613,
+        "nocot_desc_sae50_srcc": 0.1165,
+        "nocot_desc_sae50_plcc": 0.1443,
+        "delta_srcc": -0.062
+      },
+      "aesthetics": {
+        "cot_desc_sae50_srcc": 0.1671,
+        "cot_desc_sae50_plcc": 0.1821,
+        "nocot_desc_sae50_srcc": 0.145,
+        "nocot_desc_sae50_plcc": 0.1377,
+        "delta_srcc": -0.0221
+      },
+      "naturalness": {
+        "cot_desc_sae50_srcc": 0.2587,
+        "cot_desc_sae50_plcc": 0.2499,
+        "nocot_desc_sae50_srcc": 0.1972,
+        "nocot_desc_sae50_plcc": 0.2059,
+        "delta_srcc": -0.0615
+      },
+      "defects": {
+        "cot_desc_sae50_srcc": 0.11,
+        "cot_desc_sae50_plcc": 0.1197,
+        "nocot_desc_sae50_srcc": 0.0748,
+        "nocot_desc_sae50_plcc": 0.0858,
+        "delta_srcc": -0.0352
+      }
+    }
+  },
+  "1_all_cot_baseline": {
+    "AGHI-QA (800)": {
+      "zs_srcc": 0.5172,
+      "zs_plcc": 0.4987,
+      "tta_srcc": 0.526,
+      "tta_plcc": 0.5138,
+      "delta_srcc": 0.0088,
+      "delta_plcc": 0.0151
+    },
+    "A20K (800)": {
+      "zs_srcc": 0.7465,
+      "zs_plcc": 0.7424,
+      "tta_srcc": 0.7417,
+      "tta_plcc": 0.739,
+      "delta_srcc": -0.0048,
+      "delta_plcc": -0.0034
+    },
+    "Q-Eval (800)": {
+      "zs_srcc": 0.4127,
+      "zs_plcc": 0.4029,
+      "tta_srcc": 0.4237,
+      "tta_plcc": 0.4158,
+      "delta_srcc": 0.011,
+      "delta_plcc": 0.0129
+    }
+  },
+  "2_cot_qformer_nocot_cross_descs": {
+    "AGHI-QA (800)": {
+      "zs_srcc": 0.5172,
+      "zs_plcc": 0.4987,
+      "tta_srcc": 0.5224,
+      "tta_plcc": 0.5089,
+      "delta_srcc": 0.0052,
+      "delta_plcc": 0.0102
+    },
+    "A20K (800)": {
+      "zs_srcc": 0.7465,
+      "zs_plcc": 0.7424,
+      "tta_srcc": 0.741,
+      "tta_plcc": 0.7379,
+      "delta_srcc": -0.0056,
+      "delta_plcc": -0.0046
+    },
+    "Q-Eval (800)": {
+      "zs_srcc": 0.4127,
+      "zs_plcc": 0.4029,
+      "tta_srcc": 0.4211,
+      "tta_plcc": 0.414,
+      "delta_srcc": 0.0084,
+      "delta_plcc": 0.0111
+    }
+  },
+  "3_nocot_qformer_cot_cross_descs": {
+    "AGHI-QA (800)": {
+      "zs_srcc": 0.5439,
+      "zs_plcc": 0.5389,
+      "tta_srcc": 0.5489,
+      "tta_plcc": 0.547,
+      "delta_srcc": 0.0051,
+      "delta_plcc": 0.0081
+    },
+    "A20K (800)": {
+      "zs_srcc": 0.7575,
+      "zs_plcc": 0.7546,
+      "tta_srcc": 0.7594,
+      "tta_plcc": 0.7597,
+      "delta_srcc": 0.0018,
+      "delta_plcc": 0.0051
+    },
+    "Q-Eval (800)": {
+      "zs_srcc": 0.3505,
+      "zs_plcc": 0.3545,
+      "tta_srcc": 0.3512,
+      "tta_plcc": 0.3554,
+      "delta_srcc": 0.0007,
+      "delta_plcc": 0.0009
+    }
+  },
+  "4_full_nocot_pipeline": {
+    "AGHI-QA (800)": {
+      "zs_srcc": 0.5439,
+      "zs_plcc": 0.5389,
+      "tta_srcc": 0.549,
+      "tta_plcc": 0.547,
+      "delta_srcc": 0.0051,
+      "delta_plcc": 0.0081
+    },
+    "A20K (800)": {
+      "zs_srcc": 0.7575,
+      "zs_plcc": 0.7546,
+      "tta_srcc": 0.7589,
+      "tta_plcc": 0.7603,
+      "delta_srcc": 0.0013,
+      "delta_plcc": 0.0057
+    },
+    "Q-Eval (800)": {
+      "zs_srcc": 0.3505,
+      "zs_plcc": 0.3545,
+      "tta_srcc": 0.3519,
+      "tta_plcc": 0.3559,
+      "delta_srcc": 0.0014,
+      "delta_plcc": 0.0013
+    }
+  },
+  "elapsed_minutes": 9.92
+}

@@ -1,0 +1,25 @@
+dataset                          traj                                     n   min     mean    max
+AGHI-QA (800)                    PromptCoherent_Traj_Full_4Loss           14  0.1695  0.1894  0.2157
+AGHI-QA (800)                    PromptCoherent_Traj_Only_PriorMSE        14  0.1695  0.1894  0.2157
+AGIQA-20K (1320)                 PromptCoherent_Traj_Full_4Loss           21  0.2021  0.2371  0.2970
+AGIQA-20K (1320)                 PromptCoherent_Traj_Only_PriorMSE        21  0.2021  0.2371  0.2970
+AGIQA-20K (1320)                 RandomBS64_Traj_Only_PriorMSE            21  0.2216  0.2376  0.2687
+EvalMI-Val (800)                 PromptCoherent_Traj_Full_4Loss           13  0.0235  0.0260  0.0282
+EvalMI-Val (800)                 PromptCoherent_Traj_Only_PriorMSE        13  0.0235  0.0260  0.0282
+HPDv2 (800)                      PromptCoherent_Traj_Full_4Loss           13  0.0362  0.0932  0.3110
+HPDv2 (800)                      PromptCoherent_Traj_Only_PriorMSE        13  0.0362  0.0932  0.3110
+Q-Eval (800)                     PromptCoherent_Traj_Full_4Loss           13  0.1678  0.1815  0.2008
+Q-Eval (800)                     PromptCoherent_Traj_Only_PriorMSE        13  0.1678  0.1815  0.2008
+
+Per-batch separation vs EvalMI-Val (800) (n=13, max ID batch=0.0282)
+  AGHI-QA (800)                    AUROC=1.000  min OOD batch=0.1695  batches below max-ID: 0/14
+  AGIQA-20K (1320)                 AUROC=1.000  min OOD batch=0.2021  batches below max-ID: 0/21
+  HPDv2 (800)                      AUROC=1.000  min OOD batch=0.0362  batches below max-ID: 0/13
+  Q-Eval (800)                     AUROC=1.000  min OOD batch=0.1678  batches below max-ID: 0/13
+
+Gate nu=clip((D0-0.038)/(0.075-0.038),0,1) per batch:
+  AGHI-QA (800)                    mean nu=1.00  frac nu=0: 0.00  frac nu=1: 1.00
+  AGIQA-20K (1320)                 mean nu=1.00  frac nu=0: 0.00  frac nu=1: 1.00
+  EvalMI-Val (800)                 mean nu=0.00  frac nu=0: 1.00  frac nu=1: 0.00
+  HPDv2 (800)                      mean nu=0.32  frac nu=0: 0.08  frac nu=1: 0.23
+  Q-Eval (800)                     mean nu=1.00  frac nu=0: 0.00  frac nu=1: 1.00

@@ -1,0 +1,15 @@
+dataset,stage,pair_acc_pct,hard_acc_pct,med_acc_pct,easy_acc_pct,prompt_srcc,global_srcc,global_plcc
+"HPDv2 (7,725 pairs)",00_Visual_Zero_Shot (pred_zs),77.68,62.41,85.41,95.63,0.7694,0.6804,0.6486
+"HPDv2 (7,725 pairs)",01_Standalone_128D_Cosine (s_cos),77.84,62.79,85.37,95.71,0.7707,0.6716,0.6169
+"HPDv2 (7,725 pairs)",02_Pure_4Gallery_AE50_Softmax_Retrieval,67.37,57.05,70.62,83.99,0.5054,0.3299,0.2491
+"HPDv2 (7,725 pairs)",03_Fused_MG4 (0.92*MG4 + 0.08*y_cos),71.33,57.83,76.72,90.47,0.6345,0.4686,0.3983
+"HPDv2 (7,725 pairs)",04_Hybrid_Prior (0.35*S1 + 0.15*S3 + 0.50*MG4),70.86,56.46,76.53,91.48,0.6563,0.5776,0.5598
+"HPDv2 (7,725 pairs)",05_Step00_ZeroShot_Blend,77.26,61.88,84.99,95.41,0.7693,0.6863,0.6557
+"HPDv2 (7,725 pairs)",TTA_QueryOnly_BS64_Step01,77.62,62.32,85.31,95.71,0.7698,0.6827,0.6517
+"HPDv2 (7,725 pairs)",TTA_QueryOnly_BS64_Step02,77.51,62.13,85.28,95.63,0.7675,0.6806,0.6499
+"HPDv2 (7,725 pairs)",TTA_QueryOnly_BS64_Step03,77.48,62.13,85.18,95.63,0.7669,0.6807,0.6505
+"HPDv2 (7,725 pairs)",TTA_QueryOnly_BS64_Step05,77.45,62.13,85.18,95.49,0.7664,0.6807,0.6515
+"HPDv2 (7,725 pairs)",TTA_QueryOnly_BS64_Step10,77.4,62.13,85.06,95.49,0.7639,0.6794,0.6535
+"HPDv2 (7,725 pairs)",TTA_QueryOnly_BS64_Step15,77.26,62.04,84.8,95.49,0.7614,0.6762,0.6536
+"HPDv2 (7,725 pairs)",TTA_QueryOnly_BS64_Step20,77.35,62.2,84.86,95.49,0.762,0.6715,0.6523
+"HPDv2 (7,725 pairs)",TTA_QueryOnly_BS64_Step25,77.46,62.73,84.67,95.34,0.7674,0.671,0.6545

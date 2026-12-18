@@ -1,0 +1,93 @@
+{
+  "EvalMI-Val (800)": {
+    "n": 800,
+    "batch_size": 16,
+    "zs_srcc": 0.8788,
+    "zs_plcc": 0.9117,
+    "e1_blind_shared_s25_pure_srcc": 0.8698,
+    "e2_active_shared_s25_pure_srcc": 0.8787,
+    "e3_active_hier_s25_pure_srcc": 0.8787,
+    "e4_active_indep_s25_pure_srcc": 0.8787,
+    "active_stats": {
+      "n_total": 800,
+      "n_active": 11,
+      "pct_active": 1.38,
+      "pct_skipped": 98.62,
+      "n_skipped_full_batches16": 41
+    }
+  },
+  "AGHI-QA (800)": {
+    "n": 800,
+    "batch_size": 16,
+    "zs_srcc": 0.5252,
+    "zs_plcc": 0.533,
+    "e1_blind_shared_s25_pure_srcc": 0.5445,
+    "e2_active_shared_s25_pure_srcc": 0.5449,
+    "e3_active_hier_s25_pure_srcc": 0.545,
+    "e4_active_indep_s25_pure_srcc": 0.5421,
+    "active_stats": {
+      "n_total": 800,
+      "n_active": 800,
+      "pct_active": 100.0,
+      "pct_skipped": 0.0,
+      "n_skipped_full_batches16": 0
+    }
+  },
+  "AGIQA-20K (800)": {
+    "n": 800,
+    "batch_size": 16,
+    "zs_srcc": 0.7647,
+    "zs_plcc": 0.7697,
+    "e1_blind_shared_s25_pure_srcc": 0.7799,
+    "e2_active_shared_s25_pure_srcc": 0.781,
+    "e3_active_hier_s25_pure_srcc": 0.7815,
+    "e4_active_indep_s25_pure_srcc": 0.7752,
+    "active_stats": {
+      "n_total": 800,
+      "n_active": 800,
+      "pct_active": 100.0,
+      "pct_skipped": 0.0,
+      "n_skipped_full_batches16": 0
+    }
+  },
+  "Q-Eval (800)": {
+    "n": 800,
+    "batch_size": 16,
+    "zs_srcc": 0.3638,
+    "zs_plcc": 0.3609,
+    "e1_blind_shared_s25_pure_srcc": 0.3677,
+    "e2_active_shared_s25_pure_srcc": 0.3671,
+    "e3_active_hier_s25_pure_srcc": 0.3659,
+    "e4_active_indep_s25_pure_srcc": 0.366,
+    "active_stats": {
+      "n_total": 800,
+      "n_active": 800,
+      "pct_active": 100.0,
+      "pct_skipped": 0.0,
+      "n_skipped_full_batches16": 0
+    }
+  },
+  "HPDv2 (3539)": {
+    "n": 3539,
+    "batch_size": 16,
+    "zs_srcc": 0.6804,
+    "zs_plcc": 0.6486,
+    "e1_blind_shared_s15_pure_srcc": 0.6816,
+    "e2_active_shared_s15_pure_srcc": 0.6782,
+    "e3_active_hier_s15_pure_srcc": 0.6788,
+    "e4_active_indep_s15_pure_srcc": 0.6788,
+    "active_stats": {
+      "n_total": 3539,
+      "n_active": 838,
+      "pct_active": 23.68,
+      "pct_skipped": 76.32,
+      "n_skipped_full_batches16": 53
+    },
+    "hpd_7725_pairs_pure_vis": {
+      "zs_pair_acc": 77.68,
+      "e1_s15_pair_acc": 77.36,
+      "e2_s15_pair_acc": 77.48,
+      "e3_s15_pair_acc": 77.4
+    }
+  }
+}

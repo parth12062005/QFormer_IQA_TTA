@@ -1,0 +1,21 @@
+{
+  "a20k_optimal_band": {
+    "tau_lower": 0.085,
+    "tau_upper": 0.15,
+    "pct_adapted": 17.4,
+    "global_srcc": 0.7398,
+    "mean_intra_srcc": 0.5032,
+    "delta_global_vs_zs": -0.0249,
+    "delta_intra_vs_full": 0.1646,
+    "composite_score": 1.2429999999999999
+  },
+  "hpd_optimal_gate": {
+    "tau_margin": 0.02,
+    "pct_frozen": 82.8,
+    "strat_a_acc": 77.33,
+    "strat_b_acc": 77.33,
+    "delta_strat_b": -0.35,
+    "hard_acc_b": 61.7,
+    "hard_delta": -0.72
+  }
+}

@@ -1,0 +1,840 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow,graphicx,enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\setlength{\parskip}{0.4em}\setlength{\parindent}{0pt}
+\newtheorem{definition}{Definition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}\newtheorem{remark}{Remark}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\ymm}{\hat y_{\mathrm{MM}}}
+\newcommand{\yps}{y_{\mathrm{pseudo}}}
+\newcommand{\sg}{\mathrm{sg}}
+\newcommand{\status}[1]{\textcolor{red!60!black}{\textbf{[#1]}}}
+\title{Weak-to-Strong Pseudo-Label Teaching for Episodic Query-Only\\Test-Time Adaptation of a Q-Former IQA Model:\\
+Formal Theory, Complete Ablations, and a Three-Agent Debate}
+\author{QFormer\_IQA\_TTA research log (auto-generated from experiment CSVs)}
+\date{\today}
+\begin{document}
+\maketitle
+\begin{abstract}
+We formalize a test-time adaptation (TTA) scheme in which a Q-Former no-reference image-quality model $\ymm$ (the \emph{student},
+trained on EvalMI-50K) adapts only its 32 shared query tokens $Q\in\R^{32\times 768}$ (24{,}576 parameters, episodic reset) toward a
+frozen, label-free \emph{pseudo-label teacher} $\yps$ built from VLM-description retrieval and a learned meta-gate (\texttt{CleanMetaNet}).
+We give (i) an exact moment--rank decomposition of the teaching loss, (ii) a derivative criterion for when a weaker, noisier teacher can still improve the student,
+(iii) the complete empirical ablation record (Exps.~1A--4C, Step~1, locked 5-seed leave-one-out, and the new dynamic per-step \texttt{CleanMetaNet} study),
+and (iv) a structured record of a three-agent, three-round debate that proposed, attacked, and re-formulated improvements,
+ending in a consensus design (\emph{SpecOMD-v2}).
+\textbf{Status discipline:} every number in the tables is read from a CSV produced by an executed experiment.
+Everything in Sections~\ref{sec:debate}--\ref{sec:v2} is a \emph{proposal or hypothesis that has not yet been executed};
+predicted gains are never presented as results.
+\end{abstract}
+\tableofcontents
+\newpage
+
+\section{Problem Setting and Notation}\label{sec:setup}
+\paragraph{Student.} A frozen EVA-CLIP ViT-g/14 feeds a 12-layer BLIP-2 Q-Former with 32 learnable queries.
+For image $i$ with prompt $p_i$, the mean-pooled last-layer query representation passes through a LayerNorm and a scalar head \texttt{MLP\_IQA},
+giving $\ymm(Q;i)\in\R$ (a predicted MOS). A Layer-10 tap feeds attentive heads that predict four aspect embeddings (Technical, Aesthetics,
+Naturalness, Defects) in a 50-D supervised linear-autoencoder space (AE-50).
+\paragraph{Teacher (label-free).} With four aspect retrieval scores $y^{\mathrm{ret}}_k$ from a 3{,}000-sample EvalMI gallery, gate weights
+$w\in\Delta^3$ from \texttt{CleanMetaNet}, a 128-D prompt--visual cosine score $y_{\cos}$, and a holistic retrieval score $S_{\mathrm{hol}}$:
+\begin{align}
+y_{MG4} &= 0.92\sum_{k=1}^4 w_k\,y^{\mathrm{ret}}_k + 0.08\,y_{\cos},\qquad
+\yps = 0.50\,S_{\mathrm{hol}} + 0.50\,y_{MG4}. \label{eq:teacher}
+\end{align}
+\paragraph{TTA protocol.} For each episode (batch $b$ of size $B\le 64$), set $Q^{(0)}=Q_0$, run $S$ AdamW steps ($\mathrm{lr}=10^{-3}$, typically $S=20$)
+on $Q$ only, read out $\ymm(Q^{(S)})$, and reset to $Q_0$. The locked ``4-loss'' objective is
+\begin{equation}
+\mathcal{L}_{\mathrm{Full4}}=1.00\,\mathcal{L}^{(10)}_{\mathrm{Desc}}+0.20\,\mathcal{L}_{\mathrm{ITC}}+0.40\,\mathcal{L}_{\text{Prior-MSE}}+0.15\,\mathcal{L}_{\cos128},
+\qquad \mathcal{L}_{\text{Prior-MSE}}=\dfrac1B\sum_i(\ymm(Q;i)-\yps(i))^2 .
+\end{equation}
+The post-hoc blended prediction is $\hat y_{\mathrm{blend}}=(1-\beta)\ymm(Q^{(S)})+\beta\,\yps$ with $\beta=0.25$ (and $\beta=0$ on the in-distribution EvalMI split).
+Datasets: EvalMI-Val (800; in-distribution), AGIQA-3K (800), AGIQA-20K (1320; generator-sorted, hence a Simpson's-paradox hazard),
+HPDv2 (pairwise accuracy), AGHI-QA (800; human-centric OOD), Q-Eval (800 / full 8566).
+Metrics: SRCC/PLCC against MOS; pairwise accuracy for HPDv2.
+
+\section{Formal Theory}\label{sec:theory}
+\subsection{Exact moment--rank decomposition of the teaching loss}
+For a batch of size $B$ write student predictions $x\in\R^B$ and teacher targets $t\in\R^B$ with batch means $\mu_x,\mu_t$,
+standard deviations $\sigma_x,\sigma_t$ (population), and Pearson correlation $r=r(x,t)$.
+\begin{lemma}[Moment decomposition]\label{lem:moment}
+$\displaystyle \frac1B\|x-t\|^2=(\mu_x-\mu_t)^2+(\sigma_x-\sigma_t)^2+2\sigma_x\sigma_t\,(1-r).$
+\end{lemma}
+\begin{proof}
+Write $x=\mu_x\mathbf 1+\sigma_x z_x$, $t=\mu_t\mathbf 1+\sigma_t z_t$ with $z$ centred, unit-variance ($\dfrac1B\|z\|^2=1$, $\dfrac1B\mathbf 1^\top z=0$, $\dfrac1B z_x^\top z_t=r$).
+Then $\dfrac1B\|x-t\|^2=(\mu_x-\mu_t)^2+\dfrac1B\|\sigma_xz_x-\sigma_tz_t\|^2=(\mu_x-\mu_t)^2+\sigma_x^2+\sigma_t^2-2\sigma_x\sigma_t r$,
+and $\sigma_x^2+\sigma_t^2-2\sigma_x\sigma_t r=(\sigma_x-\sigma_t)^2+2\sigma_x\sigma_t(1-r)$. \qedhere
+\end{proof}
+\begin{corollary}[Why plain Prior-MSE hurts]\label{cor:termII}
+Prior-MSE contains three forces: a \emph{batch-offset} force (Term~I), a \emph{spread-matching} force (Term~II), and the genuine \emph{rank} force $2\sigma_x\sigma_t(1-r)$.
+If the teacher's spread is compressed, $\kappa=\sigma_t/\sigma_x^{(0)}<1$, Term~II drives the student's batch spread toward $\kappa\sigma_x^{(0)}$,
+shrinking the dynamic range regardless of rank quality. Empirically $\kappa\in[0.603,0.674]$ on all OOD sets (Exp~2C, column $\sigma_{ps}/\sigma_{MM}$ in Table~\ref{tab:e2c}).
+Deleting Term~II (Exp~2B counterfactual C4, Table~\ref{tab:e2b}) is decisive on generator-sorted AGIQA-20K (Pure SRCC@20 $0.781$ vs.\ $0.730$ for the real $\yps$ and $0.761$ zero-shot),
+\emph{but not uniformly}: on AGHI-QA ($0.563$ vs.\ $0.577$) and Q-Eval ($0.407$ vs.\ $0.414$) the real teacher beats C4, i.e.\ the batch-offset term carries useful signal when batches are prompt-coherent.
+This asymmetry is the motivation for gating the offset term by within-batch prompt coherence rather than deleting it outright.
+\end{corollary}
+\begin{remark}[Batch-offset hazard]
+On generator-sorted AGIQA-20K, batches are nearly homogeneous in generator, so Term~I encodes a generator offset that the teacher estimates poorly
+(teacher between-batch error is large); this is the empirical basis for the prompt-coherent versus random batching study (Exp~4B).
+\end{remark}
+
+\subsection{When can a weaker teacher improve a stronger student?}
+Let $X=\ymm$ (student) and $Y=\yps$ (teacher), both $z$-scored, $g$ the (unobserved) ground truth, $\rho_X=r(X,g)$, $\rho_Y=r(Y,g)$, $r_{XY}=r(X,Y)$.
+\begin{proposition}[Weak-to-strong criterion]\label{prop:wts}
+For $\alpha\ge0$ the blend $X+\alpha Y$ has ground-truth correlation $\rho(\alpha)=(\rho_X+\alpha\rho_Y)/\sqrt{1+2\alpha r_{XY}+\alpha^2}$.
+Then $\rho'(0)=\rho_Y-r_{XY}\rho_X$, so a small blend strictly improves on the student iff $\rho_Y>r_{XY}\rho_X$.
+The maximiser is $\alpha^\star=\dfrac{\rho_Y-r_{XY}\rho_X}{\rho_X-r_{XY}\rho_Y}$ whenever $\rho_X>r_{XY}\rho_Y$.
+\end{proposition}
+\begin{proof}
+Differentiate: $\rho'(\alpha)=\dfrac{\rho_Y(1+2\alpha r+\alpha^2)-(\rho_X+\alpha\rho_Y)(r+\alpha)}{(1+2\alpha r+\alpha^2)^{3/2}}$.
+Expanding the numerator, the $\alpha^2\rho_Y$ terms cancel and it equals $(\rho_Y-r\rho_X)+\alpha\,(r\rho_Y-\rho_X)$.
+At $\alpha=0$ this is $\rho_Y-r\rho_X$. Setting it to zero gives $\alpha^\star=(\rho_Y-r\rho_X)/(\rho_X-r\rho_Y)$. \qedhere
+\end{proof}
+The ``excess information'' column $\rho_Y-r_{XY}\rho_X$ in Table~\ref{tab:e2c} is exactly $\rho'(0)$; it is positive on all five OOD rows of that table. (EvalMI-Val is not part of the Exp~2C table, so the criterion is \emph{not} verified there by these CSVs.)
+Proposition~\ref{prop:wts} concerns the \emph{static blend}. For \emph{gradient teaching} an analogous statement holds at the level of the Jacobian:
+descent on $\|\ymm-Y\|^2$ moves $Q$ along $J^\top(Y-\ymm)$, which improves ground-truth correlation only to the extent that the component of $(Y-\ymm)$ lying in the column space of the
+Step-0 Jacobian $J_0\in\R^{B\times 24576}$ is correlated with $(g-\ymm)$ rather than with teacher noise (Exp~1C, Table~\ref{tab:e1c}).
+
+\subsection{Why only query tokens?}
+Exp~1B (Table~\ref{tab:e1b}) shows that the 24{,}576-parameter query set is the only trainable set that never degrades below zero-shot on all three OOD splits;
+adapting the scalar head (462K params) or the full Q-Former overfits the noisy teacher, consistent with the teacher error being partially shared with the student (Step~1, Table~\ref{tab:step1}).
+Exp~3A (Table~\ref{tab:e3a}) shows post-Q-Former readout adapters, which sit outside the span supervised by $\mathcal{L}^{(10)}_{\mathrm{Desc}}$, are the unsafe direction.
+
+\section{Experimental Record}\label{sec:exp}
+All tables below are generated from the CSVs in the project folder by \texttt{build\_formalized\_tex.py}.
+\subsection{Step 1: teacher construction}
+
+\begin{table}[htbp]\centering
+\small
+\caption{Step 1: teacher-branch error correlations and variance reduction of the 50/50 pseudo-label.}\label{tab:step1}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Dataset & corr($e_{S1},e_{MG4}$) & corr($e_{S1},e_{Ret}$) & corr($\varepsilon_{MM},\eta_{ps}$) & Var $e_{S1}$ & Var $e_{MG4}$ & Var $e_{ps}$ & Var-reduction \% \\
+\midrule
+EvalMI-Val (800) & 0.4595 & 0.4227 & 0.4172 & 0.0069 & 0.0094 & 0.0059 & 27.3084 \\
+AGIQA-3K (800) & 0.8753 & 0.8751 & 0.9001 & 0.0253 & 0.0465 & 0.0329 & 8.1870 \\
+AGIQA-20K (1320) & 0.6946 & 0.6795 & 0.7056 & 0.0114 & 0.0101 & 0.0091 & 15.3414 \\
+HPDv2 (800) & 0.9372 & 0.9336 & 0.9635 & 0.0597 & 0.0755 & 0.0653 & 3.4609 \\
+AGHI-QA (800) & 0.9003 & 0.8961 & 0.9272 & 0.0293 & 0.0318 & 0.0290 & 5.0237 \\
+Q-Eval (800) & 0.8717 & 0.8695 & 0.8988 & 0.0188 & 0.0171 & 0.0168 & 6.4643 \\
+Q-Eval-Sub (500) & 0.8666 & 0.8637 & 0.8991 & 0.0197 & 0.0172 & 0.0172 & 6.7750 \\
+Q-Eval-Full (8566) & 0.8652 & 0.8583 & 0.8932 & 0.0178 & 0.0157 & 0.0156 & 6.8218 \\
+HPDv2-Full (3539) & 0.9336 & 0.9299 & 0.9645 & 0.0629 & 0.0762 & 0.0671 & 3.5359 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Exp 1: optimisation geometry}
+\paragraph{1A.} Batch size and ordering for Prior-MSE TTA. 
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 1A: Prior-MSE TTA vs.\ batch size / ordering (SRCC vs.\ GT).}\label{tab:e1a}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Config & ZS & Teacher & GT@15 & GT@25 & Best & Best step \\
+\midrule
+AGIQA-20K (1320) [Shuffled-IID] & 0.7609 & 0.6675 & 0.6886 & 0.6667 & 0.7639 & 1 \\
+AGIQA-20K (1320) [Shuffled-IID] & 0.7609 & 0.6675 & 0.7257 & 0.6833 & 0.7668 & 3 \\
+AGIQA-20K (1320) [Shuffled-IID] & 0.7609 & 0.6675 & 0.7514 & 0.7121 & 0.7687 & 5 \\
+AGIQA-20K (1320) [Shuffled-IID] & 0.7609 & 0.6675 & 0.7630 & 0.7390 & 0.7684 & 10 \\
+AGIQA-20K (1320) [Shuffled-IID] & 0.7609 & 0.6675 & 0.7686 & 0.7599 & 0.7701 & 10 \\
+AGIQA-20K (1320) [Shuffled-IID] & 0.7609 & 0.6675 & 0.7687 & 0.7676 & 0.7687 & 15 \\
+AGIQA-20K (1320) [Shuffled-IID] & 0.7609 & 0.6675 & 0.7653 & 0.7641 & 0.7653 & 15 \\
+AGIQA-20K (1320) [Prompt-Coherent] & 0.7609 & 0.6675 & 0.7240 & 0.6828 & 0.7666 & 3 \\
+AGIQA-20K (1320) [Prompt-Coherent] & 0.7609 & 0.6675 & 0.7489 & 0.7084 & 0.7688 & 5 \\
+AGIQA-20K (1320) [Prompt-Coherent] & 0.7609 & 0.6675 & 0.7629 & 0.7388 & 0.7689 & 10 \\
+AGIQA-20K (1320) [Prompt-Coherent] & 0.7609 & 0.6675 & 0.7691 & 0.7606 & 0.7700 & 10 \\
+AGIQA-20K (1320) [Prompt-Coherent] & 0.7609 & 0.6675 & 0.7715 & 0.7701 & 0.7715 & 15 \\
+AGIQA-20K (1320) [Prompt-Coherent] & 0.7609 & 0.6675 & 0.7653 & 0.7641 & 0.7653 & 15 \\
+AGIQA-20K (1320) [Canonical-GenSorted] & 0.7609 & 0.6675 & 0.7123 & 0.6768 & 0.7641 & 3 \\
+AGIQA-20K (1320) [Canonical-GenSorted] & 0.7609 & 0.6675 & 0.7285 & 0.6923 & 0.7629 & 3 \\
+AGIQA-20K (1320) [Canonical-GenSorted] & 0.7609 & 0.6675 & 0.7371 & 0.7122 & 0.7609 & 1 \\
+AGIQA-20K (1320) [Canonical-GenSorted] & 0.7609 & 0.6675 & 0.7370 & 0.7270 & 0.7599 & 1 \\
+AGIQA-20K (1320) [Canonical-GenSorted] & 0.7609 & 0.6675 & 0.7316 & 0.7297 & 0.7589 & 1 \\
+AGIQA-20K (1320) [Canonical-GenSorted] & 0.7609 & 0.6675 & 0.7654 & 0.7641 & 0.7654 & 15 \\
+AGHI-QA (800) [Canonical] & 0.5253 & 0.5445 & 0.5750 & 0.5534 & 0.5750 & 15 \\
+AGHI-QA (800) [Canonical] & 0.5253 & 0.5445 & 0.5841 & 0.5842 & 0.5892 & 20 \\
+AGHI-QA (800) [Canonical] & 0.5253 & 0.5445 & 0.5738 & 0.5874 & 0.5874 & 25 \\
+AGHI-QA (800) [Canonical] & 0.5253 & 0.5445 & 0.5641 & 0.5853 & 0.5853 & 25 \\
+AGHI-QA (800) [Canonical] & 0.5253 & 0.5445 & 0.5583 & 0.5758 & 0.5758 & 25 \\
+AGHI-QA (800) [Canonical] & 0.5253 & 0.5445 & 0.5459 & 0.5519 & 0.5519 & 25 \\
+Q-Eval (800) [Canonical] & 0.3742 & 0.3336 & 0.3862 & 0.3508 & 0.3999 & 10 \\
+Q-Eval (800) [Canonical] & 0.3742 & 0.3336 & 0.4075 & 0.3654 & 0.4098 & 10 \\
+Q-Eval (800) [Canonical] & 0.3742 & 0.3336 & 0.4118 & 0.3895 & 0.4118 & 15 \\
+Q-Eval (800) [Canonical] & 0.3742 & 0.3336 & 0.4124 & 0.4024 & 0.4124 & 15 \\
+Q-Eval (800) [Canonical] & 0.3742 & 0.3336 & 0.4053 & 0.3964 & 0.4053 & 15 \\
+Q-Eval (800) [Canonical] & 0.3742 & 0.3336 & 0.3976 & 0.4005 & 0.4005 & 25 \\
+HPDv2 (800) [Shuffled-IID] & 0.7180 & 0.5993 & 0.7299 & 0.7029 & 0.7313 & 10 \\
+HPDv2 (800) [Shuffled-IID] & 0.7180 & 0.5993 & 0.7312 & 0.7206 & 0.7312 & 15 \\
+HPDv2 (800) [Shuffled-IID] & 0.7180 & 0.5993 & 0.7307 & 0.7276 & 0.7307 & 15 \\
+HPDv2 (800) [Shuffled-IID] & 0.7180 & 0.5993 & 0.7281 & 0.7263 & 0.7281 & 15 \\
+HPDv2 (800) [Shuffled-IID] & 0.7180 & 0.5993 & 0.7252 & 0.7221 & 0.7252 & 15 \\
+HPDv2 (800) [Shuffled-IID] & 0.7180 & 0.5993 & 0.7231 & 0.7182 & 0.7231 & 15 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{1B.} Which parameters to adapt. 
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 1B: unfreezing hierarchy (which parameters should TTA adapt?).}\label{tab:e1b}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrr}
+\toprule
+Dataset & Trainable set & \#params & GT@25 & Best & $\Delta$@25 vs ZS \\
+\midrule
+AGIQA-20K & 01\_Query\_Only (lr=1e-3) & 24576 & 0.7677 & 0.7687 & 0.0068 \\
+AGIQA-20K & 02\_LN\_Only (lr=1e-3) & 66048 & 0.7572 & 0.7632 & -0.0036 \\
+AGIQA-20K & 03\_Query\_plus\_LN (lr=1e-3) & 90624 & 0.7353 & 0.7641 & -0.0256 \\
+AGIQA-20K & 04\_MLP\_IQA\_Only (lr=1e-3) & 462081 & 0.7589 & 0.7589 & -0.0019 \\
+AGIQA-20K & 05\_MLP\_IQA\_Only (lr=1e-4) & 462081 & 0.7583 & 0.7600 & -0.0025 \\
+AGIQA-20K & 06\_Query\_plus\_MLP\_IQA (lr=1e-3) & 486657 & 0.7583 & 0.7583 & -0.0026 \\
+AGIQA-20K & 07\_Full\_QFormer\_plus\_MLP (lr=1e-4) & 186146817 & 0.6652 & 0.6755 & -0.0956 \\
+AGHI-QA & 01\_Query\_Only (lr=1e-3) & 24576 & 0.5757 & 0.5757 & 0.0504 \\
+AGHI-QA & 02\_LN\_Only (lr=1e-3) & 66048 & 0.5761 & 0.5761 & 0.0508 \\
+AGHI-QA & 03\_Query\_plus\_LN (lr=1e-3) & 90624 & 0.5905 & 0.5905 & 0.0652 \\
+AGHI-QA & 04\_MLP\_IQA\_Only (lr=1e-3) & 462081 & 0.5542 & 0.5549 & 0.0289 \\
+AGHI-QA & 05\_MLP\_IQA\_Only (lr=1e-4) & 462081 & 0.5171 & 0.5307 & -0.0082 \\
+AGHI-QA & 06\_Query\_plus\_MLP\_IQA (lr=1e-3) & 486657 & 0.5649 & 0.5649 & 0.0396 \\
+AGHI-QA & 07\_Full\_QFormer\_plus\_MLP (lr=1e-4) & 186146817 & 0.5722 & 0.5722 & 0.0468 \\
+Q-Eval & 01\_Query\_Only (lr=1e-3) & 24576 & 0.3966 & 0.4054 & 0.0224 \\
+Q-Eval & 02\_LN\_Only (lr=1e-3) & 66048 & 0.3896 & 0.3922 & 0.0154 \\
+Q-Eval & 03\_Query\_plus\_LN (lr=1e-3) & 90624 & 0.3985 & 0.4004 & 0.0244 \\
+Q-Eval & 04\_MLP\_IQA\_Only (lr=1e-3) & 462081 & 0.2829 & 0.3901 & -0.0913 \\
+Q-Eval & 05\_MLP\_IQA\_Only (lr=1e-4) & 462081 & 0.3166 & 0.3932 & -0.0576 \\
+Q-Eval & 06\_Query\_plus\_MLP\_IQA (lr=1e-3) & 486657 & 0.3206 & 0.3943 & -0.0536 \\
+Q-Eval & 07\_Full\_QFormer\_plus\_MLP (lr=1e-4) & 186146817 & 0.3448 & 0.4000 & -0.0294 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{1C.} Jacobian-subspace projection (SVD rank $k$). 
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 1C: SRCC vs.\ GT after projecting the one-shot update onto the top-$k$ right-singular modes of the Step-0 Jacobian.}\label{tab:e1c}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{rrrrr}
+\toprule
+$k$ & AGHI-QA  [Canonical] & AGIQA-20K  [Canonical-GenSorted] & AGIQA-20K  [Shuffled-IID] & Q-Eval  [Canonical] \\
+\midrule
+0.0000 & 0.5253 & 0.7609 & 0.7609 & 0.3742 \\
+4.0000 & 0.5378 & 0.6983 & 0.7475 & 0.3671 \\
+8.0000 & 0.5000 & 0.6995 & 0.7296 & 0.3607 \\
+12.0000 & 0.4909 & 0.6975 & 0.7224 & 0.3470 \\
+16.0000 & 0.5010 & 0.6996 & 0.7088 & 0.3624 \\
+24.0000 & 0.5219 & 0.6946 & 0.6896 & 0.3486 \\
+32.0000 & 0.5259 & 0.6857 & 0.6810 & 0.3417 \\
+48.0000 & 0.5333 & 0.6728 & 0.6665 & 0.3268 \\
+64.0000 & 0.5445 & 0.6675 & 0.6675 & 0.3336 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Exp 2: the teacher as a weak-to-strong signal}
+\paragraph{2A.} Static blending ceiling vs.\ TTA. 
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 2A: static oracle blending ceiling versus TTA.}\label{tab:e2a}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Dataset & ZS & $S_{\mathrm{hol}}$ & $y_{MG4}$ & $y_{\mathrm{pseudo}}$ & Static oracle & Prior-only best & Full4 pure best & Full4+$\beta$ best \\
+\midrule
+AGHI-QA & 0.5253 & 0.4672 & 0.4731 & 0.5445 & 0.5880 & 0.5851 & 0.5633 & 0.5850 \\
+AGIQA-20K & 0.7609 & 0.5590 & 0.6405 & 0.6675 & 0.7694 & 0.7591 & 0.7730 & 0.7785 \\
+Q-Eval & 0.3742 & 0.2496 & 0.3354 & 0.3336 & 0.4037 & 0.4155 & 0.4026 & 0.4141 \\
+HPDv2 & 0.7180 & 0.5783 & 0.4585 & 0.5993 & 0.7320 & 0.7328 & 0.7203 & 0.7314 \\
+HPDv2 & 0.7180 & 0.5783 & 0.4585 & 0.5993 & 0.7320 & 0.7323 & 0.7200 & 0.7314 \\
+Q-Eval-Full & 0.3546 & 0.2326 & 0.3227 & 0.3152 & 0.3759 & 0.3975 & 0.3739 & 0.3847 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{2B.} Counterfactual teachers (what part of $\yps$ is carrying the gain?). 
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 2B: counterfactual teachers $y_{\mathrm{cf}}$ (Only-PriorMSE, prompt-coherent, Pure SRCC @ step 20).}\label{tab:e2b}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+counterfactual & AGHI-QA (800) & AGIQA-20K (1320) & Q-Eval (800) \\
+\midrule
+C1\_Real\_y\_pseudo & 0.5774 & 0.7300 & 0.4140 \\
+C2\_Constant\_Global\_Mean & 0.5249 & 0.6205 & 0.3957 \\
+C3\_Batch\_Mean\_Only & 0.5283 & 0.7697 & 0.3984 \\
+C3b\_Batch\_Mean\_Plus\_MM\_Centered & 0.5503 & 0.6751 & 0.3912 \\
+C3c\_Batch\_Affine\_Plus\_MM\_ZScore & 0.5498 & 0.7153 & 0.3975 \\
+C4\_Within\_Batch\_ZScore\_Plus\_MM\_Affine & 0.5634 & 0.7812 & 0.4074 \\
+C5\_Shuffled\_Within\_Batch & 0.5229 & 0.7630 & 0.3987 \\
+C6\_Synth\_Noisy\_GT\_IID\_MatchedSRCC & 0.5932 & 0.7524 & 0.4485 \\
+C6b\_Synth\_Noisy\_GT\_FeatCorr\_MatchedSRCC & 0.5620 & 0.7370 & 0.4164 \\
+ZS (no TTA) & 0.5253 & 0.7609 & 0.3742 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{2C.} Error orthogonality. 
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 2C: weak-to-strong orthogonality test (Proposition~\ref{prop:wts}); excess $>0$ $\Rightarrow$ the teacher carries information the student lacks.}\label{tab:e2c}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Dataset & $\rho_X$ (student) & $\rho_Y$ (teacher) & $r_{XY}$ & $r_{XY}\rho_X$ & $\rho_Y-r_{XY}\rho_X$ & $\sigma_{ps}/\sigma_{MM}$ & $\alpha^\star_z$ \\
+\midrule
+AGHI-QA & 0.5253 & 0.5445 & 0.6177 & 0.3245 & 0.2200 & 0.6228 & 0.5716 \\
+AGIQA-20K & 0.7609 & 0.6675 & 0.7768 & 0.5910 & 0.0765 & 0.6577 & 0.3147 \\
+Q-Eval & 0.3742 & 0.3336 & 0.5629 & 0.2106 & 0.1229 & 0.6034 & 0.3547 \\
+HPDv2 & 0.7180 & 0.5993 & 0.7036 & 0.5052 & 0.0941 & 0.6742 & 0.2850 \\
+Q-Eval-Full & 0.3546 & 0.3152 & 0.6035 & 0.2140 & 0.1012 & 0.6309 & 0.3609 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Exp 3: where in the network should adaptation act?}
+\paragraph{3A.} Pre- vs.\ post-Q-Former adapters. 
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 3A: pre-QFormer (query) vs.\ post-QFormer (readout) adapters.}\label{tab:e3a}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllrrrrr}
+\toprule
+Dataset & Loss & Adapter & \#par & ZS & Pure@20 & Pure@25 & $\Delta$@25 \\
+\midrule
+AGHI-QA & Prior & 01\_PostQF\_Shift\_768\_lr1e-3 & 768 & 0.5253 & 0.5257 & 0.5259 & 0.0006 \\
+AGHI-QA & Prior & 02\_PostQF\_TokenDelta\_32x768\_lr1e-3 & 24576 & 0.5253 & 0.5258 & 0.5259 & 0.0006 \\
+AGHI-QA & Prior & 02b\_PostQF\_TokenDelta\_32x768\_lr5e-3 & 24576 & 0.5253 & 0.5284 & 0.5295 & 0.0042 \\
+AGHI-QA & Prior & 03\_PostQF\_LinearRank16\_768x768\_lr1e-3 & 24576 & 0.5253 & 0.5168 & 0.5108 & -0.0145 \\
+AGHI-QA & Prior & 03b\_PostQF\_LinearRank16\_768x768\_lr5e-3 & 24576 & 0.5253 & 0.5288 & 0.5350 & 0.0097 \\
+AGHI-QA & Prior & 04\_PreQF\_FrozenCrossAttnMap\_32x768\_lr1e-3 & 24576 & 0.5253 & 0.5631 & 0.5695 & 0.0442 \\
+AGHI-QA & Prior & 05\_PreQF\_Query\_Only\_LiveXAttn\_32x768\_lr1e-3 & 24576 & 0.5253 & 0.5682 & 0.5759 & 0.0506 \\
+AGHI-QA & Full4 & 01\_PostQF\_Shift\_768\_lr1e-3 & 768 & 0.5253 & 0.5255 & 0.5255 & 0.0002 \\
+AGHI-QA & Full4 & 02\_PostQF\_TokenDelta\_32x768\_lr1e-3 & 24576 & 0.5253 & 0.5254 & 0.5254 & 0.0001 \\
+AGHI-QA & Full4 & 02b\_PostQF\_TokenDelta\_32x768\_lr5e-3 & 24576 & 0.5253 & 0.5260 & 0.5260 & 0.0007 \\
+AGHI-QA & Full4 & 03\_PostQF\_LinearRank16\_768x768\_lr1e-3 & 24576 & 0.5253 & 0.5317 & 0.5293 & 0.0040 \\
+AGHI-QA & Full4 & 03b\_PostQF\_LinearRank16\_768x768\_lr5e-3 & 24576 & 0.5253 & 0.5059 & 0.4869 & -0.0384 \\
+AGHI-QA & Full4 & 04\_PreQF\_FrozenCrossAttnMap\_32x768\_lr1e-3 & 24576 & 0.5253 & 0.5474 & 0.5519 & 0.0266 \\
+AGHI-QA & Full4 & 05\_PreQF\_Query\_Only\_LiveXAttn\_32x768\_lr1e-3 & 24576 & 0.5253 & 0.5532 & 0.5579 & 0.0326 \\
+AGIQA-20K & Prior & 01\_PostQF\_Shift\_768\_lr1e-3 & 768 & 0.7609 & 0.7390 & 0.7342 & -0.0266 \\
+AGIQA-20K & Prior & 02\_PostQF\_TokenDelta\_32x768\_lr1e-3 & 24576 & 0.7609 & 0.7392 & 0.7345 & -0.0264 \\
+AGIQA-20K & Prior & 02b\_PostQF\_TokenDelta\_32x768\_lr5e-3 & 24576 & 0.7609 & 0.6873 & 0.6971 & -0.0637 \\
+AGIQA-20K & Prior & 03\_PostQF\_LinearRank16\_768x768\_lr1e-3 & 24576 & 0.7609 & 0.7738 & 0.7887 & 0.0278 \\
+AGIQA-20K & Prior & 03b\_PostQF\_LinearRank16\_768x768\_lr5e-3 & 24576 & 0.7609 & 0.7697 & 0.7842 & 0.0233 \\
+AGIQA-20K & Prior & 04\_PreQF\_FrozenCrossAttnMap\_32x768\_lr1e-3 & 24576 & 0.7609 & 0.7165 & 0.7217 & -0.0392 \\
+AGIQA-20K & Prior & 05\_PreQF\_Query\_Only\_LiveXAttn\_32x768\_lr1e-3 & 24576 & 0.7609 & 0.7274 & 0.7296 & -0.0312 \\
+AGIQA-20K & Full4 & 01\_PostQF\_Shift\_768\_lr1e-3 & 768 & 0.7609 & 0.7586 & 0.7579 & -0.0029 \\
+AGIQA-20K & Full4 & 02\_PostQF\_TokenDelta\_32x768\_lr1e-3 & 24576 & 0.7609 & 0.7587 & 0.7581 & -0.0027 \\
+AGIQA-20K & Full4 & 02b\_PostQF\_TokenDelta\_32x768\_lr5e-3 & 24576 & 0.7609 & 0.7494 & 0.7461 & -0.0148 \\
+AGIQA-20K & Full4 & 03\_PostQF\_LinearRank16\_768x768\_lr1e-3 & 24576 & 0.7609 & 0.5293 & 0.6169 & -0.1439 \\
+AGIQA-20K & Full4 & 03b\_PostQF\_LinearRank16\_768x768\_lr5e-3 & 24576 & 0.7609 & 0.7890 & 0.8013 & 0.0404 \\
+AGIQA-20K & Full4 & 04\_PreQF\_FrozenCrossAttnMap\_32x768\_lr1e-3 & 24576 & 0.7609 & 0.7619 & 0.7606 & -0.0002 \\
+AGIQA-20K & Full4 & 05\_PreQF\_Query\_Only\_LiveXAttn\_32x768\_lr1e-3 & 24576 & 0.7609 & 0.7715 & 0.7730 & 0.0122 \\
+Q-Eval & Prior & 01\_PostQF\_Shift\_768\_lr1e-3 & 768 & 0.3742 & 0.3761 & 0.3763 & 0.0022 \\
+Q-Eval & Prior & 02\_PostQF\_TokenDelta\_32x768\_lr1e-3 & 24576 & 0.3742 & 0.3759 & 0.3763 & 0.0021 \\
+Q-Eval & Prior & 02b\_PostQF\_TokenDelta\_32x768\_lr5e-3 & 24576 & 0.3742 & 0.3699 & 0.3633 & -0.0109 \\
+Q-Eval & Prior & 03\_PostQF\_LinearRank16\_768x768\_lr1e-3 & 24576 & 0.3742 & 0.4024 & 0.3799 & 0.0057 \\
+Q-Eval & Prior & 03b\_PostQF\_LinearRank16\_768x768\_lr5e-3 & 24576 & 0.3742 & 0.3637 & 0.3864 & 0.0122 \\
+Q-Eval & Prior & 04\_PreQF\_FrozenCrossAttnMap\_32x768\_lr1e-3 & 24576 & 0.3742 & 0.3971 & 0.3915 & 0.0173 \\
+Q-Eval & Prior & 05\_PreQF\_Query\_Only\_LiveXAttn\_32x768\_lr1e-3 & 24576 & 0.3742 & 0.4041 & 0.3964 & 0.0223 \\
+Q-Eval & Full4 & 01\_PostQF\_Shift\_768\_lr1e-3 & 768 & 0.3742 & 0.3746 & 0.3747 & 0.0005 \\
+Q-Eval & Full4 & 02\_PostQF\_TokenDelta\_32x768\_lr1e-3 & 24576 & 0.3742 & 0.3747 & 0.3748 & 0.0007 \\
+Q-Eval & Full4 & 02b\_PostQF\_TokenDelta\_32x768\_lr5e-3 & 24576 & 0.3742 & 0.3752 & 0.3751 & 0.0009 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 3A: pre-QFormer (query) vs.\ post-QFormer (readout) adapters. (continued)}\label{tab:e3a-c1}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllrrrrr}
+\toprule
+Dataset & Loss & Adapter & \#par & ZS & Pure@20 & Pure@25 & $\Delta$@25 \\
+\midrule
+Q-Eval & Full4 & 03\_PostQF\_LinearRank16\_768x768\_lr1e-3 & 24576 & 0.3742 & 0.3236 & 0.3476 & -0.0266 \\
+Q-Eval & Full4 & 03b\_PostQF\_LinearRank16\_768x768\_lr5e-3 & 24576 & 0.3742 & 0.3307 & 0.3940 & 0.0198 \\
+Q-Eval & Full4 & 04\_PreQF\_FrozenCrossAttnMap\_32x768\_lr1e-3 & 24576 & 0.3742 & 0.3969 & 0.3975 & 0.0234 \\
+Q-Eval & Full4 & 05\_PreQF\_Query\_Only\_LiveXAttn\_32x768\_lr1e-3 & 24576 & 0.3742 & 0.4017 & 0.4037 & 0.0295 \\
+Q-Eval-Sub & Prior & 01\_PostQF\_Shift\_768\_lr1e-3 & 768 & 0.3972 & 0.3980 & 0.3981 & 0.0008 \\
+Q-Eval-Sub & Prior & 02\_PostQF\_TokenDelta\_32x768\_lr1e-3 & 24576 & 0.3972 & 0.3980 & 0.3981 & 0.0008 \\
+Q-Eval-Sub & Prior & 02b\_PostQF\_TokenDelta\_32x768\_lr5e-3 & 24576 & 0.3972 & 0.4000 & 0.4002 & 0.0029 \\
+Q-Eval-Sub & Prior & 03\_PostQF\_LinearRank16\_768x768\_lr1e-3 & 24576 & 0.3972 & 0.4099 & 0.4179 & 0.0207 \\
+Q-Eval-Sub & Prior & 03b\_PostQF\_LinearRank16\_768x768\_lr5e-3 & 24576 & 0.3972 & 0.4042 & 0.4012 & 0.0040 \\
+Q-Eval-Sub & Prior & 04\_PreQF\_FrozenCrossAttnMap\_32x768\_lr1e-3 & 24576 & 0.3972 & 0.4386 & 0.4404 & 0.0432 \\
+Q-Eval-Sub & Prior & 05\_PreQF\_Query\_Only\_LiveXAttn\_32x768\_lr1e-3 & 24576 & 0.3972 & 0.4453 & 0.4454 & 0.0482 \\
+Q-Eval-Sub & Full4 & 01\_PostQF\_Shift\_768\_lr1e-3 & 768 & 0.3972 & 0.3975 & 0.3975 & 0.0003 \\
+Q-Eval-Sub & Full4 & 02\_PostQF\_TokenDelta\_32x768\_lr1e-3 & 24576 & 0.3972 & 0.3976 & 0.3976 & 0.0004 \\
+Q-Eval-Sub & Full4 & 02b\_PostQF\_TokenDelta\_32x768\_lr5e-3 & 24576 & 0.3972 & 0.3976 & 0.3977 & 0.0005 \\
+Q-Eval-Sub & Full4 & 03\_PostQF\_LinearRank16\_768x768\_lr1e-3 & 24576 & 0.3972 & 0.3978 & 0.3996 & 0.0023 \\
+Q-Eval-Sub & Full4 & 03b\_PostQF\_LinearRank16\_768x768\_lr5e-3 & 24576 & 0.3972 & 0.4029 & 0.3905 & -0.0067 \\
+Q-Eval-Sub & Full4 & 04\_PreQF\_FrozenCrossAttnMap\_32x768\_lr1e-3 & 24576 & 0.3972 & 0.4197 & 0.4236 & 0.0263 \\
+Q-Eval-Sub & Full4 & 05\_PreQF\_Query\_Only\_LiveXAttn\_32x768\_lr1e-3 & 24576 & 0.3972 & 0.4280 & 0.4392 & 0.0419 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{3B.} Linear-probe information gain. 
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 3B: ridge linear probes of GT MOS on frozen Q-Former pooled features vs.\ the scalar \texttt{MLP\_IQA} head (probes use ground-truth labels and are diagnostic only, not deployable).}\label{tab:e3b}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Dataset & Loss & ZS MLP & Teacher & Probe $h^{(0)}$ (KFold) & Probe $h^{(20)}$ (KFold) & Probe LN$(h^{(0)})$ (group) & Probe $[h^{(0)},\Delta h]$ (group) \\
+\midrule
+AGHI-QA & Prior & 0.5253 & 0.5445 & 0.7593 & 0.7521 & 0.7664 & 0.7541 \\
+AGHI-QA & Full4 & 0.5253 & 0.5445 & 0.7593 & 0.7525 & 0.7664 & 0.7518 \\
+AGIQA-20K & Prior & 0.7609 & 0.6675 & 0.8337 & 0.8323 & 0.8336 & 0.8494 \\
+AGIQA-20K & Full4 & 0.7609 & 0.6675 & 0.8337 & 0.8424 & 0.8336 & 0.8517 \\
+Q-Eval & Prior & 0.3742 & 0.3336 & 0.6183 & 0.6234 & 0.5375 & 0.5200 \\
+Q-Eval & Full4 & 0.3742 & 0.3336 & 0.6183 & 0.6188 & 0.5375 & 0.5475 \\
+Q-Eval-Sub & Prior & 0.3972 & 0.3378 & 0.6192 & 0.6308 & 0.6263 & 0.6348 \\
+Q-Eval-Sub & Full4 & 0.3972 & 0.3378 & 0.6192 & 0.6205 & 0.6263 & 0.6250 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Exp 4: gradient and target audits}
+\paragraph{4A.} Oracle gradient cosines. 
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 4A: Step-0 oracle gradient cosines (cosine of each loss gradient wrt.\ $Q$ with the ground-truth-MOS gradient) and the Step-0 Layer-10 AE-50 residual used as an OOD certificate.}\label{tab:e4a}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Dataset & Traj. & cos(Prior,GT) & cos(Desc10,GT) & cos(ITC,GT) & cos(Cos128,GT) & cos(Prior,Desc10) & $\mathcal{L}_{\mathrm{Desc}}^{(10)}(Q_0)$ \\
+\midrule
+EvalMI-Val & PromptCoherent-Only-PriorMSE & 0.2234 & -0.0047 & -0.0188 & 0.0632 & 0.0142 & 0.0260 \\
+EvalMI-Val & PromptCoherent-Full-4Loss & 0.2234 & -0.0047 & -0.0188 & 0.0632 & 0.0142 & 0.0260 \\
+AGIQA-20K & PromptCoherent-Only-PriorMSE & -0.0478 & -0.0524 & -0.0316 & -0.0428 & -0.0592 & 0.2378 \\
+AGIQA-20K & PromptCoherent-Full-4Loss & -0.0478 & -0.0524 & -0.0316 & -0.0428 & -0.0592 & 0.2378 \\
+AGIQA-20K & RandomBS64-Only-PriorMSE & -0.1143 & -0.0520 & -0.0166 & -0.1914 & -0.0475 & 0.2378 \\
+Q-Eval & PromptCoherent-Only-PriorMSE & 0.2805 & 0.0053 & -0.0427 & 0.1189 & 0.0260 & 0.1820 \\
+Q-Eval & PromptCoherent-Full-4Loss & 0.2805 & 0.0053 & -0.0427 & 0.1189 & 0.0260 & 0.1820 \\
+AGHI-QA & PromptCoherent-Only-PriorMSE & 0.6069 & 0.0648 & -0.1932 & 0.5588 & 0.0587 & 0.1904 \\
+AGHI-QA & PromptCoherent-Full-4Loss & 0.6069 & 0.0648 & -0.1932 & 0.5588 & 0.0587 & 0.1904 \\
+HPDv2 & PromptCoherent-Only-PriorMSE & 0.7103 & 0.0658 & -0.2292 & 0.5819 & 0.0799 & 0.0939 \\
+HPDv2 & PromptCoherent-Full-4Loss & 0.7103 & 0.0658 & -0.2292 & 0.5819 & 0.0799 & 0.0939 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{4B.} Batching interaction. 
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 4B: batching regime $\times$ loss interaction (step 20).}\label{tab:e4b}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllrrr}
+\toprule
+Dataset & Batch regime & Loss & uniq. prompt ratio & Pure@20 & Blend@20 \\
+\midrule
+AGIQA-20K & PromptCoherent\_BS64 & 07\_Only\_PriorMSE & 0.9939 & 0.7311 & 0.7363 \\
+AGIQA-20K & PromptCoherent\_BS64 & 01\_LOO\_NoDesc10 & 0.9939 & 0.7622 & 0.7684 \\
+AGIQA-20K & PromptCoherent\_BS64 & 00\_Full\_4Loss & 0.9939 & 0.7720 & 0.7777 \\
+AGIQA-20K & RandomShuffled\_BS64 & 07\_Only\_PriorMSE & 0.9992 & 0.7686 & 0.7656 \\
+AGIQA-20K & RandomShuffled\_BS64 & 01\_LOO\_NoDesc10 & 0.9992 & 0.7619 & 0.7685 \\
+AGIQA-20K & RandomShuffled\_BS64 & 00\_Full\_4Loss & 0.9992 & 0.7691 & 0.7757 \\
+AGIQA-20K & Sequential\_BS64 & 07\_Only\_PriorMSE & 0.9992 & 0.7283 & 0.7339 \\
+AGIQA-20K & Sequential\_BS64 & 00\_Full\_4Loss & 0.9992 & 0.7717 & 0.7773 \\
+AGIQA-20K & RandomShuffled\_BS16 & 07\_Only\_PriorMSE & 1.0000 & 0.7529 & 0.7432 \\
+AGIQA-20K & RandomShuffled\_BS16 & 00\_Full\_4Loss & 1.0000 & 0.7691 & 0.7735 \\
+Q-Eval & PromptCoherent\_BS64 & 07\_Only\_PriorMSE & 0.7538 & 0.4163 & 0.4195 \\
+Q-Eval & PromptCoherent\_BS64 & 01\_LOO\_NoDesc10 & 0.7538 & 0.3919 & 0.4060 \\
+Q-Eval & PromptCoherent\_BS64 & 00\_Full\_4Loss & 0.7538 & 0.3982 & 0.4105 \\
+Q-Eval & RandomShuffled\_BS64 & 07\_Only\_PriorMSE & 0.9700 & 0.4099 & 0.4186 \\
+Q-Eval & RandomShuffled\_BS64 & 01\_LOO\_NoDesc10 & 0.9700 & 0.3875 & 0.4021 \\
+Q-Eval & RandomShuffled\_BS64 & 00\_Full\_4Loss & 0.9700 & 0.3965 & 0.4101 \\
+Q-Eval & Sequential\_BS64 & 07\_Only\_PriorMSE & 0.9738 & 0.4066 & 0.4118 \\
+Q-Eval & Sequential\_BS64 & 00\_Full\_4Loss & 0.9738 & 0.4019 & 0.4139 \\
+Q-Eval & RandomShuffled\_BS16 & 07\_Only\_PriorMSE & 0.9875 & 0.4033 & 0.4016 \\
+Q-Eval & RandomShuffled\_BS16 & 00\_Full\_4Loss & 0.9875 & 0.3921 & 0.4050 \\
+AGHI-QA & PromptCoherent\_BS64 & 07\_Only\_PriorMSE & 0.1000 & 0.5796 & 0.5949 \\
+AGHI-QA & PromptCoherent\_BS64 & 01\_LOO\_NoDesc10 & 0.1000 & 0.5506 & 0.5754 \\
+AGHI-QA & PromptCoherent\_BS64 & 00\_Full\_4Loss & 0.1000 & 0.5575 & 0.5800 \\
+AGHI-QA & RandomShuffled\_BS64 & 07\_Only\_PriorMSE & 0.7063 & 0.5671 & 0.5870 \\
+AGHI-QA & RandomShuffled\_BS64 & 01\_LOO\_NoDesc10 & 0.7063 & 0.5544 & 0.5792 \\
+AGHI-QA & RandomShuffled\_BS64 & 00\_Full\_4Loss & 0.7063 & 0.5535 & 0.5768 \\
+AGHI-QA & Sequential\_BS64 & 07\_Only\_PriorMSE & 0.2150 & 0.5713 & 0.5899 \\
+AGHI-QA & Sequential\_BS64 & 00\_Full\_4Loss & 0.2150 & 0.5532 & 0.5769 \\
+AGHI-QA & RandomShuffled\_BS16 & 07\_Only\_PriorMSE & 0.9100 & 0.5881 & 0.5935 \\
+AGHI-QA & RandomShuffled\_BS16 & 00\_Full\_4Loss & 0.9100 & 0.5577 & 0.5779 \\
+HPDv2 & PromptCoherent\_BS64 & 07\_Only\_PriorMSE & 0.1138 & 0.7306 & 0.7359 \\
+HPDv2 & PromptCoherent\_BS64 & 01\_LOO\_NoDesc10 & 0.1138 & 0.6956 & 0.7094 \\
+HPDv2 & PromptCoherent\_BS64 & 00\_Full\_4Loss & 0.1138 & 0.7138 & 0.7239 \\
+HPDv2 & RandomShuffled\_BS64 & 07\_Only\_PriorMSE & 0.7375 & 0.7269 & 0.7351 \\
+HPDv2 & RandomShuffled\_BS64 & 01\_LOO\_NoDesc10 & 0.7375 & 0.6945 & 0.7114 \\
+HPDv2 & RandomShuffled\_BS64 & 00\_Full\_4Loss & 0.7375 & 0.7126 & 0.7242 \\
+HPDv2 & Sequential\_BS64 & 07\_Only\_PriorMSE & 0.1288 & 0.7319 & 0.7367 \\
+HPDv2 & Sequential\_BS64 & 00\_Full\_4Loss & 0.1288 & 0.7137 & 0.7236 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 4B: batching regime $\times$ loss interaction (step 20). (continued)}\label{tab:e4b-c1}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllrrr}
+\toprule
+Dataset & Batch regime & Loss & uniq. prompt ratio & Pure@20 & Blend@20 \\
+\midrule
+HPDv2 & RandomShuffled\_BS16 & 07\_Only\_PriorMSE & 0.9287 & 0.7295 & 0.7314 \\
+HPDv2 & RandomShuffled\_BS16 & 00\_Full\_4Loss & 0.9287 & 0.7180 & 0.7258 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{4C.} Decomposing the in-loop teacher. 
+\begin{table}[htbp]\centering
+\small
+\caption{Exp 4C: decomposition of $y_{\mathrm{pseudo}}$ used as the in-loop TTA target (Only-PriorMSE, prompt-coherent, step 20).}\label{tab:e4c}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrrr}
+\toprule
+In-loop target & AGHI-QA Pure@20 & AGIQA-20K Pure@20 & HPDv2 Pure@20 & Q-Eval Pure@20 & AGHI-QA target SRCC & AGIQA-20K target SRCC & HPDv2 target SRCC & Q-Eval target SRCC \\
+\midrule
+T1\_Only\_S\_holistic & 0.5755 & 0.7505 & 0.7495 & 0.4102 & 0.4672 & 0.5590 & 0.5783 & 0.2496 \\
+T2\_Only\_y\_MG4\_092Ret\_008Cos & 0.5593 & 0.6899 & 0.7209 & 0.4107 & 0.4731 & 0.6405 & 0.4585 & 0.3354 \\
+T3\_Only\_y\_ret\_AE50\_Pure & 0.5570 & 0.6595 & 0.7213 & 0.4087 & 0.2730 & 0.4629 & 0.3476 & 0.2468 \\
+T4\_Only\_y\_cos\_128D & 0.5194 & 0.7855 & 0.6832 & 0.3437 & 0.5226 & 0.7514 & 0.5813 & 0.3700 \\
+T5\_Locked\_y\_pseudo\_50\_50 & 0.5796 & 0.7311 & 0.7306 & 0.4163 & 0.5444 & 0.6675 & 0.5993 & 0.3336 \\
+T6\_HistAnchored\_80ZS\_20yPseudo & 0.5468 & 0.7684 & 0.7299 & 0.3881 & 0.5492 & 0.7679 & 0.7295 & 0.3885 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Locked 5-seed leave-one-out ablation}
+
+\begin{table}[htbp]\centering
+\small
+\caption{Locked 5-seed full-test results (step 20), \emph{blended} readout $\beta=0.25$. SRCC for IQA sets; PairAcc for HPDv2.}\label{tab:locked_blend}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Variant & AGHI-QA & AGIQA-20K & AGIQA-3K & AGIQA-3K-Test (529) & HPDv2-Full & Q-Eval-Full \\
+\midrule
+ZS (no TTA) & 0.5245 & 0.7595 & 0.8291 & 0.8287 & 77.3489 & 0.3530 \\
+00\_Full\_4Loss & 0.5809 & 0.7748 & 0.8419 & 0.8388 & 77.0356 & 0.3830 \\
+01\_LOO\_NoDesc10 & 0.5791 & 0.7638 & 0.8406 & 0.8383 & 76.9579 & 0.3760 \\
+02\_LOO\_NoITC & 0.5849 & 0.7725 & 0.8401 & 0.8367 & 76.9217 & 0.3856 \\
+03\_LOO\_NoPriorMSE & 0.5779 & 0.7750 & 0.8422 & 0.8397 & 76.9424 & 0.3796 \\
+04\_LOO\_NoCos128 & 0.5767 & 0.7746 & 0.8429 & 0.8410 & 77.0045 & 0.3751 \\
+05\_Only\_Desc10 & 0.5711 & 0.7726 & 0.8423 & 0.8405 & 76.7715 & 0.3766 \\
+06\_Only\_ITC & 0.5763 & 0.7663 & 0.8422 & 0.8408 & 76.6032 & 0.3529 \\
+07\_Only\_PriorMSE & 0.5889 & 0.7531 & 0.8396 & 0.8373 & 76.6136 & 0.3925 \\
+08\_Only\_Cos128 & 0.5810 & 0.7461 & 0.8364 & 0.8342 & 77.1003 & 0.3970 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\begin{table}[htbp]\centering
+\small
+\caption{Locked 5-seed full-test results (step 20), \emph{pure} $\hat y_{\mathrm{MM}}$ (no blend).}\label{tab:locked_pure}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Variant & AGHI-QA & AGIQA-20K & AGIQA-3K & AGIQA-3K-Test (529) & HPDv2-Full & Q-Eval-Full \\
+\midrule
+ZS (no TTA) & 0.5245 & 0.7595 & 0.8291 & 0.8287 & 77.3489 & 0.3530 \\
+00\_Full\_4Loss & 0.5587 & 0.7686 & 0.8308 & 0.8280 & 77.5094 & 0.3717 \\
+01\_LOO\_NoDesc10 & 0.5545 & 0.7563 & 0.8291 & 0.8269 & 77.5016 & 0.3625 \\
+02\_LOO\_NoITC & 0.5617 & 0.7661 & 0.8286 & 0.8261 & 77.4576 & 0.3731 \\
+03\_LOO\_NoPriorMSE & 0.5549 & 0.7684 & 0.8311 & 0.8290 & 77.4136 & 0.3674 \\
+04\_LOO\_NoCos128 & 0.5536 & 0.7680 & 0.8318 & 0.8301 & 77.4058 & 0.3630 \\
+05\_Only\_Desc10 & 0.5472 & 0.7654 & 0.8307 & 0.8298 & 77.3981 & 0.3645 \\
+06\_Only\_ITC & 0.5516 & 0.7582 & 0.8308 & 0.8300 & 77.1184 & 0.3356 \\
+07\_Only\_PriorMSE & 0.5761 & 0.7582 & 0.8294 & 0.8279 & 77.1676 & 0.3949 \\
+08\_Only\_Cos128 & 0.5545 & 0.7362 & 0.8236 & 0.8223 & 77.7786 & 0.3859 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\section{Dynamic per-step \texttt{CleanMetaNet} Recalculation}\label{sec:dyn}
+\paragraph{Question.} In the locked protocol the gate weights $w^{(0)}$ and prior $\yps^{(0)}$ are frozen at Step~0. As $Q$ updates,
+the visual representation $v_{qf}^{(s)}=\mathrm{norm}(\mathrm{mean}(Q^{(s)}))$ changes, so one can recompute $w^{(s)}=w(v^{(s)}_{qf})$, $y_{\cos}^{(s)}$, and
+$\yps^{(s)}$ every step (equation~\eqref{eq:teacher} with live inputs). Variants: V0 static; V1 live (detached) for both $w$ and $y_i$; V2 live $y_i$ only;
+V3 live $w_i$ only; V4 live and differentiable through $Q$; V5 EMA-smoothed live.
+\paragraph{Result (all 7 splits $\times$ both loss modes complete; single seed).}
+Under the locked Full-4Loss objective, every live variant V1--V5 stays within $|\Delta|\le0.0011$ Pure SRCC@25 of the static V0 on every split --- the same order as the 5-seed standard deviation of the locked study (about $10^{-3}$ on AGIQA-3K), so no effect is distinguishable from noise.
+Under Prior-only loss the picture is mixed and small: live recalculation \emph{hurts} AGIQA-20K (prompt-coherent: $-0.0115$ to $-0.0141$; random batches: $-0.0003$ to $-0.0012$), is slightly negative on EvalMI-Val and AGIQA-3K ($-0.0010$ to $-0.0024$), and slightly positive on AGHI-QA ($+0.0016$ to $+0.0028$) and Q-Eval ($+0.0020$ to $+0.0026$).
+These last gains are single-seed and of the size of seed noise; they should not be read as a real improvement without repetition.
+The live teacher's own SRCC against ground truth drifts in both directions (e.g.\ $-0.030$ on prompt-coherent AGIQA-20K under Prior-only, $+0.012$ on Q-Eval under Full4), consistent with, but not proof of, a student--teacher confirmation loop.
+The effect is structurally small because \texttt{CleanMetaNet}'s prior head consumes the four retrieval scores $y^{\mathrm{ret}}_k$, which depend only on VLM text and the static gallery, and the gate weights barely move (the Defects weight $w_{\mathrm{def}}$ stays in $[0.2425,0.2456]$ at both step 0 and step 25 on every split).
+\emph{Conclusion: live recalculation gives no reliable benefit; the static Step-0 teacher (V0) is simpler and equally good.}
+
+\begin{table}[htbp]\centering
+\small
+\caption{Dynamic-MetaNet effect size: spread of live variants V1--V5 around the static baseline V0 (Pure SRCC @ step 25).}\label{tab:dynsum}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrr}
+\toprule
+Split & Loss & V0 Pure@25 & max$_{V1..V5}$ Pure@25 & min$_{V1..V5}$ Pure@25 & max $|\Delta|$ vs V0 & mean $\Delta$LiveYP(V1) \\
+\midrule
+EvalMI-Val 800 & Full-4Loss & 0.8647 & 0.8647 & 0.8645 & 0.0002 & -0.0057 \\
+EvalMI-Val 800 & Only-PriorMSE & 0.8711 & 0.8701 & 0.8687 & 0.0024 & -0.0140 \\
+AGIQA-3K 800 & Full-4Loss & 0.8290 & 0.8295 & 0.8291 & 0.0004 & 0.0029 \\
+AGIQA-3K 800 & Only-PriorMSE & 0.8313 & 0.8308 & 0.8302 & 0.0011 & -0.0011 \\
+AGIQA-20K 1320 & Full-4Loss & 0.7732 & 0.7736 & 0.7732 & 0.0004 & -0.0040 \\
+AGIQA-20K 1320 & Only-PriorMSE & 0.7321 & 0.7206 & 0.7180 & 0.0141 & -0.0299 \\
+AGIQA-20K 1320 [RandomBS64] & Full-4Loss & 0.7706 & 0.7707 & 0.7704 & 0.0002 & -0.0028 \\
+AGIQA-20K 1320 [RandomBS64] & Only-PriorMSE & 0.7667 & 0.7664 & 0.7656 & 0.0012 & -0.0224 \\
+HPDv2 800 & Full-4Loss & 0.7085 & 0.7086 & 0.7074 & 0.0011 & 0.0037 \\
+HPDv2 800 & Only-PriorMSE & 0.7262 & 0.7257 & 0.7254 & 0.0008 & 0.0103 \\
+AGHI-QA 800 & Full-4Loss & 0.5631 & 0.5633 & 0.5631 & 0.0002 & 0.0078 \\
+AGHI-QA 800 & Only-PriorMSE & 0.5876 & 0.5904 & 0.5892 & 0.0028 & -0.0032 \\
+Q-Eval 800 & Full-4Loss & 0.4021 & 0.4029 & 0.4021 & 0.0008 & 0.0123 \\
+Q-Eval 800 & Only-PriorMSE & 0.4167 & 0.4193 & 0.4187 & 0.0026 & 0.0009 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\begin{table}[htbp]\centering
+\small
+\caption{Dynamic per-step \texttt{CleanMetaNet} recalculation (V0 static; V1 live detached both; V2 live $y_i$ only; V3 live $w_i$ only; V4 live differentiable; V5 EMA-smoothed live).}\label{tab:dyn}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllrrrrrr}
+\toprule
+Split & Loss & Var & Pure@20 & Pure@25 & BlendLive@25 & BlendStatic@25 & $\Delta$LiveYP & Gate $L_1$ \\
+\midrule
+EvalMI-Val & Full & V0 & 0.8703 & 0.8647 & 0.8647 & 0.8647 & -0.0055 & 0.0113 \\
+EvalMI-Val & Full & V1 & 0.8701 & 0.8645 & 0.8645 & 0.8645 & -0.0057 & 0.0114 \\
+EvalMI-Val & Full & V2 & 0.8702 & 0.8645 & 0.8645 & 0.8645 & -0.0057 & 0.0114 \\
+EvalMI-Val & Full & V3 & 0.8703 & 0.8647 & 0.8647 & 0.8647 & -0.0057 & 0.0113 \\
+EvalMI-Val & Full & V4 & 0.8704 & 0.8645 & 0.8645 & 0.8645 & -0.0054 & 0.0113 \\
+EvalMI-Val & Full & V5 & 0.8700 & 0.8645 & 0.8645 & 0.8645 & -0.0057 & 0.0114 \\
+EvalMI-Val & Only-Prior & V0 & 0.8745 & 0.8711 & 0.8711 & 0.8711 & -0.0135 & 0.0222 \\
+EvalMI-Val & Only-Prior & V1 & 0.8736 & 0.8687 & 0.8687 & 0.8687 & -0.0140 & 0.0228 \\
+EvalMI-Val & Only-Prior & V4 & 0.8743 & 0.8701 & 0.8701 & 0.8701 & -0.0131 & 0.0227 \\
+EvalMI-Val & Only-Prior & V5 & 0.8735 & 0.8691 & 0.8691 & 0.8691 & -0.0140 & 0.0228 \\
+AGIQA-3K & Full & V0 & 0.8299 & 0.8290 & 0.8405 & 0.8408 & 0.0030 & 0.0170 \\
+AGIQA-3K & Full & V1 & 0.8298 & 0.8293 & 0.8405 & 0.8408 & 0.0029 & 0.0171 \\
+AGIQA-3K & Full & V2 & 0.8298 & 0.8292 & 0.8404 & 0.8405 & 0.0029 & 0.0171 \\
+AGIQA-3K & Full & V3 & 0.8299 & 0.8295 & 0.8404 & 0.8407 & 0.0030 & 0.0170 \\
+AGIQA-3K & Full & V4 & 0.8300 & 0.8293 & 0.8404 & 0.8406 & 0.0030 & 0.0170 \\
+AGIQA-3K & Full & V5 & 0.8296 & 0.8291 & 0.8403 & 0.8405 & 0.0030 & 0.0172 \\
+AGIQA-3K & Only-Prior & V0 & 0.8306 & 0.8313 & 0.8405 & 0.8408 & -0.0013 & 0.0403 \\
+AGIQA-3K & Only-Prior & V1 & 0.8304 & 0.8307 & 0.8403 & 0.8407 & -0.0011 & 0.0411 \\
+AGIQA-3K & Only-Prior & V4 & 0.8299 & 0.8302 & 0.8401 & 0.8403 & -0.0008 & 0.0410 \\
+AGIQA-3K & Only-Prior & V5 & 0.8302 & 0.8308 & 0.8403 & 0.8407 & -0.0010 & 0.0411 \\
+AGIQA-20K & Full & V0 & 0.7720 & 0.7732 & 0.7789 & 0.7788 & -0.0039 & 0.0154 \\
+AGIQA-20K & Full & V1 & 0.7722 & 0.7732 & 0.7790 & 0.7789 & -0.0040 & 0.0156 \\
+AGIQA-20K & Full & V2 & 0.7722 & 0.7732 & 0.7790 & 0.7789 & -0.0040 & 0.0156 \\
+AGIQA-20K & Full & V3 & 0.7720 & 0.7732 & 0.7789 & 0.7787 & -0.0039 & 0.0154 \\
+AGIQA-20K & Full & V4 & 0.7722 & 0.7736 & 0.7794 & 0.7791 & -0.0035 & 0.0153 \\
+AGIQA-20K & Full & V5 & 0.7721 & 0.7732 & 0.7790 & 0.7789 & -0.0040 & 0.0156 \\
+AGIQA-20K & Only-Prior & V0 & 0.7311 & 0.7321 & 0.7312 & 0.7343 & -0.0276 & 0.0292 \\
+AGIQA-20K & Only-Prior & V1 & 0.7225 & 0.7199 & 0.7213 & 0.7254 & -0.0299 & 0.0312 \\
+AGIQA-20K & Only-Prior & V4 & 0.7218 & 0.7180 & 0.7203 & 0.7243 & -0.0296 & 0.0310 \\
+AGIQA-20K & Only-Prior & V5 & 0.7230 & 0.7206 & 0.7219 & 0.7260 & -0.0298 & 0.0311 \\
+AGIQA-20K  [RandomBS64] & Full & V0 & 0.7691 & 0.7706 & 0.7771 & 0.7769 & -0.0027 & 0.0135 \\
+AGIQA-20K  [RandomBS64] & Full & V1 & 0.7691 & 0.7706 & 0.7770 & 0.7769 & -0.0028 & 0.0136 \\
+AGIQA-20K  [RandomBS64] & Full & V2 & 0.7692 & 0.7707 & 0.7771 & 0.7770 & -0.0028 & 0.0136 \\
+AGIQA-20K  [RandomBS64] & Full & V3 & 0.7691 & 0.7705 & 0.7770 & 0.7768 & -0.0027 & 0.0135 \\
+AGIQA-20K  [RandomBS64] & Full & V4 & 0.7689 & 0.7704 & 0.7769 & 0.7768 & -0.0025 & 0.0134 \\
+AGIQA-20K  [RandomBS64] & Full & V5 & 0.7691 & 0.7706 & 0.7770 & 0.7769 & -0.0028 & 0.0136 \\
+AGIQA-20K  [RandomBS64] & Only-Prior & V0 & 0.7686 & 0.7667 & 0.7600 & 0.7613 & -0.0216 & 0.0256 \\
+AGIQA-20K  [RandomBS64] & Only-Prior & V1 & 0.7686 & 0.7664 & 0.7599 & 0.7614 & -0.0224 & 0.0265 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\begin{table}[htbp]\centering
+\small
+\caption{Dynamic per-step \texttt{CleanMetaNet} recalculation (V0 static; V1 live detached both; V2 live $y_i$ only; V3 live $w_i$ only; V4 live differentiable; V5 EMA-smoothed live). (continued)}\label{tab:dyn-c1}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lllrrrrrr}
+\toprule
+Split & Loss & Var & Pure@20 & Pure@25 & BlendLive@25 & BlendStatic@25 & $\Delta$LiveYP & Gate $L_1$ \\
+\midrule
+AGIQA-20K  [RandomBS64] & Only-Prior & V4 & 0.7679 & 0.7656 & 0.7594 & 0.7608 & -0.0218 & 0.0262 \\
+AGIQA-20K  [RandomBS64] & Only-Prior & V5 & 0.7686 & 0.7661 & 0.7596 & 0.7611 & -0.0225 & 0.0265 \\
+HPDv2 & Full & V0 & 0.7138 & 0.7085 & 0.7190 & 0.7192 & 0.0038 & 0.0133 \\
+HPDv2 & Full & V1 & 0.7138 & 0.7078 & 0.7186 & 0.7187 & 0.0037 & 0.0134 \\
+HPDv2 & Full & V2 & 0.7139 & 0.7082 & 0.7188 & 0.7190 & 0.0038 & 0.0135 \\
+HPDv2 & Full & V3 & 0.7140 & 0.7074 & 0.7183 & 0.7184 & 0.0038 & 0.0133 \\
+HPDv2 & Full & V4 & 0.7137 & 0.7076 & 0.7186 & 0.7187 & 0.0037 & 0.0134 \\
+HPDv2 & Full & V5 & 0.7137 & 0.7086 & 0.7190 & 0.7193 & 0.0038 & 0.0135 \\
+HPDv2 & Only-Prior & V0 & 0.7306 & 0.7262 & 0.7306 & 0.7306 & 0.0099 & 0.0555 \\
+HPDv2 & Only-Prior & V1 & 0.7306 & 0.7257 & 0.7307 & 0.7307 & 0.0103 & 0.0561 \\
+HPDv2 & Only-Prior & V4 & 0.7304 & 0.7254 & 0.7305 & 0.7305 & 0.0106 & 0.0561 \\
+HPDv2 & Only-Prior & V5 & 0.7306 & 0.7254 & 0.7304 & 0.7306 & 0.0103 & 0.0560 \\
+AGHI-QA & Full & V0 & 0.5575 & 0.5631 & 0.5854 & 0.5850 & 0.0077 & 0.0222 \\
+AGHI-QA & Full & V1 & 0.5576 & 0.5632 & 0.5856 & 0.5850 & 0.0078 & 0.0229 \\
+AGHI-QA & Full & V2 & 0.5576 & 0.5631 & 0.5857 & 0.5850 & 0.0078 & 0.0229 \\
+AGHI-QA & Full & V3 & 0.5575 & 0.5632 & 0.5856 & 0.5851 & 0.0077 & 0.0222 \\
+AGHI-QA & Full & V4 & 0.5572 & 0.5631 & 0.5853 & 0.5848 & 0.0077 & 0.0219 \\
+AGHI-QA & Full & V5 & 0.5577 & 0.5633 & 0.5856 & 0.5850 & 0.0078 & 0.0228 \\
+AGHI-QA & Only-Prior & V0 & 0.5796 & 0.5876 & 0.5998 & 0.5990 & -0.0043 & 0.0347 \\
+AGHI-QA & Only-Prior & V1 & 0.5821 & 0.5904 & 0.6019 & 0.6018 & -0.0032 & 0.0383 \\
+AGHI-QA & Only-Prior & V4 & 0.5800 & 0.5892 & 0.6023 & 0.6015 & -0.0029 & 0.0380 \\
+AGHI-QA & Only-Prior & V5 & 0.5821 & 0.5904 & 0.6020 & 0.6017 & -0.0033 & 0.0381 \\
+Q-Eval & Full & V0 & 0.3982 & 0.4021 & 0.4147 & 0.4140 & 0.0118 & 0.0202 \\
+Q-Eval & Full & V1 & 0.3984 & 0.4029 & 0.4154 & 0.4150 & 0.0123 & 0.0206 \\
+Q-Eval & Full & V2 & 0.3984 & 0.4027 & 0.4153 & 0.4147 & 0.0122 & 0.0206 \\
+Q-Eval & Full & V3 & 0.3981 & 0.4022 & 0.4150 & 0.4141 & 0.0120 & 0.0202 \\
+Q-Eval & Full & V4 & 0.3977 & 0.4021 & 0.4146 & 0.4139 & 0.0118 & 0.0199 \\
+Q-Eval & Full & V5 & 0.3984 & 0.4029 & 0.4153 & 0.4150 & 0.0122 & 0.0206 \\
+Q-Eval & Only-Prior & V0 & 0.4163 & 0.4167 & 0.4177 & 0.4174 & -0.0004 & 0.0305 \\
+Q-Eval & Only-Prior & V1 & 0.4174 & 0.4187 & 0.4194 & 0.4193 & 0.0009 & 0.0339 \\
+Q-Eval & Only-Prior & V4 & 0.4169 & 0.4187 & 0.4202 & 0.4199 & 0.0015 & 0.0341 \\
+Q-Eval & Only-Prior & V5 & 0.4177 & 0.4193 & 0.4197 & 0.4193 & 0.0009 & 0.0337 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+
+\section{Three-Agent Debate}\label{sec:debate}
+Three agents with distinct priors read all reports and CSVs and ran three rounds: \textbf{R1} propose, \textbf{R2} critique the other two,
+\textbf{R3} concede, re-formulate, and write final critiques. Full texts are in the project folder
+(\texttt{DEBATE\_R\{1,2,3\}\_AGENT\{1,2,3\}\_*.md}). Agent~1 = spectral/optimisation theorist, Agent~2 = cross-attention/representation architect,
+Agent~3 = calibration/ranking/game-theoretic skeptic.
+\status{All proposals below are unexecuted. Predicted gains in the agents' documents are hypotheses, not measurements.}
+
+\subsection{Round 1: proposals}
+\begin{table}[htbp]\centering\small
+\caption{Round-1 proposals (five per agent; abbreviated).}\label{tab:r1}
+\begin{tabular}{@{}p{1.1cm}p{4.2cm}p{9.6cm}@{}}\toprule
+ID & Name & Core idea\\\midrule
+D1-P1 & $\mathcal{L}_{OMD}$ & Decompose MSE per Lemma~\ref{lem:moment}; delete the spread term, rank-weight the correlation term, gate offset by within-batch prompt coherence.\\
+D1-P2 & SpecProx-Q & Rotation-equivariant momentum plus $Q_0$-centred proximal shrinkage (weight decay toward $Q_0$, not 0).\\
+D1-P3 & Proj-L10 & Zero-label OOD gate from the Step-0 Layer-10 residual; project the semantic gradient off the task gradient.\\
+D1-P4 & DMA-Pack & Asymmetric pairwise rescue kernel; deterministic stratified packing of singleton prompts.\\
+D1-P5 & SpecNTK-JS & Variance-matched James--Stein readout; one-step closed-form Jacobian solve.\\\midrule
+D2-P1 & $SO(12)\times\Delta^{31}$ & Post-Q-Former Cayley rotation plus simplex slot pooling (+98 parameters).\\
+D2-P2 & $4\times8$ aspect bank & Retrain Q-Former with block-partitioned aspect queries and skip-gated readout.\\
+D2-P3 & [CLS]-sink / entropy floor & Penalise ViT-[CLS] cross-attention mass; impose a Layer-10 spatial entropy floor.\\
+D2-P4 & Live visual gallery kNN & Query the EvalMI gallery with live adapted visual embeddings each step.\\
+D2-P5 & $\mathcal{L}_{\text{Tether}}$ & Replace ITC by a stop-gradient tether to the Step-0 projected feature; moment-decoupled prior.\\\midrule
+D3-P1 & Calib-TriPrior & Quantile-calibrate $y_{\cos128}$, fuse with retrieval, scale-invariant correlation loss.\\
+D3-P2 & Surgical-Prior & Delete Term~II; Huber offset gated by prompt coherence.\\
+D3-P3 & AsymRescue-Rank & Doubly gated pairwise margin loss with outlier cutoff.\\
+D3-P4 & Minimax-Cert & OOD certificate $\mathcal{D}_0=\mathcal{L}^{(10)}_{\mathrm{Desc}}(Q_0)$ as gate; variance-decompressed readout.\\
+D3-P5 & Anti-Simpson & Prompt-coherent vs.\ style-stratified packing switched by prompt repetition rate.\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Round 2: cross-critique verdicts}
+\begin{table}[htbp]\centering\small
+\caption{Round-2 consensus verdicts, with the decisive evidence cited by the critics.}\label{tab:r2}
+\begin{tabular}{@{}p{1.3cm}p{2.0cm}p{12.5cm}@{}}\toprule
+ID & Verdict & Decisive evidence / required fix\\\midrule
+D1-P1 & Modify & Keep Term-II deletion (Exp~2B C4). Fix the offset target so inter-batch offset has no step cliff between repeated-prompt and singleton batches.\\
+D1-P2 & Modify & Per-token (not global scalar) preconditioning; rank-12 truncation drops AGHI-QA (Exp~1C), so do not truncate below $k\approx32$.\\
+D1-P3 & Modify & Projecting the semantic gradient fully orthogonal to the task gradient removes its noise-braking role where task--oracle cosine is negative (Exp~4A, AGIQA-20K).\\
+D1-P4 & Modify & Unconditional Gaussian margin kernel suppresses the very ``overconfident blind-spot'' pairs that need rescue (Exp~3C); use relative-margin dominance.\\
+D1-P5 & Modify / Reject & Keep a variance-restored readout; reject the one-step frozen-Jacobian solve (Exp~1C: monotone degradation on AGIQA-20K).\\\midrule
+D2-P1 & \textbf{Reject} & Parameters lie outside the span supervised by $\mathcal{L}^{(10)}_{\mathrm{Desc}}$; post-QF adapters crash (Exp~3A); 55 of 66 Cayley modes have zero first-order Step-0 effect.\\
+D2-P2 & Reject & Requires Stage-1 retraining; violates the frozen-checkpoint protocol.\\
+D2-P3 & Reject/Modify & Layer-10 spatial entropy \emph{decreases} during successful adaptation (Exp~3B per-layer attention), so an entropy floor has the wrong sign; thresholds mis-scaled.\\
+D2-P4 & \textbf{Reject} & Gallery retrieval is weak OOD (SRCC 0.25--0.46) and live updating degrades the teacher (Sec.~\ref{sec:dyn}).\\
+D2-P5 & Modify & Salvage $\mathcal{L}_{\text{Tether}}$ (zero gradient at $Q_0$); fix unscaled MSE term and inverted gradient projection.\\\midrule
+D3-P1 & Reject/Modify & Using $y_{\cos128}$ as an in-loop \emph{target} fails (Exp~4C T4); only its scale-free \emph{head} use survives.\\
+D3-P2 & Modify & Equivalent to D1-P1; anchor to $Q_0$ when reducing $\lambda_{\mathrm{Desc}}$.\\
+D3-P3 & Keep (minor fix) & Fix a unit mismatch between the correlation and ranking terms.\\
+D3-P4 & Modify & Arithmetic slip on AGIQA-3K gate; replace discrete step truncation by a smooth gate.\\
+D3-P5 & Keep (minor fix) & Replace binary switch and seed-sensitive $K$-means by deterministic SVD strided slicing.\\\bottomrule
+\end{tabular}\end{table}
+\paragraph{Unanimous points after Round 2.} (i) delete $\mathcal{L}_{\mathrm{ITC}}$ ($w_{\mathrm{itc}}=0$): its Step-0 gradient has negative cosine with the oracle on AGHI-QA and HPDv2 (Table~\ref{tab:e4a});
+(ii) delete the spread-matching Term~II; (iii) gate adaptation by the Step-0 Layer-10 residual $\mathcal{D}_0$, which separates in-distribution (EvalMI-Val $\approx0.026$) from all OOD splits ($\ge0.09$).
+
+\subsection{Round 3: Tiered consensus}
+\begin{table}[htbp]\centering\small
+\caption{Round-3 consensus tiers.}\label{tab:r3}
+\begin{tabular}{@{}p{2.2cm}p{13.6cm}@{}}\toprule
+Tier & Mechanisms\\\midrule
+\textbf{Tier 1 (core)} & Centred, Huber-robust moment-decoupled loss (no Term~II); $\mathcal{L}_{\text{Tether}}$ replacing ITC; $\mathcal{D}_0$ innovation gate; norm-balanced gradient coupling; $Q_0$-proximal token-floor optimiser; hybrid prompt-group plus residual-style packing; variance-restored readout with prompt-tie shield; \emph{static} Step-0 teacher.\\
+\textbf{Tier 2 (optional ablation)} & Per-token RMS vs.\ dampened AdamW; one-sided [CLS]-sink hinge on layers 2/4.\\
+\textbf{Tier 3 (rejected)} & Post-QF rotation/simplex readout (D2-P1); $4\times8$ retraining (D2-P2); Layer-10 entropy floor (D2-P3); live visual-gallery kNN and live MetaNet (D2-P4, V1--V5); one-step NTK solve (D1-P5b); fully-orthogonal projection ($\kappa_{\mathrm{proj}}=1$); per-batch Blom quantiles; $y_{\cos128}$ as an in-loop target.\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Consensus Design: SpecOMD-v2 (Proposed, Not Yet Run)}\label{sec:v2}
+\status{This section specifies a method. No result for it exists yet; Section~\ref{sec:blueprint} gives the ablation that would test it.}
+\paragraph{Notation.} Batch $b$ with student predictions $\hat y_i(Q)$, detached Step-0 batch moments $(\mu_{b,0},\sigma_{b,0})$, teacher $y^\star_i$ with batch moments $(\mu^\star_b,\sigma^\star_b)$,
+$z^\star_i=(y^\star_i-\mu^\star_b)/(\sigma^\star_b+\epsilon)$, $z_{i}(Q)=(\hat y_i(Q)-\mu_b(Q))/(\sigma_b(Q)+\epsilon)$, and running (EMA, $\alpha=0.2$) Step-0 moments $\bar\mu_{0},\bar\mu^\star$.
+$\gamma_b\in[0,1]$ is the within-batch repeated-prompt fraction.
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Teacher (frozen at Step 0).} $y^\star=0.75\,\yps+0.25\,\tilde y_{\cos}$ with $\tilde y_{\cos}$ the source-affine map of $y_{\cos128}$ onto $\yps$'s EvalMI-Val moments.
+\item \textbf{Gate.} $\nu_b=\mathrm{clip}\big((\bar{\mathcal D}_0-\tau_{ID})/(\tau_{OOD}-\tau_{ID}),0,1\big)$ with $\mathcal{D}_0=\mathcal{L}^{(10)}_{\mathrm{Desc}}(Q_0;b)$, $\tau_{ID}=0.038$, $\tau_{OOD}=0.075$; if $\nu_b=0$ return $\hat y(Q_0)$.
+\item \textbf{Centred offset target.} $\tilde\mu^{\mathrm{tar}}_b=\mu_{b,0}+\gamma_b\big[(\mu^\star_b-\bar\mu^\star)-(\mu_{b,0}-\bar\mu_0)\big]$.
+\item \textbf{Moment-decoupled Huber loss.}
+$\mathcal{L}_{\mathrm{OMD}}=2\,\ell_{\delta_\mu}(\mu_b(Q)-\tilde\mu^{\mathrm{tar}}_b)+(\sigma_b(Q)-\sigma_{b,0})^2+2\sigma_{b,0}^2\,\dfrac1B\sum_i\ell_{\delta_z}(z_i(Q)-z^\star_i)$, with $\delta_\mu=0.06,\ \delta_z=1.35$.
+\item \textbf{Rescue hinge.} $W_{ij}=\sigma\!\big(\dfrac{|\Delta z^\star_{ij}|-0.65}{0.20}\big)\sigma\!\big(\dfrac{|\Delta z^\star_{ij}|-1.10|\Delta z^{(0)}_{ij}|}{0.25}\big)(1+2\,\mathbb I[p_i\simeq p_j])$ and
+$\mathcal{L}_{\mathrm{DMA}}=\sigma_{b,0}^2\,\dfrac{\sum_{i<j}W_{ij}\max(0,\min(1.5,|\Delta z^\star_{ij}|)-\mathrm{sgn}(\Delta z^\star_{ij})(z_i-z_j))^2}{\sum W_{ij}+\epsilon}$.
+\item \textbf{Task / semantic split.} $\mathcal{L}_{\mathrm{task}}=\mathcal{L}_{\mathrm{OMD}}+0.35\,\mathcal{L}_{\mathrm{DMA}}$;
+$\mathcal{L}_{\mathrm{sem}}=\mathcal{L}^{(10)}_{\mathrm{Desc}}+0.15\,\dfrac1B\sum_i\big(1-\cos(v_i(Q),\sg[v_i(Q_0)])\big)$ (the second term is $\mathcal{L}_{\text{Tether}}$; its gradient vanishes at $Q_0$).
+\item \textbf{Norm-balanced coupling.} $g=g_{\mathrm{task}}+\rho\,\dfrac{\max(\|g_{\mathrm{task}}\|,\,0.25\|g^{(0)}_{\mathrm{task}}\|)}{\|g_{\mathrm{sem}}\|+\epsilon}\,g_{\mathrm{sem}}$, $\rho=0.55$.
+\item \textbf{Proximal token-floor update.} With Adam moments $\hat m,\hat v$ and $\tilde v_{u,d}=\max(\hat v_{u,d},0.10\cdot\overline{\hat v}_{u,\cdot})$:
+$Q^{(s+1)}=Q_0+\dfrac{1}{1+\nu_b\eta\lambda}\big((Q^{(s)}-Q_0)-\nu_b\eta\,\hat m/(\sqrt{\tilde v}+\epsilon)\big)$, $\eta=10^{-3},\ \lambda=0.05$.
+\item \textbf{Readout.} Variance-restored teacher $\tilde y^{\mathrm{read}}=\bar\mu_{MM}+\dfrac{\bar\sigma_{MM}}{\bar\sigma^\star}(y^\star-\bar\mu^\star)$,
+$\hat y_{\mathrm{final}}=(1-\beta_b)\hat y(Q^{(S)})+\beta_b\tilde y^{\mathrm{read}}$, $\beta_b=\nu_b\,\psi_{\mathrm{pair}}(b)\,\mathrm{clip}\!\big(\dfrac{1-r_{b,0}}{1.10+(1-r_{b,0})},0,0.30\big)$, where $\psi_{\mathrm{pair}}$ shields tied same-prompt pairs.
+\end{enumerate}
+
+\subsection{Formal guarantees}
+\begin{theorem}[Zero in-distribution risk]\label{thm:id}
+If $\bar{\mathcal D}_0\le\tau_{ID}$ then $\nu_b=0$, the algorithm returns $\hat y(Q_0)$ and performs no backward pass; hence on such batches SpecOMD-v2 equals the zero-shot student exactly.
+\end{theorem}
+\begin{proof} Immediate from step 2. \qedhere\end{proof}
+\begin{theorem}[Task descent under norm-balanced coupling]\label{thm:nash}
+Let $c=\max(\|g_{\mathrm{task}}\|,0.25\|g^{(0)}_{\mathrm{task}}\|)$ and $\theta$ the angle between $g_{\mathrm{task}}$ and $g_{\mathrm{sem}}$. Then
+$\langle g,g_{\mathrm{task}}\rangle=\|g_{\mathrm{task}}\|^2+\rho c\|g_{\mathrm{task}}\|\cos\theta\ \ge\ \|g_{\mathrm{task}}\|\big(\|g_{\mathrm{task}}\|-\rho c\big)$.
+In particular, whenever $\|g_{\mathrm{task}}\|\ge0.25\|g^{(0)}_{\mathrm{task}}\|$ (so $c=\|g_{\mathrm{task}}\|$), $\langle g,g_{\mathrm{task}}\rangle\ge(1-\rho)\|g_{\mathrm{task}}\|^2>0$ for every angle $\theta$.
+\end{theorem}
+\begin{proof} Expand the inner product and use $\cos\theta\ge-1$. \qedhere\end{proof}
+\begin{remark}[Correction to the debate record]
+The agents stated the bound as $(1-\rho)\|g_{\mathrm{task}}\|$ (dimensionally inconsistent) and without the $c=\|g_{\mathrm{task}}\|$ condition.
+When $\|g_{\mathrm{task}}\|$ falls below the floor, $\rho c$ can exceed $\|g_{\mathrm{task}}\|$ and the guarantee lapses; the bound above is the correct one.
+\end{remark}
+\begin{proposition}[Offset-target neutrality]\label{prop:offset}
+If the EMAs $\bar\mu_0,\bar\mu^\star$ equal the stationary means of $\mu_{b,0}$ and $\mu^\star_b$, then $\E_b[\tilde\mu^{\mathrm{tar}}_b]=\E_b[\mu_{b,0}]$ for every $\gamma_b\in[0,1]$,
+so mixing repeated-prompt batches ($\gamma_b>0$) and singleton batches ($\gamma_b=0$) introduces no systematic offset step.
+\end{proposition}
+\begin{proof} $\E[(\mu^\star_b-\bar\mu^\star)-(\mu_{b,0}-\bar\mu_0)]=0$ under stationarity, so the bracket vanishes in expectation for any $\gamma_b$ independent of the centred terms. \qedhere\end{proof}
+\begin{remark}
+Proposition~\ref{prop:offset} is an in-expectation statement under an idealised stationarity assumption; per-batch offsets are still noisy, and on strongly non-stationary streams the EMAs lag.
+\end{remark}
+\paragraph{Known weaknesses recorded by the critics.}
+(a) The method introduces many constants (0.75/0.25, 0.038/0.075, 0.06, 1.35, 0.65/0.20, 1.10/0.25, 0.35, 0.55, 0.25, 0.10, 0.05, 0.30); several were chosen by inspecting the same splits we evaluate on (e.g.\ $\tau_{ID},\tau_{OOD}$ are read from Exp~4A on EvalMI-Val and the OOD sets),
+so any gain measured on those splits is optimistically biased unless thresholds are fixed on a disjoint development split.
+(b) The $\mathcal{D}_0$ gate is a single-source certificate calibrated on one in-distribution dataset. (c) The theorem on offsets depends on EMA stationarity.
+
+\section{Ablation Blueprint for SpecOMD-v2}\label{sec:blueprint}
+Cumulative rows, evaluated on EvalMI-Val, AGIQA-3K, AGIQA-20K (generator-sorted), HPDv2-Full, AGHI-QA, Q-Eval-Full, with 5 seeds and thresholds fixed on a held-out development split:
+\begin{center}\small\begin{tabular}{@{}cl@{}}\toprule
+Row & Configuration\\\midrule
+R0 & Zero-shot student $Q_0$\\
+R1 & Locked baseline: Full4 loss + $\beta=0.25$ (EvalMI $\beta=0$)\\
+R2 & + centred Huber moment-decoupled loss + $\mathcal{D}_0$ gate\\
+R3 & + $\mathcal{L}_{\text{Tether}}$ ($w_{\mathrm{itc}}=0$) + norm-balanced coupling\\
+R4 & + source-affine tri-prior + relative-dominance rescue hinge\\
+R5 & + token-floor proximal $Q_0$ optimiser\\
+R6 & + causal-window prompt-residual packing + variance-restored readout\\\bottomrule
+\end{tabular}\end{center}
+Single-factor ablations on top of R6: remove each Tier-1 mechanism; add each Tier-2 mechanism; vary $W\in\{64,256,N\}$.
+Negative controls: re-enable each Tier-3 mechanism.
+
+\section{Conclusions and Open Items}
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Established (executed, in CSVs):} query-only adaptation is the safe parameter set; Prior-MSE contains a harmful spread-matching term (Corollary~\ref{cor:termII}, Table~\ref{tab:e2b});
+the teacher carries excess information on OOD but not on EvalMI-Val (Table~\ref{tab:e2c}); post-Q-Former adapters are unsafe (Table~\ref{tab:e3a}); live per-step \texttt{CleanMetaNet} recalculation gives no reliable benefit (Sec.~\ref{sec:dyn}).
+\item \textbf{Proposed, untested:} SpecOMD-v2 and its predicted improvements. The debate agents' numeric forecasts should be treated as hypotheses.
+\item \textbf{Methodological caveat:} several diagnostics (Exp~3B probes, oracle cosines) use ground-truth labels and are explanatory only; thresholds in SpecOMD-v2 were motivated by the evaluation splits.
+\end{itemize}
+
+\appendix
+\section{File Manifest}
+All source material lives in \texttt{/home/ovais/QFormer\_IQA\_TTA/ypseudo\_teaching\_ymm\_all\_files/}:
+\texttt{AGENT\_\{1..4\}\_REPORT.md}, \texttt{MASTER\_UNIFIED\_EXPLANATION.md}, \texttt{DEBATE\_R\{1,2,3\}\_AGENT\{1,2,3\}\_*.md},
+\texttt{exp*.csv}, \texttt{step1\_*.csv}, \texttt{master\_existing\_ablations\_audit.csv}, \texttt{exp\_dynamic\_metanet\_per\_step\_\{summary,trajectory\}.csv},
+\texttt{eval\_dynamic\_live\_metanet\_per\_step\_tta.py}, and this document's generator \texttt{build\_formalized\_tex.py}.
+\end{document}

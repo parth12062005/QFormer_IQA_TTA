@@ -1,0 +1,13 @@
+dataset,blend_mode,step_budget,gate_signal,tau_pct_target,actual_pct_saved,total_adapted,total_skipped,skipped_batches,adapted_batches,zero_shot_srcc,zero_shot_plcc,final_srcc,final_plcc,pure_visual_srcc,pure_visual_plcc,delta_srcc,delta_plcc,elapsed_sec
+AGHI-QA (800),dynamic,25,aspect_energy,0.0,0.0,800,0,0,13,0.5252,0.533,0.5781,0.5926,0.5528,0.561,0.0529,0.0596,74.49
+AGHI-QA (800),dynamic,25,aspect_energy,0.5,50.0,400,400,0,13,0.5252,0.533,0.5594,0.5687,0.5487,0.5575,0.0341,0.0357,74.19
+AGHI-QA (800),dynamic,25,aspect_energy,1.0,100.0,0,800,13,0,0.5252,0.533,0.5252,0.533,0.5252,0.533,0.0,0.0,0.01
+AGHI-QA (800),pure_visual,25,aspect_energy,0.0,0.0,800,0,0,13,0.5252,0.533,0.5528,0.561,0.5528,0.561,0.0276,0.028,74.31
+AGHI-QA (800),pure_visual,25,aspect_energy,0.5,50.0,400,400,0,13,0.5252,0.533,0.5487,0.5575,0.5487,0.5575,0.0235,0.0244,74.33
+AGHI-QA (800),pure_visual,25,aspect_energy,1.0,100.0,0,800,13,0,0.5252,0.533,0.5252,0.533,0.5252,0.533,0.0,0.0,0.01
+AGHI-QA (800),dynamic,5,aspect_energy,0.0,0.0,800,0,0,13,0.5252,0.533,0.5553,0.57,0.531,0.5402,0.0301,0.0369,16.39
+AGHI-QA (800),dynamic,5,aspect_energy,0.5,50.0,400,400,0,13,0.5252,0.533,0.5474,0.5576,0.5307,0.5398,0.0222,0.0246,16.46
+AGHI-QA (800),dynamic,5,aspect_energy,1.0,100.0,0,800,13,0,0.5252,0.533,0.5252,0.533,0.5252,0.533,0.0,0.0,0.01
+AGHI-QA (800),pure_visual,5,aspect_energy,0.0,0.0,800,0,0,13,0.5252,0.533,0.531,0.5402,0.531,0.5402,0.0057,0.0071,16.41
+AGHI-QA (800),pure_visual,5,aspect_energy,0.5,50.0,400,400,0,13,0.5252,0.533,0.5307,0.5398,0.5307,0.5398,0.0055,0.0067,16.41
+AGHI-QA (800),pure_visual,5,aspect_energy,1.0,100.0,0,800,13,0,0.5252,0.533,0.5252,0.533,0.5252,0.533,0.0,0.0,0.01

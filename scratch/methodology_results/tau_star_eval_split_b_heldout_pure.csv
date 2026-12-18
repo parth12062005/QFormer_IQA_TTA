@@ -1,0 +1,5 @@
+dataset,type,n_samples,zs_srcc,zs_plcc,full_srcc,full_plcc,gated_univ_srcc,gated_univ_plcc,delta_srcc_vs_zs,delta_srcc_vs_full,compute_saved,gated_ds_srcc,ds_tau
+EvalMI-Val,In-Distribution Source Prior,200,0.8523,0.9132,0.8285,0.9056,0.8523,0.9132,0.0,0.0238,98.5,0.8525,0.0275
+AGHI-QA,Human-Centric OOD Shift,200,0.5215,0.5076,0.5457,0.5387,0.5449,0.5398,0.0235,-0.0008,1.5,0.5444,0.1
+Q-Eval,Severe Generator Distortion,200,0.3625,0.3158,0.3855,0.3374,0.3838,0.3368,0.0213,-0.0017,7.5,0.3835,0.0975
+AGIQA-20K,Multi-Generator Diffusion,200,0.7662,0.7763,0.7861,0.7844,0.7885,0.7861,0.0223,0.0024,2.5,0.7848,0.1325

@@ -1,0 +1,97 @@
+{
+  "best_epoch": 10,
+  "best_val_srcc": 0.8830195462546452,
+  "best_val_plcc": 0.9070195532796278,
+  "diagnostic_samples": [
+    {
+      "id": "Sample 1 (A20K Low)",
+      "image_name": "SD1.4_0453.png",
+      "gt": 0.6262,
+      "ret_mos": 0.1832,
+      "zs_pred": 0.2379,
+      "pure_tta_pred": 0.2352,
+      "mar_tta_pred": 0.2274,
+      "zs_err": 0.3883,
+      "mar_err": 0.3987
+    },
+    {
+      "id": "Sample 2 (A20K High)",
+      "image_name": "SDXL_Turbo_0778.png",
+      "gt": 0.8832,
+      "ret_mos": 0.4085,
+      "zs_pred": 0.6058,
+      "pure_tta_pred": 0.5877,
+      "mar_tta_pred": 0.5608,
+      "zs_err": 0.2774,
+      "mar_err": 0.3224
+    },
+    {
+      "id": "Sample 3 (Q-Eval Median)",
+      "image_name": "Images/midjourney-en/00429.jpeg",
+      "gt": 0.5833,
+      "ret_mos": 0.5511,
+      "zs_pred": 0.5846,
+      "pure_tta_pred": 0.5867,
+      "mar_tta_pred": 0.5814,
+      "zs_err": 0.0013,
+      "mar_err": 0.002
+    },
+    {
+      "id": "Sample 4 (AGHI-QA Cutout Mustache)",
+      "image_name": "deepfly_214_\u4e00\u4e2a\u7559\u80e1\u5b50\u7684\u7537\u4eba\u5728\u5496\u5561\u5e97\u7684\u771f\u5b9e\u7167\u7247\u3002.png",
+      "gt": 0.3919,
+      "ret_mos": 0.2865,
+      "zs_pred": 0.5396,
+      "pure_tta_pred": 0.5283,
+      "mar_tta_pred": 0.492,
+      "zs_err": 0.1477,
+      "mar_err": 0.1001
+    }
+  ],
+  "benchmarks": {
+    "EvalMI-Test (500)": {
+      "zs_srcc": 0.8159493006057276,
+      "zs_plcc": 0.8646104754380246,
+      "pure_tta_srcc": 0.813438791792089,
+      "pure_tta_plcc": 0.8615343222099127,
+      "mar_tta_srcc": 0.8159493006057276,
+      "mar_tta_plcc": 0.8646104754380246,
+      "delta_pure_srcc": -0.002510508813638568,
+      "delta_mar_srcc": 0.0,
+      "delta_mar_plcc": 0.0
+    },
+    "AGHI-QA (Full 800)": {
+      "zs_srcc": 0.503056512588301,
+      "zs_plcc": 0.5052902283759735,
+      "pure_tta_srcc": 0.5098129450202266,
+      "pure_tta_plcc": 0.5122552925826858,
+      "mar_tta_srcc": 0.5024377616215026,
+      "mar_tta_plcc": 0.5051427055586762,
+      "delta_pure_srcc": 0.006756432431925585,
+      "delta_mar_srcc": -0.0006187509667984203,
+      "delta_mar_plcc": -0.00014752281729724093
+    },
+    "AGIQA-20K (Full 1320)": {
+      "zs_srcc": 0.7605985561495178,
+      "zs_plcc": 0.7749773215734592,
+      "pure_tta_srcc": 0.7619366537953498,
+      "pure_tta_plcc": 0.7796235770558755,
+      "mar_tta_srcc": 0.761477428012131,
+      "mar_tta_plcc": 0.7748596356411701,
+      "delta_pure_srcc": 0.001338097645832037,
+      "delta_mar_srcc": 0.0008788718626132619,
+      "delta_mar_plcc": -0.00011768593228911328
+    },
+    "Q-Eval (Stratified 500)": {
+      "zs_srcc": 0.4034021381247306,
+      "zs_plcc": 0.405844200526664,
+      "pure_tta_srcc": 0.40034840095293156,
+      "pure_tta_plcc": 0.40450217489975965,
+      "mar_tta_srcc": 0.4038800634090618,
+      "mar_tta_plcc": 0.4061233349802158,
+      "delta_pure_srcc": -0.0030537371717990203,
+      "delta_mar_srcc": 0.0004779252843312154,
+      "delta_mar_plcc": 0.0002791344535518214
+    }
+  }
+}

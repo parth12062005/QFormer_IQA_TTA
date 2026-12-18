@@ -1,0 +1,7 @@
+regime,dataset,step_5_radial_scaling,step_5_radial_drift_pct,step_5_cosine_alignment,step_5_angular_shift_deg,step_5_rel_update_pct,step_5_tangential_grad_pct,step_5_radial_grad_pct
+query_only,EvalMI-Val (In-Dist),1.004676,0.4676,0.99211,7.1962,12.59,100.0,0.0
+query_only,AGHI-QA (Human OOD),1.004831,0.4831,0.992244,7.13,12.476,100.0,0.0
+query_only,Q-Eval (Artifact OOD),1.005055,0.5055,0.992053,7.2234,12.641,100.0,0.0
+query_plus_ln,EvalMI-Val (In-Dist),1.004371,0.4371,0.992875,6.8363,11.959,100.0,0.0
+query_plus_ln,AGHI-QA (Human OOD),1.004672,0.4672,0.992658,6.9395,12.142,100.0,0.0
+query_plus_ln,Q-Eval (Artifact OOD),1.004924,0.4924,0.992446,7.0419,12.323,100.0,0.0

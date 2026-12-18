@@ -1,0 +1,9 @@
+rep,ctrlA_cos_clean_low,ctrlA_cos_clean_high,ctrlA_frac_low_gt_high,ctrlA_l2_low_high,ctrlB_aghi_same_prompt_cos,ctrlB_aghi_cross_sameMOS_cos,ctrlB_aghi_semantic_dominance_gap,ctrlB_aghi_intraprompt_d_dMOS_srcc,ctrlB_hpd_same_prompt_cos,ctrlB_hpd_cross_sameMOS_cos,ctrlB_hpd_intraprompt_d_dMOS_srcc
+v_eva_1024,0.9818,0.9633,0.995,0.1659,0.9583,0.8839,0.0744,0.1074,0.94,0.8995,0.435
+v_vit_cls_1408,0.8895,0.7827,0.995,0.4128,0.7818,0.4385,0.3433,0.1013,0.6414,0.4282,0.4054
+v_vit_pmean_1408,0.9565,0.8962,0.9983,0.2995,0.871,0.7122,0.1588,0.1302,0.7785,0.659,0.4311
+v_vit_pstd_1408,0.9953,0.9905,1.0,0.0997,0.9896,0.9828,0.0068,0.1316,0.9859,0.9819,0.3602
+v_vit_rich_2816,0.9424,0.8866,0.995,0.3004,0.8857,0.7107,0.1751,0.1027,0.8137,0.705,0.4077
+v_qformer_768,0.9303,0.7886,0.9973,0.3149,0.9558,0.9546,0.0012,0.2261,0.9005,0.9238,0.5585
+ae50_concat_200,,,,,0.8271,0.8002,0.0269,0.0677,0.8908,0.8102,0.1404
+t_eva_1024,,,,,1.0,0.3122,0.6878,0.0031,1.0,0.154,-0.0041

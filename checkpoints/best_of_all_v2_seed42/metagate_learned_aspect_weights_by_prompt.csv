@@ -1,0 +1,13 @@
+dataset,prompt_category,count,w_Tech,w_Aes,w_Nat,w_Def
+EvalMI-Val (600),All_Samples,400,0.2819,0.2644,0.2169,0.2368
+EvalMI-Val (600),Artistic_Prompts,27,0.2844,0.2615,0.217,0.2371
+EvalMI-Val (600),Human_Photoreal_Prompts,76,0.2769,0.2678,0.2173,0.2381
+AGHI-QA (800),All_Samples,800,0.2679,0.2926,0.2019,0.2376
+AGHI-QA (800),Artistic_Prompts,30,0.2653,0.2898,0.205,0.2399
+AGHI-QA (800),Human_Photoreal_Prompts,620,0.2677,0.2929,0.202,0.2375
+AGIQA-20K (1320),All_Samples,1320,0.2765,0.2896,0.1936,0.2402
+AGIQA-20K (1320),Artistic_Prompts,781,0.2745,0.2901,0.1942,0.2412
+AGIQA-20K (1320),Human_Photoreal_Prompts,203,0.2771,0.2889,0.1946,0.2395
+Q-Eval (500),All_Samples,504,0.2698,0.2922,0.1999,0.2382
+Q-Eval (500),Artistic_Prompts,86,0.2674,0.298,0.198,0.2366
+Q-Eval (500),Human_Photoreal_Prompts,107,0.2686,0.2928,0.1999,0.2387

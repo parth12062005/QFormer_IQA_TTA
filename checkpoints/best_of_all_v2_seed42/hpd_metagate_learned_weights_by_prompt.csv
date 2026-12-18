@@ -1,0 +1,4 @@
+dataset,prompt_category,count,w_Tech,w_Aes,w_Nat,w_Def
+HPDv2 (3539),All_Samples,3539,0.3111,0.239,0.2122,0.2378
+HPDv2 (3539),Artistic_Prompts,1376,0.3113,0.2384,0.2116,0.2387
+HPDv2 (3539),Human_Photoreal_Prompts,542,0.3138,0.2337,0.2143,0.2382

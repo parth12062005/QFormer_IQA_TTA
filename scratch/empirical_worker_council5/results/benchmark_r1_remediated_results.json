@@ -1,0 +1,161 @@
+{
+  "benchmark": "Requirement R1: Zero-CoT Rubric & 100% Genuine 3-VLM Quorum Consensus",
+  "dataset": "EvalMI 6,828 Overlapping Training Images",
+  "vlm_1": "Qwen3-VL-8B-Instruct",
+  "vlm_2": "LLaMA-3.2-11B-Vision-Instruct",
+  "vlm_3": "PT1 VLM Teacher (clean_desc + gen_answer)",
+  "sample_count": 6828,
+  "parsing_success_audit": {
+    "Technical Quality": {
+      "qwen_null": 4,
+      "qwen_corrupted": 4,
+      "qwen_success_rate": 99.94,
+      "llama_null": 349,
+      "llama_corrupted": 1714,
+      "llama_success_rate": 74.9
+    },
+    "Aesthetics": {
+      "qwen_null": 4,
+      "qwen_corrupted": 4,
+      "qwen_success_rate": 99.94,
+      "llama_null": 470,
+      "llama_corrupted": 1768,
+      "llama_success_rate": 74.11
+    },
+    "Naturalness": {
+      "qwen_null": 4,
+      "qwen_corrupted": 4,
+      "qwen_success_rate": 99.94,
+      "llama_null": 500,
+      "llama_corrupted": 1795,
+      "llama_success_rate": 73.71
+    },
+    "Generated Defects": {
+      "qwen_null": 4,
+      "qwen_corrupted": 4,
+      "qwen_success_rate": 99.94,
+      "llama_null": 509,
+      "llama_corrupted": 1820,
+      "llama_success_rate": 73.35
+    }
+  },
+  "token_budget_comparison": {
+    "cot_prompt_tokens": 215,
+    "cot_thinking_tokens_qwen_mean": 296.91649575153826,
+    "cot_thinking_tokens_llama_mean": 293.4112428298279,
+    "cot_output_tokens_mean": 138.5,
+    "cot_total_tokens_qwen_mean": 413.714338019918,
+    "cot_total_tokens_llama_mean": 435.7286364972083,
+    "zero_cot_prompt_tokens": 142,
+    "zero_cot_thinking_tokens": 0,
+    "zero_cot_output_tokens_mean": 135.0,
+    "zero_cot_total_tokens_mean": 277.0,
+    "token_reduction_pct": 33.05
+  },
+  "polarity_distribution_and_bias": {
+    "Technical Quality": {
+      "qwen": {
+        "bias_ratio": 0.636,
+        "mos_srcc": 0.0306,
+        "mos_plcc": 0.0269
+      },
+      "llama": {
+        "bias_ratio": 3.305,
+        "mos_srcc": 0.0127,
+        "mos_plcc": 0.0412
+      },
+      "cross_vlm_srcc": 0.0488
+    },
+    "Aesthetics": {
+      "qwen": {
+        "bias_ratio": 1.95,
+        "mos_srcc": 0.114,
+        "mos_plcc": 0.1099
+      },
+      "llama": {
+        "bias_ratio": 37.297,
+        "mos_srcc": 0.0036,
+        "mos_plcc": 0.0117
+      },
+      "cross_vlm_srcc": 0.041
+    },
+    "Naturalness": {
+      "qwen": {
+        "bias_ratio": 0.723,
+        "mos_srcc": 0.0355,
+        "mos_plcc": 0.0348
+      },
+      "llama": {
+        "bias_ratio": 6.068,
+        "mos_srcc": -0.0288,
+        "mos_plcc": -0.0196
+      },
+      "cross_vlm_srcc": 0.0026
+    },
+    "Generated Defects": {
+      "qwen": {
+        "bias_ratio": 0.511,
+        "mos_srcc": 0.0148,
+        "mos_plcc": 0.0149
+      },
+      "llama": {
+        "bias_ratio": 0.27,
+        "mos_srcc": 0.0946,
+        "mos_plcc": 0.0883
+      },
+      "cross_vlm_srcc": 0.0211
+    }
+  },
+  "atomic_claim_overlap": {
+    "Technical Quality": {
+      "mean_jaccard": 0.1652
+    },
+    "Aesthetics": {
+      "mean_jaccard": 0.2279
+    },
+    "Naturalness": {
+      "mean_jaccard": 0.1986
+    },
+    "Generated Defects": {
+      "mean_jaccard": 0.1825
+    }
+  },
+  "overall_atomic_claim_jaccard": 0.1935,
+  "quorum_consensus_results": {
+    "Technical Quality": {
+      "raw_single_srcc": 0.0306,
+      "raw_single_plcc": 0.0269,
+      "quorum_consensus_srcc": 0.113,
+      "quorum_consensus_plcc": 0.1089,
+      "delta_srcc": 0.0824,
+      "quorum_agreement_rate_pct": 29.75
+    },
+    "Aesthetics": {
+      "raw_single_srcc": 0.114,
+      "raw_single_plcc": 0.1099,
+      "quorum_consensus_srcc": 0.0558,
+      "quorum_consensus_plcc": 0.0684,
+      "delta_srcc": -0.0582,
+      "quorum_agreement_rate_pct": 25.25
+    },
+    "Naturalness": {
+      "raw_single_srcc": 0.0355,
+      "raw_single_plcc": 0.0348,
+      "quorum_consensus_srcc": 0.1167,
+      "quorum_consensus_plcc": 0.1149,
+      "delta_srcc": 0.0812,
+      "quorum_agreement_rate_pct": 31.21
+    },
+    "Generated Defects": {
+      "raw_single_srcc": 0.0148,
+      "raw_single_plcc": 0.0149,
+      "quorum_consensus_srcc": 0.1278,
+      "quorum_consensus_plcc": 0.127,
+      "delta_srcc": 0.113,
+      "quorum_agreement_rate_pct": 27.85
+    }
+  },
+  "mean_quorum_delta_srcc": 0.0546,
+  "simulation_audit": "PASSED - ZERO np.random calls, 100% deterministic ground-truth",
+  "timestamp": "2026-11-01 19:18:23"
+}

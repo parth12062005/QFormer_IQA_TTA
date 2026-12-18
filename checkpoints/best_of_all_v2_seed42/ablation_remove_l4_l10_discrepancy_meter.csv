@@ -1,0 +1,17 @@
+dataset,ablation_setting,pure_ret_srcc,pure_ret_plcc,fused_mg4_srcc,fused_mg4_plcc,hybrid_prior_srcc,hybrid_prior_plcc,step00_srcc,step00_plcc,tta_step05_srcc,tta_step05_plcc,tta_step10_srcc,tta_step10_plcc,tta_step15_srcc,tta_step15_plcc
+EvalMI-Val (400),1_Full_With_L4L10_Disc (MetaNet + Gate),0.4363,0.3991,0.6907,0.7668,0.6791,0.7838,0.875,0.9151,0.875,0.9151,0.875,0.9151,0.875,0.9151
+EvalMI-Val (400),2_Remove_Disc_from_MetaNet_Only (NoDisc_MetaNet + Gate),0.4374,0.3983,0.6904,0.7681,0.6792,0.7835,0.875,0.9151,0.875,0.9151,0.875,0.9151,0.875,0.9151
+EvalMI-Val (400),3_Remove_Disc_from_Gate_Only (MetaNet + NoGate),0.4363,0.3991,0.6907,0.7668,0.6791,0.7838,0.8723,0.9177,0.8706,0.9195,0.8604,0.9149,0.8479,0.9043
+EvalMI-Val (400),4_Remove_Disc_Everywhere (NoDisc_MetaNet + NoGate),0.4374,0.3983,0.6904,0.7681,0.6792,0.7835,0.8724,0.9177,0.8707,0.9195,0.8603,0.9149,0.848,0.9044
+AGHI-QA (800),1_Full_With_L4L10_Disc (MetaNet + Gate),0.2688,0.2911,0.3113,0.3231,0.4917,0.5186,0.5507,0.5614,0.5515,0.5627,0.5576,0.568,0.56,0.5702
+AGHI-QA (800),2_Remove_Disc_from_MetaNet_Only (NoDisc_MetaNet + Gate),0.2684,0.2993,0.3166,0.3344,0.493,0.5196,0.5506,0.5613,0.5514,0.5627,0.5578,0.5679,0.5598,0.5699
+AGHI-QA (800),3_Remove_Disc_from_Gate_Only (MetaNet + NoGate),0.2688,0.2911,0.3113,0.3231,0.4917,0.5186,0.5537,0.5686,0.5548,0.5703,0.5636,0.5787,0.5674,0.5827
+AGHI-QA (800),4_Remove_Disc_Everywhere (NoDisc_MetaNet + NoGate),0.2684,0.2993,0.3166,0.3344,0.493,0.5196,0.5538,0.5685,0.5551,0.5703,0.5636,0.5787,0.5679,0.5826
+AGIQA-20K (1320),1_Full_With_L4L10_Disc (MetaNet + Gate),0.4664,0.5654,0.4636,0.5658,0.6125,0.6748,0.7652,0.7811,0.7773,0.7875,0.7851,0.7873,0.7776,0.7762
+AGIQA-20K (1320),2_Remove_Disc_from_MetaNet_Only (NoDisc_MetaNet + Gate),0.4683,0.5728,0.467,0.5712,0.6118,0.6742,0.7651,0.7807,0.7772,0.7872,0.7849,0.7868,0.7768,0.7751
+AGIQA-20K (1320),3_Remove_Disc_from_Gate_Only (MetaNet + NoGate),0.4664,0.5654,0.4636,0.5658,0.6125,0.6748,0.7664,0.7863,0.7785,0.7919,0.7863,0.7923,0.7794,0.7817
+AGIQA-20K (1320),4_Remove_Disc_Everywhere (NoDisc_MetaNet + NoGate),0.4683,0.5728,0.467,0.5712,0.6118,0.6742,0.7664,0.7861,0.7785,0.7918,0.7862,0.792,0.7786,0.7809
+Q-Eval (500),1_Full_With_L4L10_Disc (MetaNet + Gate),0.2959,0.2397,0.3298,0.2992,0.3566,0.3594,0.4049,0.4148,0.4043,0.4141,0.4111,0.4185,0.4121,0.418
+Q-Eval (500),2_Remove_Disc_from_MetaNet_Only (NoDisc_MetaNet + Gate),0.3001,0.2539,0.3368,0.3134,0.3596,0.3633,0.4049,0.4153,0.4051,0.4146,0.4122,0.4196,0.4131,0.4193
+Q-Eval (500),3_Remove_Disc_from_Gate_Only (MetaNet + NoGate),0.2959,0.2397,0.3298,0.2992,0.3566,0.3594,0.4074,0.4155,0.4076,0.4153,0.414,0.4197,0.415,0.4184
+Q-Eval (500),4_Remove_Disc_Everywhere (NoDisc_MetaNet + NoGate),0.3001,0.2539,0.3368,0.3134,0.3596,0.3633,0.4078,0.416,0.4081,0.4157,0.4144,0.4207,0.4164,0.4196

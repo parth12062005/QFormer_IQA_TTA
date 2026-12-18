@@ -1,0 +1,7 @@
+generator,count,mean_energy,zero_shot_srcc,zero_shot_plcc,full_tta_srcc,full_tta_plcc,delta_srcc
+Playground v2,30,0.2428,0.3691,0.7584,0.0772,0.7325,-0.2919
+Segmind Stable Diffusion 1B,157,0.2033,0.5442,0.5147,0.3269,0.3213,-0.2174
+Stable Diffusion XL,166,0.212,0.6461,0.6839,0.4085,0.4582,-0.2376
+Stable Diffusion XL Turbo,86,0.2378,0.4477,0.5371,0.4126,0.5622,-0.035
+Stable Diffusion v1.4,177,0.2871,0.6133,0.6276,0.4535,0.5446,-0.1598
+Stable Diffusion v1.5,181,0.2762,0.597,0.6452,0.3531,0.4689,-0.2439

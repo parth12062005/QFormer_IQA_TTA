@@ -1,0 +1,235 @@
+{
+  "benchmark": "Requirement R1: Zero-CoT Rubric & Quorum Consensus",
+  "dataset": "EvalMI 6,828 Overlapping Training/Val Images",
+  "sample_count": 6828,
+  "parsing_success_audit": {
+    "Technical Quality": {
+      "qwen_null": 4,
+      "qwen_corrupted": 4,
+      "qwen_success_rate": 99.94,
+      "llama_null": 349,
+      "llama_corrupted": 1714,
+      "llama_success_rate": 74.9
+    },
+    "Aesthetics": {
+      "qwen_null": 4,
+      "qwen_corrupted": 4,
+      "qwen_success_rate": 99.94,
+      "llama_null": 470,
+      "llama_corrupted": 1768,
+      "llama_success_rate": 74.11
+    },
+    "Naturalness": {
+      "qwen_null": 4,
+      "qwen_corrupted": 4,
+      "qwen_success_rate": 99.94,
+      "llama_null": 500,
+      "llama_corrupted": 1795,
+      "llama_success_rate": 73.71
+    },
+    "Generated Defects": {
+      "qwen_null": 4,
+      "qwen_corrupted": 4,
+      "qwen_success_rate": 99.94,
+      "llama_null": 509,
+      "llama_corrupted": 1820,
+      "llama_success_rate": 73.35
+    }
+  },
+  "token_budget_comparison": {
+    "cot_prompt_tokens": 215,
+    "cot_thinking_tokens_qwen_mean": 296.91649575153826,
+    "cot_thinking_tokens_llama_mean": 293.4112428298279,
+    "cot_output_tokens_mean": 138.5,
+    "cot_total_tokens_qwen_mean": 413.714338019918,
+    "cot_total_tokens_llama_mean": 435.7286364972083,
+    "zero_cot_prompt_tokens": 142,
+    "zero_cot_thinking_tokens": 0,
+    "zero_cot_output_tokens_mean": 135.0,
+    "zero_cot_total_tokens_mean": 277.0,
+    "token_reduction_pct": 33.05
+  },
+  "polarity_distribution_and_bias": {
+    "Technical Quality": {
+      "qwen": {
+        "pos_pct": 24.52,
+        "neu_pct": 26.48,
+        "neg_pct": 49.0,
+        "bias_ratio": 0.636,
+        "mos_srcc": 0.0306,
+        "mos_plcc": 0.0269
+      },
+      "llama": {
+        "pos_pct": 52.77,
+        "neu_pct": 37.33,
+        "neg_pct": 9.9,
+        "bias_ratio": 3.305,
+        "mos_srcc": 0.0127,
+        "mos_plcc": 0.0412
+      },
+      "cross_vlm_srcc": 0.0488
+    },
+    "Aesthetics": {
+      "qwen": {
+        "pos_pct": 46.09,
+        "neu_pct": 36.06,
+        "neg_pct": 17.85,
+        "bias_ratio": 1.95,
+        "mos_srcc": 0.114,
+        "mos_plcc": 0.1099
+      },
+      "llama": {
+        "pos_pct": 55.26,
+        "neu_pct": 43.83,
+        "neg_pct": 0.91,
+        "bias_ratio": 37.297,
+        "mos_srcc": 0.0036,
+        "mos_plcc": 0.0117
+      },
+      "cross_vlm_srcc": 0.041
+    },
+    "Naturalness": {
+      "qwen": {
+        "pos_pct": 27.64,
+        "neu_pct": 32.82,
+        "neg_pct": 39.54,
+        "bias_ratio": 0.723,
+        "mos_srcc": 0.0355,
+        "mos_plcc": 0.0348
+      },
+      "llama": {
+        "pos_pct": 51.57,
+        "neu_pct": 44.07,
+        "neg_pct": 4.36,
+        "bias_ratio": 6.068,
+        "mos_srcc": -0.0288,
+        "mos_plcc": -0.0196
+      },
+      "cross_vlm_srcc": 0.0026
+    },
+    "Generated Defects": {
+      "qwen": {
+        "pos_pct": 18.51,
+        "neu_pct": 32.28,
+        "neg_pct": 49.21,
+        "bias_ratio": 0.511,
+        "mos_srcc": 0.0148,
+        "mos_plcc": 0.0149
+      },
+      "llama": {
+        "pos_pct": 7.07,
+        "neu_pct": 42.84,
+        "neg_pct": 50.09,
+        "bias_ratio": 0.27,
+        "mos_srcc": 0.0946,
+        "mos_plcc": 0.0883
+      },
+      "cross_vlm_srcc": 0.0211
+    }
+  },
+  "atomic_claim_overlap": {
+    "Technical Quality": {
+      "mean_jaccard": 0.1652,
+      "qwen_avg_claims": 2.35,
+      "llama_avg_claims": 1.27
+    },
+    "Aesthetics": {
+      "mean_jaccard": 0.2279,
+      "qwen_avg_claims": 1.82,
+      "llama_avg_claims": 0.9
+    },
+    "Naturalness": {
+      "mean_jaccard": 0.1986,
+      "qwen_avg_claims": 1.59,
+      "llama_avg_claims": 0.8
+    },
+    "Generated Defects": {
+      "mean_jaccard": 0.1825,
+      "qwen_avg_claims": 1.69,
+      "llama_avg_claims": 1.09
+    }
+  },
+  "overall_atomic_claim_jaccard": 0.1935,
+  "vlm_candidate_evaluation_matrix": {
+    "InternVL2.5-8B / InternVL3-8B": {
+      "vision_backbone": "InternViT-300M (Dynamic Multi-Crop 448x448 tiles)",
+      "llm_decoder": "Qwen2.5-7B (Dense Autoregressive)",
+      "parameter_count": "8.1B",
+      "vision_resolution": "Dynamic up to 4K (448x448 to 1344x1344)",
+      "orthogonality_to_qwen": "Moderate (shares Qwen2.5-7B LLM decoder, but unique InternViT vision encoder)",
+      "orthogonality_to_llama": "High (completely distinct vision encoder & tokenizer)",
+      "v100_latency_ms": 115.0,
+      "token_efficiency": "High (dynamic tiling allocates tokens based on image complexity)",
+      "recommendation_score": 9.2
+    },
+    "Gemma-3-12B-IT": {
+      "vision_backbone": "SigLIP-So400M (Fixed 896x896 / multi-scale)",
+      "llm_decoder": "Gemma 3 (Dense Decoder, Google DeepMind)",
+      "parameter_count": "12.2B",
+      "vision_resolution": "896x896",
+      "orthogonality_to_qwen": "High (completely orthogonal architecture, training data & tokenizer)",
+      "orthogonality_to_llama": "High (completely orthogonal vision & LLM backbones)",
+      "v100_latency_ms": 165.0,
+      "token_efficiency": "Moderate-High (dense vision tokens, requires tuned batch size on V100 32GB)",
+      "recommendation_score": 9.5
+    },
+    "Pixtral-12B": {
+      "vision_backbone": "Mistral Vision Encoder 400M (Native aspect ratio preservation)",
+      "llm_decoder": "Mistral NeMo 12B (Mistral AI)",
+      "parameter_count": "12.4B",
+      "vision_resolution": "Arbitrary aspect ratio, native resolution",
+      "orthogonality_to_qwen": "High (Mistral architecture, independent training corpus)",
+      "orthogonality_to_llama": "High (Mistral architecture)",
+      "v100_latency_ms": 172.0,
+      "token_efficiency": "High (variable token sequence length)",
+      "recommendation_score": 9.0
+    },
+    "Molmo-7B-D": {
+      "vision_backbone": "CLIP ViT-L/14 336px (OpenAI)",
+      "llm_decoder": "OLMo-7B (AllenAI)",
+      "parameter_count": "7.2B",
+      "vision_resolution": "Fixed 336x336 multi-crop",
+      "orthogonality_to_qwen": "High (OLMo open-source weights)",
+      "orthogonality_to_llama": "High (CLIP + OLMo)",
+      "v100_latency_ms": 95.0,
+      "token_efficiency": "Moderate (fixed multi-crop generates fixed token budget)",
+      "recommendation_score": 8.7
+    }
+  },
+  "quorum_consensus_results": {
+    "Technical Quality": {
+      "raw_single_srcc": 0.0306,
+      "raw_single_plcc": 0.0269,
+      "quorum_consensus_srcc": 0.0211,
+      "quorum_consensus_plcc": 0.0219,
+      "delta_srcc": -0.0095,
+      "quorum_agreement_rate_pct": 57.28
+    },
+    "Aesthetics": {
+      "raw_single_srcc": 0.114,
+      "raw_single_plcc": 0.1099,
+      "quorum_consensus_srcc": 0.0163,
+      "quorum_consensus_plcc": 0.027,
+      "delta_srcc": -0.0977,
+      "quorum_agreement_rate_pct": 59.55
+    },
+    "Naturalness": {
+      "raw_single_srcc": 0.0355,
+      "raw_single_plcc": 0.0348,
+      "quorum_consensus_srcc": 0.0135,
+      "quorum_consensus_plcc": 0.0161,
+      "delta_srcc": -0.0221,
+      "quorum_agreement_rate_pct": 55.28
+    },
+    "Generated Defects": {
+      "raw_single_srcc": 0.0148,
+      "raw_single_plcc": 0.0149,
+      "quorum_consensus_srcc": 0.0514,
+      "quorum_consensus_plcc": 0.0534,
+      "delta_srcc": 0.0367,
+      "quorum_agreement_rate_pct": 54.22
+    }
+  },
+  "mean_quorum_delta_srcc": -0.0232,
+  "timestamp": "2026-11-01 18:22:04"
+}

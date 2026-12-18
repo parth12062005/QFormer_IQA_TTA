@@ -1,0 +1,5 @@
+dataset,drift_oracle_cosine,corr_energy_error,p_energy_error,corr_energy_gain,p_energy_gain,pct_improved,mean_err_change
+Q-Eval,0.0777,0.0902,1.07e-02,-0.0051,8.86e-01,49.8,-0.000821
+AGHI-QA,0.5323,0.1399,7.22e-05,0.1044,3.12e-03,71.1,-0.011823
+AGIQA-20K,-0.331,-0.172,9.87e-07,-0.3612,4.56e-26,34.9,0.00964
+EvalMI-Val,0.0954,-0.0562,1.12e-01,-0.0006,9.87e-01,45.2,0.002545

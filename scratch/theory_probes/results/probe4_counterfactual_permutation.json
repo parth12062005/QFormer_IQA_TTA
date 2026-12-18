@@ -1,0 +1,212 @@
+{
+  "AGHI-QA (Human OOD)": {
+    "orig": {
+      "srcc": 0.5975997599759976,
+      "plcc": 0.6167125304889899,
+      "delta_srcc": 0.0,
+      "mean_abs_delta_mos": 0.0,
+      "paired_t_test": {
+        "statistic": NaN,
+        "pvalue": NaN
+      },
+      "wilcoxon": {
+        "statistic": NaN,
+        "pvalue": NaN
+      },
+      "cohens_d": 0.0,
+      "mean_loss_step0": 0.3696579656004906,
+      "delta_loss_vs_orig": 0.0
+    },
+    "perm": {
+      "srcc": 0.5975997599759976,
+      "plcc": 0.6167125203348471,
+      "delta_srcc": 0.0,
+      "mean_abs_delta_mos": 2.384185791015625e-08,
+      "paired_t_test": {
+        "statistic": 1.5173416165766198,
+        "pvalue": 0.13236732653505592
+      },
+      "wilcoxon": {
+        "statistic": 331.0,
+        "pvalue": 0.1750232604745251
+      },
+      "cohens_d": 0.1517302990946322,
+      "mean_loss_step0": 0.36965796232223513,
+      "delta_loss_vs_orig": -3.2782554626464844e-09
+    },
+    "noise": {
+      "srcc": 0.10439843984398439,
+      "plcc": 0.06834685188601416,
+      "delta_srcc": -0.4932013201320132,
+      "mean_abs_delta_mos": 0.26580621615052225,
+      "paired_t_test": {
+        "statistic": -28.94314342550742,
+        "pvalue": 4.13393727523127e-50
+      },
+      "wilcoxon": {
+        "statistic": 0.0,
+        "pvalue": 3.896559845095909e-18
+      },
+      "cohens_d": -2.8943143425192264,
+      "mean_loss_step0": 0.39813186079263685,
+      "delta_loss_vs_orig": 0.0284738951921463
+    },
+    "zero": {
+      "srcc": 0.01891935432198242,
+      "plcc": 0.025246987180772007,
+      "delta_srcc": -0.5786804056540151,
+      "mean_abs_delta_mos": 0.23922635078430177,
+      "paired_t_test": {
+        "statistic": -25.814394256946063,
+        "pvalue": 9.213168728639835e-46
+      },
+      "wilcoxon": {
+        "statistic": 0.0,
+        "pvalue": 3.896559845095909e-18
+      },
+      "cohens_d": -2.5814394256667508,
+      "mean_loss_step0": 0.3912472030520439,
+      "delta_loss_vs_orig": 0.021589237451553344
+    }
+  },
+  "Q-Eval (Artifact OOD)": {
+    "orig": {
+      "srcc": 0.4538186965451581,
+      "plcc": 0.43576832700355245,
+      "delta_srcc": 0.0,
+      "mean_abs_delta_mos": 0.0,
+      "paired_t_test": {
+        "statistic": NaN,
+        "pvalue": NaN
+      },
+      "wilcoxon": {
+        "statistic": NaN,
+        "pvalue": NaN
+      },
+      "cohens_d": 0.0,
+      "mean_loss_step0": 0.36834379732608796,
+      "delta_loss_vs_orig": 0.0
+    },
+    "perm": {
+      "srcc": 0.4538186965451581,
+      "plcc": 0.43576838742759866,
+      "delta_srcc": 0.0,
+      "mean_abs_delta_mos": 2.205371856689453e-08,
+      "paired_t_test": {
+        "statistic": 0.32088022463957266,
+        "pvalue": 0.7489775391509825
+      },
+      "wilcoxon": {
+        "statistic": 331.0,
+        "pvalue": 0.7317224052708048
+      },
+      "cohens_d": 0.03208715876157717,
+      "mean_loss_step0": 0.3683438006043434,
+      "delta_loss_vs_orig": 3.2782554626464844e-09
+    },
+    "noise": {
+      "srcc": 0.024564109412218125,
+      "plcc": 0.0159110142515485,
+      "delta_srcc": -0.42925458713293996,
+      "mean_abs_delta_mos": 0.27814823046326637,
+      "paired_t_test": {
+        "statistic": -31.60228661356412,
+        "pvalue": 1.5960151799104068e-53
+      },
+      "wilcoxon": {
+        "statistic": 0.0,
+        "pvalue": 3.896559845095909e-18
+      },
+      "cohens_d": -3.160228661320507,
+      "mean_loss_step0": 0.4036130267381668,
+      "delta_loss_vs_orig": 0.035269229412078856
+    },
+    "zero": {
+      "srcc": -0.0038698727404278288,
+      "plcc": 0.00042153490581282535,
+      "delta_srcc": -0.45768856928558593,
+      "mean_abs_delta_mos": 0.24935181081295013,
+      "paired_t_test": {
+        "statistic": -25.619433286367098,
+        "pvalue": 1.771485755396839e-45
+      },
+      "wilcoxon": {
+        "statistic": 3.0,
+        "pvalue": 4.2663227307182344e-18
+      },
+      "cohens_d": -2.561943328610345,
+      "mean_loss_step0": 0.3968491759896278,
+      "delta_loss_vs_orig": 0.028505378663539888
+    }
+  },
+  "EvalMI-Val (In-Dist)": {
+    "orig": {
+      "srcc": 0.8896629733001251,
+      "plcc": 0.9102673654555714,
+      "delta_srcc": 0.0,
+      "mean_abs_delta_mos": 0.0,
+      "paired_t_test": {
+        "statistic": NaN,
+        "pvalue": NaN
+      },
+      "wilcoxon": {
+        "statistic": NaN,
+        "pvalue": NaN
+      },
+      "cohens_d": 0.0,
+      "mean_loss_step0": 0.21682148903608323,
+      "delta_loss_vs_orig": 0.0
+    },
+    "perm": {
+      "srcc": 0.8896629733001251,
+      "plcc": 0.9102673407218662,
+      "delta_srcc": 0.0,
+      "mean_abs_delta_mos": 2.1308660507202148e-08,
+      "paired_t_test": {
+        "statistic": 0.8279228130871145,
+        "pvalue": 0.40970559382366434
+      },
+      "wilcoxon": {
+        "statistic": 456.5,
+        "pvalue": 0.478812414741145
+      },
+      "cohens_d": 0.08278986031709393,
+      "mean_loss_step0": 0.21682148963212966,
+      "delta_loss_vs_orig": 5.960464477539063e-10
+    },
+    "noise": {
+      "srcc": 0.07122176317507088,
+      "plcc": 0.03603318059192152,
+      "delta_srcc": -0.8184412101250542,
+      "mean_abs_delta_mos": 0.1843627041578293,
+      "paired_t_test": {
+        "statistic": -12.526691788905568,
+        "pvalue": 3.8861312161335325e-22
+      },
+      "wilcoxon": {
+        "statistic": 238.0,
+        "pvalue": 3.7369878171040194e-15
+      },
+      "cohens_d": -1.2526691788811255,
+      "mean_loss_step0": 0.26330263644456864,
+      "delta_loss_vs_orig": 0.04648114740848541
+    },
+    "zero": {
+      "srcc": 0.03535938456432253,
+      "plcc": -0.010835930177586687,
+      "delta_srcc": -0.8543035887358026,
+      "mean_abs_delta_mos": 0.16405264675617218,
+      "paired_t_test": {
+        "statistic": -9.30749517953116,
+        "pvalue": 3.545285541539957e-15
+      },
+      "wilcoxon": {
+        "statistic": 502.0,
+        "pvalue": 3.50738157628774e-12
+      },
+      "cohens_d": -0.9307495179464051,
+      "mean_loss_step0": 0.2525559838116169,
+      "delta_loss_vs_orig": 0.03573449477553368
+    }
+  }
+}

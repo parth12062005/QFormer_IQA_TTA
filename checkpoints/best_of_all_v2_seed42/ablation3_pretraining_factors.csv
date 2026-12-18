@@ -1,0 +1,6 @@
+model_variant,train_rows,aspect_routing,pooler_and_loss,text_branch_status,evalmi_val_srcc,aghi_zs_srcc,a20k_zs_srcc,qeval_zs_srcc,cross3_mean_zs_srcc
+P00_Plain_Baseline_QFormer (Scalar MOS Only),"32,269 (PT1)",None,MeanPool + MSE,None,0.875,0.5122,0.7366,0.3543,0.5344
+"P0_Split_Forward_L4(Aes,Nat)_L10(Tech,Def)","8,324 (LLaMA 4-Desc)",L4: Aes+Nat | L10: Tech+Def,"MeanPool + MSE + 0.2*Cos(L4,L10)",None (Basic Dual-Head),0.8741,0.5206,0.7544,0.3633,0.5461
+"P1_Split_Inverse_L4(Tech,Def)_L10(Aes,Nat)","8,324 (LLaMA 4-Desc)",L4: Tech+Def | L10: Aes+Nat,"MeanPool + MSE + 0.2*Cos(L4,L10)",None (Basic Dual-Head),0.8751,0.5384,0.7591,0.3817,0.5597
+"P2_MAR_Unified_V1 (All-4 at L4 & L10, 8.3K Valid AE-50)","8,324 (LLaMA 4-Desc)",All 4 Aspects at L4 (0.3) & L10 (0.7),MeanPool + MSE + 0.25*Cos + 0.1*ITC,Collapsed (Detached / Unsupervised Text MOS),0.8777,0.5284,0.7582,0.3712,0.5526
+P3_Best_of_All_V2 (12K Hybrid + Uncollapsed Text + AttnPool + Rank),"12,000 (8.3K AE-50 + 3.7K PT1)",All 4 Aspects at L4 (0.3) & L10 (0.7),AttnPool(2304D) + MSE + 0.3*PairRank + 0.25*Cos + 0.1*ITC,Active! 0.5*L_text_IQA (0.826 Val Text SRCC),0.8712,0.5252,0.7595,0.3848,0.5565
